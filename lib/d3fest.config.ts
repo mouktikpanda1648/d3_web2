@@ -57,7 +57,7 @@ export const FEST_CONFIG = {
       description: "Gear up for the ultimate National level Hackathon! 24-hour non-stop hackathon inviting brilliant minds nationwide to build creative solutions and solve real-world challenges.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Central Computing Arena, IIIT-BH)",
+      venue: "TBA",
       teamFormat: "2 - 4 Members",
       rulebookLink: "https://drive.google.com/file/d/1iyiSNVeNCb1sEuLReG3oIY8hC8bFBZ0u/view",
       stateRounds: [
@@ -85,7 +85,7 @@ export const FEST_CONFIG = {
       description: "ICPC-inspired programming tournament where coders face off in intense algorithmic challenges. Real-time elimination format testing coding speed, precision, and edge-case handling.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Auditorium Projection Colosseum)",
+      venue: "TBA",
       teamFormat: "Teams / Solo",
       unstopLink: "", // Empty => Shows COMING SOON
       rulebookLink: "https://drive.google.com/file/d/1iyiSNVeNCb1sEuLReG3oIY8hC8bFBZ0u/view",
@@ -106,7 +106,7 @@ export const FEST_CONFIG = {
       description: "Curated exhibition where local startups, research labs, and student innovators showcase cutting-edge technology products and live prototypes to a nationwide audience.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Main Exhibition Quadrangle)",
+      venue: "TBA",
       teamFormat: "1 - 5 Members (Startups / Teams)",
       unstopLink: "",
       rulebookLink: "https://drive.google.com/file/d/1iyiSNVeNCb1sEuLReG3oIY8hC8bFBZ0u/view",
@@ -127,7 +127,7 @@ export const FEST_CONFIG = {
       description: "Demonstrate cybersecurity expertise in defending digital assets and combating national security threats, financial fraud, vulnerability exploitation, and cyberattacks.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Cyber Security Center)",
+      venue: "TBA",
       teamFormat: "1 - 3 Members",
       unstopLink: "",
       whatAwaits: [
@@ -147,7 +147,7 @@ export const FEST_CONFIG = {
       description: "Transform complex problem statements into intuitive, accessible, and aesthetically compelling UI/UX solutions emphasizing usability, accessibility, and design thinking.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Design Studio)",
+      venue: "TBA",
       teamFormat: "1 - 2 Members",
       unstopLink: "",
       whatAwaits: [
@@ -169,7 +169,7 @@ export const FEST_CONFIG = {
       description: "Adrenaline-charged RoboSoccer challenge where teams operate custom bots to dribble, pass, and score on a mini soccer field. Agility and engineering decide the victor.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (RoboSoccer Arena)",
+      venue: "TBA",
       teamFormat: "2 - 4 Members",
       unstopLink: "",
       whatAwaits: [
@@ -189,7 +189,7 @@ export const FEST_CONFIG = {
       description: "Navigate high-speed aerial obstacle courses where surgical precision meets throttle control. Dominate the skies in thrilling competitive heats.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Aerial Drone Cage)",
+      venue: "TBA",
       teamFormat: "1 - 3 Pilots",
       unstopLink: "",
       whatAwaits: [
@@ -209,7 +209,7 @@ export const FEST_CONFIG = {
       description: "Navigate mobile robots through rugged multi-surface tracks featuring gravel, sand, turf, and steep slopes with maximum stability and record time.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (All-Terrain Obstacle Track)",
+      venue: "TBA",
       teamFormat: "2 - 4 Members",
       unstopLink: "",
       whatAwaits: [
@@ -229,7 +229,7 @@ export const FEST_CONFIG = {
       description: "Deploy robotic explorers into simulated disaster zones to traverse rubble, detect metallic hazards, locate hidden resources, and identify signs of human life.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Disaster Arena)",
+      venue: "TBA",
       teamFormat: "2 - 4 Members",
       unstopLink: "",
       whatAwaits: [
@@ -249,7 +249,7 @@ export const FEST_CONFIG = {
       description: "A race against time to turn bold ideas into working solutions. Brainstorm, design, prototype, and present working electronics, software, or automation systems.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Maker Space Lab)",
+      venue: "TBA",
       teamFormat: "2 - 5 Members",
       unstopLink: "",
       whatAwaits: [
@@ -269,7 +269,7 @@ export const FEST_CONFIG = {
       description: "An immersive zone where technology comes alive. Explore interactive demos, live robotics showcases, and hands-on automation experiences built by the Automation & Robotics Society.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Central ARS Pavillion)",
+      venue: "TBA",
       teamFormat: "Open to All",
       unstopLink: "",
       whatAwaits: [
@@ -291,7 +291,7 @@ export const FEST_CONFIG = {
       description: "Engage in hands-on learning with top industry experts covering Artificial Intelligence (AI), Blockchain, Web3, Augmented Reality (AR), and Virtual Reality (VR).",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Advanced Lab)",
+      venue: "TBA",
       teamFormat: "Solo",
       unstopLink: "",
       whatAwaits: [
@@ -311,7 +311,7 @@ export const FEST_CONFIG = {
       description: "Leading industry visionaries and tech innovators dive into the latest breakthrough trends, sparking new ideas, expanding horizons, and shaping the future.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Main Auditorium)",
+      venue: "TBA",
       teamFormat: "Open to All",
       unstopLink: "",
       whatAwaits: [
@@ -331,7 +331,7 @@ export const FEST_CONFIG = {
       description: "Comprehensive hands-on workshop presented by the Automation and Robotics Society on Embedded Systems, IoT, RPA, Computer Vision, and Autonomous Navigation.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Robotics Center)",
+      venue: "TBA",
       teamFormat: "Solo / Duo",
       unstopLink: "",
       whatAwaits: [
@@ -353,7 +353,7 @@ export const FEST_CONFIG = {
       description: "The official inauguration ceremony of D³ Fest 2026, unveiling 4 days of arcade engineering, special keynote announcements, and festivities.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Main Amphitheatre)",
+      venue: "TBA",
       teamFormat: "All Delegates",
       unstopLink: "",
       whatAwaits: [
@@ -373,7 +373,7 @@ export const FEST_CONFIG = {
       description: "An inspiring retro retrospective and community celebration honoring tech evolution, student projects, and the timeless 80s arcade culture.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Quadrangle Arena)",
+      venue: "TBA",
       teamFormat: "All Attendees",
       unstopLink: "",
       whatAwaits: [
@@ -393,7 +393,7 @@ export const FEST_CONFIG = {
       description: "Summing up the fest with the announcement of the Grand Surprise, awards gala for tournament champions, and the official closing celebration.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA (Main Auditorium)",
+      venue: "TBA",
       teamFormat: "All Participants",
       unstopLink: "",
       whatAwaits: [

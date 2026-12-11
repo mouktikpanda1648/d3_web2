@@ -34,12 +34,11 @@ export default function GalleryPage() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-black border-2 border-[#ffe600] text-[#ffe600] font-pixel text-[10px] tracking-wider mb-3">
-              <Camera className="w-3.5 h-3.5" />
-              <span>MEMORY VAULT // D³ FEST ARCHIVE</span>
-            </div>
-            <h1 className="font-pac text-3xl sm:text-5xl text-white tracking-wider">
-              PHOTO <span className="text-[#ffe600]">GALLERY</span>
+            <h1 className="font-pac text-3xl sm:text-5xl text-white tracking-wider flex items-center gap-3">
+              <Camera className="w-7 h-7 text-[#ffe600] shrink-0" />
+              <span>
+                PHOTO <span className="text-[#ffe600]">GALLERY</span>
+              </span>
             </h1>
             <p className="font-vt323 text-xl text-zinc-300 mt-1">
               Highlights from previous editions at IIIT Bhubaneswar — {ALL_PHOTOS.length} captured moments.
@@ -91,31 +90,31 @@ export default function GalleryPage() {
         </div>
       </div>
 
-      {/* Lightbox */}
+      {/* Lightbox (Fits cleanly below top navbar on all screens) */}
       {lightboxIdx !== null && (
         <div
-          className="fixed inset-0 z-[100] bg-black/92 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] bg-black/92 backdrop-blur-md flex items-center justify-center pt-18 sm:pt-20 pb-4 px-3 sm:px-6 overscroll-contain"
           onClick={() => setLightboxIdx(null)}
         >
           <div
-            className="relative w-full max-w-4xl bg-[#070514] border-4 border-[#ffe600] p-3 sm:p-4"
+            className="relative w-full max-w-4xl max-h-[calc(100vh-5.5rem)] sm:max-h-[calc(100vh-6rem)] flex flex-col bg-[#070514] border-4 border-[#ffe600] p-3 sm:p-4 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between mb-3">
-              <span className="font-pixel text-[10px] text-[#ffe600]">
+            <div className="flex items-center justify-between mb-2.5 shrink-0">
+              <span className="font-pixel text-[9px] sm:text-[10px] text-[#ffe600] truncate pr-2">
                 {ALL_PHOTOS[lightboxIdx].title} ({lightboxIdx + 1}/{ALL_PHOTOS.length})
               </span>
               <button
                 type="button"
                 onClick={() => setLightboxIdx(null)}
-                className="p-1.5 bg-red-500/20 border border-red-500 text-red-400 cursor-pointer"
+                className="p-1.5 bg-red-500/20 border border-red-500 text-red-400 cursor-pointer shrink-0"
                 aria-label="Close lightbox"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="relative w-full h-[58vh] sm:h-[68vh] bg-black">
+            <div className="relative w-full h-[50vh] sm:h-[58vh] min-h-[200px] bg-black shrink-0">
               <Image
                 src={ALL_PHOTOS[lightboxIdx].src}
                 alt={ALL_PHOTOS[lightboxIdx].title}
@@ -124,7 +123,7 @@ export default function GalleryPage() {
               />
             </div>
 
-            <div className="flex items-center justify-between mt-3">
+            <div className="flex items-center justify-between mt-3 shrink-0">
               <button
                 type="button"
                 onClick={() => {

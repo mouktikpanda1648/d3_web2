@@ -79,7 +79,7 @@ function PottedPlant() {
 
 export function ItemShopWorld() {
   const router = useRouter();
-  const { state, collectCoin, hasCollectedCoin, spendCoins } = usePlayer();
+  const { state, collectCoin, hasCollectedCoin } = usePlayer();
   const { playSfx } = useRetroAudio();
 
   const floorRef = useRef<HTMLDivElement | null>(null);
@@ -101,7 +101,6 @@ export function ItemShopWorld() {
 
   const [email, setEmail] = useState("");
   const [notified, setNotified] = useState(false);
-  const [couponUnlocked, setCouponUnlocked] = useState(false);
   const [npcPos, setNpcPos] = useState({ x: 60, dir: 1 as 1 | -1 });
   const [tickerBlink, setTickerBlink] = useState(false);
   const [sparkles, setSparkles] = useState<FloatingSparkle[]>([]);
@@ -338,17 +337,6 @@ export function ItemShopWorld() {
 
   const totalItems = cart.reduce((acc, c) => acc + c.qty, 0);
   const rawTotal = cart.reduce((acc, c) => acc + parsePrice(c.item.price) * c.qty, 0);
-  const finalTotal = couponUnlocked ? Math.round(rawTotal * 0.9) : rawTotal;
-
-  const handleRedeemCoupon = () => {
-    if (couponUnlocked) return;
-    if (spendCoins(20)) {
-      setCouponUnlocked(true);
-      playSfx("powerup");
-    } else {
-      playSfx("blip");
-    }
-  };
 
   const handleCompleteReservation = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -358,7 +346,6 @@ export function ItemShopWorld() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email,
-          coupon: couponUnlocked ? "D3ARCADE10" : null,
           items: cart.map((c) => `${c.item.id}:${c.size}x${c.qty}`),
         }),
       });
@@ -378,12 +365,9 @@ export function ItemShopWorld() {
         {/* TOP SHOP GAME MARQUEE + CLEAR "SEE ITEMS" BUTTONS */}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white border-4 border-slate-900 p-4 shadow-[6px_6px_0_#0f172a]">
           <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 bg-sky-100 border-2 border-slate-900 text-[#1d4ed8] font-pixel text-[8px] mb-1">
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span>WORLD 04 // D³ MART RPG SHOP GAME</span>
-            </div>
-            <h1 className="font-pixel text-lg sm:text-2xl text-slate-900">
-              OFFICIAL MERCH BOUTIQUE
+            <h1 className="font-pixel text-lg sm:text-2xl text-slate-900 flex items-center gap-2">
+              <ShoppingBag className="w-5 h-5 text-[#1d4ed8]" />
+              <span>OFFICIAL MERCH</span>
             </h1>
           </div>
 
@@ -398,7 +382,7 @@ export function ItemShopWorld() {
             >
               <ShoppingCart className="w-4 h-4" />
               <span>
-                BASKET ({totalItems}) {rawTotal > 0 ? `• ₹${finalTotal}` : ""}
+                BASKET ({totalItems}) {rawTotal > 0 ? `• ₹${rawTotal}` : ""}
               </span>
             </button>
 
@@ -445,7 +429,7 @@ export function ItemShopWorld() {
             <div className="flex items-center gap-3">
               <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-slate-900 border-2 border-[#38bdf8] text-[#39ff14] font-pixel text-[7px]">
                 <Sparkles className="w-3 h-3 animate-spin" />
-                <span>CLICK FLOOR OR USE WASD TO SHOP • 10% OFF WITH 20 COINS</span>
+                <span>CLICK FLOOR OR USE WASD TO SHOP • COLLECT COINS</span>
               </div>
               <CoinCollectible coinId="merch-coin-1" amount={5} label="Store coin" />
             </div>
@@ -709,7 +693,7 @@ export function ItemShopWorld() {
               }}
               className="font-pixel text-[8px] text-rose-600 hover:underline cursor-pointer"
             >
-              OPEN FULL CATALOG + 10% COIN PERK →
+              OPEN FULL CATALOG →
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -837,37 +821,6 @@ export function ItemShopWorld() {
               ))}
             </div>
 
-            {/* Arcade Coin Perk Banner */}
-            <div className="p-3 bg-amber-50 border-2 border-amber-400 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="font-pixel text-[9px] text-amber-900">
-                  ARCADE COIN PERK // SPEND 20 COINS FOR 10% OFF MERCH
-                </p>
-                <p className="font-vt323 text-base text-amber-800">
-                  {couponUnlocked
-                    ? "UNLOCKED! Code D3ARCADE10 applied to your basket."
-                    : `Your Balance: ${state.coins} Coins`}
-                </p>
-              </div>
-              {couponUnlocked ? (
-                <span className="px-3 py-1.5 bg-emerald-600 text-white font-pixel text-[9px] border border-slate-900">
-                  CODE: D3ARCADE10
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleRedeemCoupon}
-                  disabled={state.coins < 20}
-                  className={`px-3 py-1.5 font-pixel text-[9px] border border-slate-900 ${
-                    state.coins >= 20
-                      ? "bg-amber-400 hover:bg-amber-300 text-slate-900 cursor-pointer"
-                      : "bg-slate-200 text-slate-500 cursor-not-allowed"
-                  }`}
-                >
-                  {state.coins >= 20 ? "REDEEM 20 COINS" : "NEED 20 COINS"}
-                </button>
-              )}
-            </div>
           </div>
         </div>
       )}
@@ -971,8 +924,8 @@ export function ItemShopWorld() {
                 </div>
 
                 <div className="flex items-center justify-between p-3 bg-sky-50 border-2 border-sky-300 mb-4 font-pixel text-xs">
-                  <span>TOTAL {couponUnlocked ? "(10% OFF APPLIED)" : ""}</span>
-                  <span className="text-[#1d4ed8]">₹{finalTotal}</span>
+                  <span>TOTAL</span>
+                  <span className="text-[#1d4ed8]">₹{rawTotal}</span>
                 </div>
 
                 <form onSubmit={handleCompleteReservation} className="space-y-3">

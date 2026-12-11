@@ -65,41 +65,6 @@ function PixelBubbleDragon({
   );
 }
 
-function MiniMarioFriend({ reducedMotion }: { reducedMotion: boolean }) {
-  return (
-    <div
-      className={reducedMotion ? "" : "animate-bounce"}
-      style={{ animationDuration: "1.4s" }}
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 12 14" width={40} height={46} shapeRendering="crispEdges">
-        <rect x="3" y="0" width="6" height="2" fill="#ef4444" />
-        <rect x="2" y="2" width="8" height="1" fill="#ef4444" />
-        <rect x="3" y="3" width="6" height="3" fill="#fdba74" />
-        <rect x="7" y="3" width="1" height="1" fill="#0f172a" />
-        <rect x="2" y="6" width="8" height="3" fill="#2563eb" />
-        <rect x="3" y="7" width="6" height="3" fill="#ef4444" />
-        <rect x="4" y="8" width="1" height="1" fill="#facc15" />
-        <rect x="7" y="8" width="1" height="1" fill="#facc15" />
-        <rect x="2" y="10" width="3" height="3" fill="#78350f" />
-        <rect x="7" y="10" width="3" height="3" fill="#78350f" />
-      </svg>
-    </div>
-  );
-}
-
-function MiniPacFriend({ reducedMotion }: { reducedMotion: boolean }) {
-  return (
-    <div className={reducedMotion ? "" : "animate-pulse"} aria-hidden="true">
-      <svg viewBox="0 0 16 16" width={40} height={40}>
-        <circle cx="8" cy="8" r="7" fill="#facc15" stroke="#0f172a" strokeWidth="1" />
-        <path d="M8 8 L15 4 L15 12 Z" fill="#fef9c3" />
-        <circle cx="8.5" cy="4.5" r="1.1" fill="#0f172a" />
-      </svg>
-    </div>
-  );
-}
-
 function MiniInvaderFriend({ color = "#d946ef" }: { color?: string }) {
   return (
     <svg viewBox="0 0 11 8" width={36} height={26} shapeRendering="crispEdges" aria-hidden="true">
@@ -617,10 +582,10 @@ export function PartnerSelectWorld() {
                 />
               </div>
 
-              <div className="mx-auto flex items-end gap-5">
-                <MiniMarioFriend reducedMotion={state.reducedMotion} />
+              <div className="mx-auto flex items-end gap-4">
+                <MiniGhostFriend color="#ec4899" />
                 <Heart className="w-6 h-6 text-rose-500 fill-rose-500 mb-3 animate-ping" />
-                <MiniPacFriend reducedMotion={state.reducedMotion} />
+                <MiniInvaderFriend color="#0284c7" />
               </div>
 
               <div className="ml-auto">
@@ -670,56 +635,97 @@ export function PartnerSelectWorld() {
             </span>
           </div>
 
-          {/* Selected Ally Spotlight */}
-          <div className="mt-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-amber-50 border-2 border-slate-900 p-4">
-            <div>
-              <p className="font-pixel text-[10px] text-rose-600 mb-1">
-                {activePartner.name}
-              </p>
-              <p className="font-vt323 text-xl text-slate-800 max-w-3xl mb-2">
-                {activePartner.description}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {activePartner.highlights.map((h) => (
-                  <span
-                    key={h}
-                    className="px-2.5 py-0.5 bg-white border-2 border-slate-900 font-pixel text-[7px] text-slate-900"
-                  >
-                    ★ {h}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2 shrink-0">
-              {activePartner.links.map((lnk, i) => (
-                <a
-                  key={i}
-                  href={lnk.url}
-                  target={lnk.url.startsWith("http") ? "_blank" : undefined}
-                  rel="noreferrer"
-                  onClick={() => playSfx("coin")}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-sky-400 hover:bg-sky-300 border-2 border-slate-900 text-slate-900 font-pixel text-[9px] shadow-[3px_3px_0_#0f172a]"
+          {/* All 3 Partner Cards Shown in Rows — Selected Row Highlighted & Prominent */}
+          <div className="mt-5 flex flex-col gap-4">
+            {PARTNERS_DATA.map((p, idx) => {
+              const isSelected = idx === selectedIdx;
+              return (
+                <div
+                  key={p.id}
+                  onClick={() => selectPartner(idx)}
+                  className={`border-4 cursor-pointer transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+                    isSelected
+                      ? "p-5 sm:p-6 bg-gradient-to-r from-amber-100 via-yellow-50 to-pink-50 border-slate-900 scale-[1.015] shadow-[0_0_0_4px_#facc15,10px_10px_0_#0f172a] z-10"
+                      : "p-3.5 sm:p-4 bg-white/80 border-slate-400 opacity-75 hover:opacity-100 hover:border-slate-900 shadow-[3px_3px_0_#0f172a]"
+                  }`}
                 >
-                  <span>{lnk.label}</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              ))}
-            </div>
+                  <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
+                    <div
+                      className={`relative bg-white border-2 border-slate-900 shrink-0 p-1.5 ${
+                        isSelected ? "w-20 h-20 shadow-[3px_3px_0_#0f172a]" : "w-14 h-14"
+                      }`}
+                    >
+                      <Image
+                        src={p.logo}
+                        alt={p.name}
+                        fill
+                        className="object-contain p-1"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <p
+                          className={`font-pixel text-slate-900 leading-snug ${
+                            isSelected ? "text-xs sm:text-sm" : "text-[10px]"
+                          }`}
+                        >
+                          {p.name}
+                        </p>
+                        {isSelected && (
+                          <span className="px-2 py-0.5 bg-pink-500 text-white font-pixel text-[7px] border border-slate-900">
+                            SELECTED ♥
+                          </span>
+                        )}
+                      </div>
+                      <p
+                        className={`font-vt323 text-slate-800 leading-snug ${
+                          isSelected ? "text-xl mb-2" : "text-lg line-clamp-1"
+                        }`}
+                      >
+                        {p.description}
+                      </p>
+                      {isSelected && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {p.highlights.map((h) => (
+                            <span
+                              key={h}
+                              className="px-2 py-0.5 bg-white border border-slate-900 font-pixel text-[7px] text-slate-900"
+                            >
+                              ★ {h}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 shrink-0">
+                    {p.links.map((lnk, i) => (
+                      <a
+                        key={i}
+                        href={lnk.url}
+                        target={lnk.url.startsWith("http") ? "_blank" : undefined}
+                        rel="noreferrer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          playSfx("coin");
+                        }}
+                        className={`inline-flex items-center gap-1 px-3 py-1.5 border-2 border-slate-900 font-pixel text-[8px] shadow-[2px_2px_0_#0f172a] ${
+                          isSelected
+                            ? "bg-sky-400 hover:bg-sky-300 text-slate-900 font-bold"
+                            : "bg-slate-100 hover:bg-sky-200 text-slate-900"
+                        }`}
+                      >
+                        <span>{lnk.label}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
-
-        {/* CONTINUOUS ARCADE FRIENDSHIP MARQUEE RIBBON */}
-        <div className="bg-slate-900 text-yellow-300 border-4 border-slate-900 py-2.5 overflow-hidden shadow-[6px_6px_0_#ec4899]">
-          <div className="flex whitespace-nowrap font-pixel text-[9px] sm:text-[10px] gap-8 animate-[marqueeScroll_18s_linear_infinite]">
-            <span>★ MARIO ♥ PAC-MAN</span>
-            <span className="text-sky-300">● BUB &amp; BOB ♥ SPACE INVADER</span>
-            <span className="text-pink-400">♥ TECHSOC ♥ THE AUTOMATION &amp; ROBOTICS SOCIETY (TARS)</span>
-            <span className="text-emerald-300">★ CO-OP ALLIES FOREVER</span>
-            <span>★ MARIO ♥ PAC-MAN</span>
-            <span className="text-sky-300">● BUB &amp; BOB ♥ SPACE INVADER</span>
-            <span className="text-pink-400">♥ TECHSOC ♥ THE AUTOMATION &amp; ROBOTICS SOCIETY (TARS)</span>
-          </div>
-        </div>
 
         {/* HIGHLIGHTED CO-ORGANISING SOCIETIES: TECHSOC + THE AUTOMATION & ROBOTICS SOCIETY (TARS) */}
         <ScrollPopSection reducedMotion={state.reducedMotion} className="space-y-4">
@@ -727,7 +733,7 @@ export function PartnerSelectWorld() {
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-yellow-300 border-4 border-slate-900 shadow-[4px_4px_0_#0f172a]">
               <Heart className="w-4 h-4 text-rose-600 fill-rose-600 animate-pulse" />
               <h2 className="font-pixel text-xs sm:text-sm text-slate-900">
-                CO-OP FOUNDERS // IIIT BHUBANESWAR SOCIETIES
+                CO-ORGANISING SOCIETIES
               </h2>
             </div>
             <span className="font-pixel text-[8px] text-slate-700 bg-white px-3 py-1.5 border-2 border-slate-900">
@@ -760,7 +766,7 @@ export function PartnerSelectWorld() {
                           {isTars ? (
                             <MiniInvaderFriend color="#ec4899" />
                           ) : (
-                            <MiniPacFriend reducedMotion={state.reducedMotion} />
+                            <MiniGhostFriend color="#0284c7" />
                           )}
                         </div>
                       </div>
@@ -905,18 +911,22 @@ export function PartnerSelectWorld() {
           </div>
         </ScrollPopSection>
 
-        {/* Final World Portal -> Contact */}
+        {/* Next Section Portal -> Contact */}
         <ScrollPopSection reducedMotion={state.reducedMotion} className="flex justify-center pt-4">
           <Link
             href="/contact"
             onClick={() => playSfx("powerup")}
             className="flex items-center gap-4 px-7 py-4 bg-white hover:bg-sky-100 border-4 border-slate-900 shadow-[6px_6px_0_#0f172a] hover:-translate-y-1 transition-all"
           >
-            <MiniMarioFriend reducedMotion={state.reducedMotion} />
+            <PixelBubbleDragon
+              variant="bub"
+              facing="right"
+              reducedMotion={state.reducedMotion}
+            />
             <div>
-              <p className="font-pixel text-[9px] text-rose-600">NEXT WORLD // STAGE 07</p>
+              <p className="font-pixel text-[9px] text-rose-600">NEXT: CONTACT HQ</p>
               <p className="font-vt323 text-2xl text-slate-900">
-                Continue to World 07: Contact HQ →
+                Continue to Contact &amp; Help Desk →
               </p>
             </div>
           </Link>

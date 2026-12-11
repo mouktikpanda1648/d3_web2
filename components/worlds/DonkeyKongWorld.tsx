@@ -1330,30 +1330,30 @@ export function DonkeyKongWorld() {
         </div>
       </div>
 
-      {/* Gallery Lightbox */}
+      {/* Gallery Lightbox (Fits cleanly below top navbar on all screens) */}
       {lightboxImg && (
         <div
-          className="fixed inset-0 z-[95] bg-black/90 flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4"
+          className="fixed inset-0 z-[95] bg-black/90 flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4 overscroll-contain"
           onClick={() => setLightboxImg(null)}
         >
           <div
-            className="relative max-w-3xl w-full bg-[#09090d] border-4 border-[#ff55a3] p-3"
+            className="relative max-w-3xl w-full max-h-[calc(100vh-5.5rem)] sm:max-h-[calc(100vh-6rem)] flex flex-col bg-[#09090d] border-4 border-[#ff55a3] p-3 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between mb-2">
-              <span className="font-pixel text-[10px] text-[#ffe600]">
+            <div className="flex items-center justify-between mb-2 shrink-0">
+              <span className="font-pixel text-[10px] text-[#ffe600] truncate pr-2">
                 {lightboxImg.title}
               </span>
               <button
                 type="button"
                 onClick={() => setLightboxImg(null)}
-                className="p-1 bg-red-500/20 border border-red-500 text-red-400 cursor-pointer"
+                className="p-1 bg-red-500/20 border border-red-500 text-red-400 cursor-pointer shrink-0"
                 aria-label="Close lightbox"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="relative w-full aspect-[16/10] bg-black">
+            <div className="relative w-full h-[52vh] sm:h-[60vh] min-h-[200px] bg-black shrink-0">
               <Image
                 src={lightboxImg.src}
                 alt={lightboxImg.title}

@@ -93,18 +93,6 @@ export function GlobalHUD() {
               />
             </div>
           </Link>
-
-          <div
-            className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1 border text-[9px] font-pixel tracking-wider truncate ${
-              isLightHud ? "bg-white/90" : "bg-black/60"
-            }`}
-            style={{
-              borderColor: currentWorld.accent,
-              color: currentWorld.accent,
-            }}
-          >
-            <span>{currentWorld.label}</span>
-          </div>
         </div>
 
         {/* Center: Direct 7-World Quick Nav (Desktop lg+) */}
@@ -322,10 +310,10 @@ export function GlobalHUD() {
                   >
                     <div className="flex items-center justify-between">
                       <span
-                        className="font-pixel text-[8px]"
+                        className="font-pixel text-[9px]"
                         style={{ color: w.accent }}
                       >
-                        W-{w.number}
+                        {w.shortName}
                       </span>
                       {visited && (
                         <span className="font-pixel text-[7px] text-[#39ff14]">
@@ -333,12 +321,6 @@ export function GlobalHUD() {
                         </span>
                       )}
                     </div>
-                    <span className="font-pixel text-[10px] text-white">
-                      {w.shortName}
-                    </span>
-                    <span className="font-vt323 text-sm text-zinc-400 leading-none">
-                      {w.gameTheme}
-                    </span>
                   </Link>
                 );
               })}

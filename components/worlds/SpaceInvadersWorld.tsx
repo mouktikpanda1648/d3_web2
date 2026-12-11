@@ -321,15 +321,100 @@ export function SpaceInvadersWorld() {
 
   return (
     <div className="min-h-screen bg-[#000000] text-white pt-14 sm:pt-16 relative overflow-x-hidden">
-      {/* Subtle 1978 CRT Starfield Void */}
+      {/* Deep-Space CRT Nebula + Starfield Void */}
       <div
-        className="fixed inset-0 pointer-events-none opacity-45"
+        className="fixed inset-0 pointer-events-none opacity-65"
         style={{
           backgroundImage:
-            "radial-gradient(1.5px 1.5px at 24px 36px, #ffffff, transparent), radial-gradient(1.5px 1.5px at 110px 140px, #00ff00, transparent), radial-gradient(1.5px 1.5px at 180px 70px, #00ffff, transparent), radial-gradient(1.5px 1.5px at 70px 190px, #ff00ff, transparent)",
-          backgroundSize: "240px 240px",
+            "radial-gradient(circle at 18% 28%, rgba(0,255,255,0.08), transparent 35%), radial-gradient(circle at 82% 72%, rgba(255,0,255,0.08), transparent 35%), radial-gradient(1.5px 1.5px at 24px 36px, #ffffff, transparent), radial-gradient(1.5px 1.5px at 110px 140px, #00ff00, transparent), radial-gradient(1.5px 1.5px at 180px 70px, #00ffff, transparent), radial-gradient(1.5px 1.5px at 70px 190px, #ff00ff, transparent), radial-gradient(2px 2px at 150px 210px, #ffff00, transparent)",
+          backgroundSize: "100% 100%, 100% 100%, 240px 240px, 240px 240px, 240px 240px, 240px 240px, 240px 240px",
         }}
       />
+      {/* Pixel Ringed Planet (Top-Left) */}
+      <svg
+        viewBox="0 0 36 22"
+        width={68}
+        height={42}
+        shapeRendering="crispEdges"
+        className="fixed left-4 top-24 opacity-45 pointer-events-none hidden md:block"
+        aria-hidden="true"
+      >
+        <rect x="12" y="4" width="12" height="14" fill="#00ffff" />
+        <rect x="10" y="6" width="16" height="10" fill="#00ffff" />
+        <rect x="14" y="6" width="4" height="3" fill="#00ff00" />
+        <rect x="2" y="10" width="32" height="2" fill="#ff00ff" />
+        <rect x="5" y="12" width="26" height="1" fill="#ffff00" />
+      </svg>
+      {/* Pixel Crescent Moon (Top-Right) */}
+      <svg
+        viewBox="0 0 16 16"
+        width={38}
+        height={38}
+        shapeRendering="crispEdges"
+        className="fixed right-6 top-24 opacity-45 pointer-events-none hidden md:block"
+        aria-hidden="true"
+      >
+        <rect x="5" y="2" width="6" height="12" fill="#ffff00" />
+        <rect x="3" y="4" width="4" height="8" fill="#ffff00" />
+        <rect x="8" y="4" width="5" height="8" fill="#000000" />
+      </svg>
+      {/* Pixel Rocket (Mid-Left) */}
+      <svg
+        viewBox="0 0 14 20"
+        width={28}
+        height={40}
+        shapeRendering="crispEdges"
+        className="fixed left-5 top-1/2 -translate-y-1/2 opacity-40 pointer-events-none hidden lg:block"
+        aria-hidden="true"
+      >
+        <rect x="6" y="1" width="2" height="3" fill="#ff0000" />
+        <rect x="5" y="4" width="4" height="8" fill="#ffffff" />
+        <rect x="6" y="6" width="2" height="2" fill="#00ffff" />
+        <rect x="3" y="9" width="2" height="4" fill="#ff0000" />
+        <rect x="9" y="9" width="2" height="4" fill="#ff0000" />
+        <rect x="5" y="13" width="4" height="3" fill="#ffff00" />
+      </svg>
+      {/* Pixel Asteroid Cluster (Mid-Right) */}
+      <svg
+        viewBox="0 0 18 14"
+        width={40}
+        height={30}
+        shapeRendering="crispEdges"
+        className="fixed right-5 top-1/2 -translate-y-1/2 opacity-40 pointer-events-none hidden lg:block"
+        aria-hidden="true"
+      >
+        <rect x="4" y="2" width="8" height="7" fill="#64748b" />
+        <rect x="3" y="4" width="10" height="4" fill="#94a3b8" />
+        <rect x="6" y="4" width="2" height="2" fill="#334155" />
+        <rect x="13" y="9" width="4" height="3" fill="#64748b" />
+      </svg>
+      {/* Pixel Satellite (Bottom-Left) */}
+      <svg
+        viewBox="0 0 20 12"
+        width={48}
+        height={28}
+        shapeRendering="crispEdges"
+        className="fixed left-6 bottom-20 opacity-45 pointer-events-none hidden lg:block"
+        aria-hidden="true"
+      >
+        <rect x="8" y="3" width="4" height="6" fill="#00ff00" />
+        <rect x="2" y="4" width="5" height="4" fill="#00ffff" />
+        <rect x="13" y="4" width="5" height="4" fill="#00ffff" />
+        <rect x="9" y="1" width="2" height="2" fill="#ffff00" />
+      </svg>
+      {/* Pixel Shooting Star / Comet (Bottom-Right) */}
+      <svg
+        viewBox="0 0 24 10"
+        width={56}
+        height={24}
+        shapeRendering="crispEdges"
+        className="fixed right-8 bottom-24 opacity-45 pointer-events-none hidden lg:block"
+        aria-hidden="true"
+      >
+        <rect x="16" y="2" width="6" height="6" fill="#ffff00" />
+        <rect x="10" y="4" width="6" height="2" fill="#ff00ff" />
+        <rect x="4" y="5" width="6" height="1" fill="#00ffff" />
+      </svg>
 
       {/* SINGLE-SCREEN 1978 SPACE INVADERS ARENA */}
       <section className="relative w-full h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] flex flex-col justify-between px-3 sm:px-6 pt-3 pb-3 z-10">
@@ -640,14 +725,23 @@ export function SpaceInvadersWorld() {
           ].map((t) => (
             <div
               key={t.tier}
-              className="bg-black border-2 p-4 flex flex-col justify-between"
+              className="bg-black border-2 p-4 flex flex-col justify-between relative overflow-hidden"
               style={{ borderColor: t.color }}
             >
-              <div>
+              {/* Subtle Space Starfield inside card */}
+              <div
+                className="absolute inset-0 pointer-events-none opacity-25"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(1px 1px at 18px 22px, #ffffff, transparent), radial-gradient(1px 1px at 64px 72px, #00ffff, transparent), radial-gradient(1px 1px at 110px 35px, #ffff00, transparent)",
+                  backgroundSize: "130px 90px",
+                }}
+              />
+              <div className="relative z-10">
                 <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-white/20">
                   <PixelAlien kind={t.kind} size={26} />
                   <span className="font-pixel text-[8px]" style={{ color: t.color }}>
-                    {t.pts}
+                    ✦ {t.pts}
                   </span>
                 </div>
                 <p className="font-pixel text-[10px] mb-3" style={{ color: t.color }}>
@@ -656,7 +750,7 @@ export function SpaceInvadersWorld() {
                 <ul className="space-y-1.5 font-vt323 text-lg text-white">
                   {t.perks.map((p) => (
                     <li key={p} className="flex items-start gap-1.5">
-                      <span style={{ color: t.color }}>■</span>
+                      <span style={{ color: t.color }}>✦</span>
                       <span>{p}</span>
                     </li>
                   ))}
@@ -737,9 +831,9 @@ export function SpaceInvadersWorld() {
           >
             <PixelSpaceship />
             <div>
-              <p className="font-pixel text-[10px] text-[#00ff00]">WARP SECTOR 06</p>
+              <p className="font-pixel text-[10px] text-[#00ff00]">NEXT: PARTNERS &amp; ALLIES</p>
               <p className="font-vt323 text-xl text-white">
-                Continue to World 06: Bubble Bobble (Partners) →
+                Explore Societies &amp; Community Partners →
               </p>
             </div>
           </Link>

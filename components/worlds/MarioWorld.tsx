@@ -108,7 +108,7 @@ const AVATAR_HERO_COLORS: Record<
   mario: { red: "#D82800", skin: "#FC9838", brown: "#6B4400" },
   male: { red: "#ef4444", skin: "#fcd34d", brown: "#2563eb" },
   female: { red: "#ec4899", skin: "#fde68a", brown: "#4f46e5" },
-  ninja: { red: "#312e81", skin: "#fde68a", brown: "#ef4444" },
+  ninja: { red: "#09090b", skin: "#fde68a", brown: "#ef4444" },
   boxer: { red: "#b45309", skin: "#fbbf24", brown: "#dc2626" },
   spaceman: { red: "#f8fafc", skin: "#bae6fd", brown: "#0284c7" },
 };
@@ -203,11 +203,13 @@ function createWorldData() {
     alive: true,
   });
 
-  // Final 8-step Staircase + Flagpole at col 110
-  for (let step = 0; step < 8; step++) {
-    for (let h = 0; h <= step; h++) stairs.push({ col: 99 + step, row: 12 - h });
+  // Final 5-step Two-Sided Staircase (open to both sides!) + Flagpole at col 110
+  for (let step = 0; step < 5; step++) {
+    for (let h = 0; h <= step; h++) stairs.push({ col: 98 + step, row: 12 - h });
   }
-  for (let h = 0; h < 8; h++) stairs.push({ col: 107, row: 12 - h });
+  for (let step = 0; step < 4; step++) {
+    for (let h = 0; h <= 3 - step; h++) stairs.push({ col: 103 + step, row: 12 - h });
+  }
   stairs.push({ col: FLAG_COL, row: 12 });
 
   // Exact opening scenery + repeating World 1-1 scenery
@@ -254,6 +256,7 @@ export function MarioWorld() {
   const { playSfx } = useRetroAudio();
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const worldLayerRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef(state.selectedAvatar);
   const reducedMotionRef = useRef(state.reducedMotion);
   const playSfxRef = useRef(playSfx);
@@ -273,7 +276,7 @@ export function MarioWorld() {
   }, [collectCoin]);
 
   const [cameraPct, setCameraPct] = useState(0);
-  const [cameraXView, setCameraXView] = useState(0);
+  const [activeStage, setActiveStage] = useState(0);
   const [courseCleared, setCourseCleared] = useState(false);
 
   const worldRef = useRef(createWorldData());
@@ -349,7 +352,7 @@ export function MarioWorld() {
     g.cameraX = 260;
     g.scrollTargetX = 360;
     g.autopilot = true;
-    setCameraXView(260);
+    setActiveStage(1);
     setCameraPct(Math.round((260 / maxCamX) * 100));
   }, [maxCamX]);
 
@@ -585,33 +588,45 @@ export function MarioWorld() {
       });
 
       if (m.winSequence) {
-        if (m.y + m.height < GROUND_Y) {
+        const wantsBack =
+          k.left || (g.autopilot && g.scrollTargetX < m.x - 6);
+        if (wantsBack) {
+          m.winSequence = false;
+        } else if (m.y + m.height < GROUND_Y) {
           m.y += 2.0;
           if (g.flagY < 12 * TILE - 16) g.flagY += 2.0;
+          k.jumpPressed = false;
+          return;
         } else if (m.x < (CASTLE_COL + 1) * TILE + 8) {
           m.facing = 1;
           m.walkFrame += 0.25;
           m.x += 1.2;
+          k.jumpPressed = false;
+          return;
+        } else {
+          m.winSequence = false;
         }
-        k.jumpPressed = false;
-        return;
       }
 
       if (m.invulnTimer > 0) m.invulnTimer -= 1;
 
-      // Smart Scroll Autopilot vs. Direct Keyboard Movement
-      const maxSpeed = k.run ? 2.65 : 1.95;
-      const accel = m.onGround ? 0.14 : 0.09;
-      const friction = m.onGround ? 0.14 : 0.025;
+      // Direct Keyboard Movement (immediate response, no unwanted auto-moving)
+      const maxSpeed = k.run ? 3.8 : 2.8;
+      const accel = m.onGround ? 0.45 : 0.25;
+      const friction = m.onGround ? 0.52 : 0.08;
+
+      if (k.left || k.right) {
+        g.autopilot = false;
+      }
 
       if (g.autopilot) {
         const dx = g.scrollTargetX - m.x;
-        if (Math.abs(dx) <= 3) {
+        if (Math.abs(dx) <= 4) {
           m.vx = 0;
           g.autopilot = false;
         } else {
           m.facing = dx > 0 ? 1 : -1;
-          const desiredSpeed = Math.min(2.45, Math.max(1.15, Math.abs(dx) * 0.08));
+          const desiredSpeed = Math.min(3.6, Math.max(1.8, Math.abs(dx) * 0.12));
           m.vx = m.facing * desiredSpeed;
 
           // Jump ONLY when required (pipe/wall/pit/goomba ahead or '?' block overhead)
@@ -737,7 +752,7 @@ export function MarioWorld() {
         m.vy = 0;
       }
 
-      // Flagpole win trigger at FLAG_COL
+      // Flagpole win trigger at FLAG_COL (hides banner if player moves back left)
       const flagX = FLAG_COL * TILE + 6;
       if (!g.flagTriggered && m.x + m.width >= flagX) {
         g.flagTriggered = true;
@@ -749,6 +764,12 @@ export function MarioWorld() {
         collectCoinRef.current("smb-flagpole-clear", 10);
         playSfxRef.current("powerup");
         setCourseCleared(true);
+      } else if (g.flagTriggered) {
+        if (m.x < (FLAG_COL - 4) * TILE) {
+          setCourseCleared(false);
+        } else if (m.x + m.width >= flagX) {
+          setCourseCleared(true);
+        }
       }
 
       // Bidirectional smooth NES camera
@@ -1196,6 +1217,10 @@ export function MarioWorld() {
           ctx.fillStyle = "#000000";
           ctx.fillRect(9, 4, 1, 2);
           ctx.fillRect(9, 7, 4, 1);
+          if (pal.red === "#09090b") {
+            ctx.fillStyle = "#09090b";
+            ctx.fillRect(6, 6, 8, 3);
+          }
           ctx.fillStyle = pal.red;
           ctx.fillRect(3, 9, 9, 4);
           ctx.fillStyle = pal.brown;
@@ -1232,6 +1257,10 @@ export function MarioWorld() {
           ctx.fillStyle = "#000000";
           ctx.fillRect(10, 6, 1, 3);
           ctx.fillRect(10, 10, 4, 2);
+          if (pal.red === "#09090b") {
+            ctx.fillStyle = "#09090b";
+            ctx.fillRect(6, 9, 9, 4);
+          }
           ctx.fillStyle = pal.red;
           ctx.fillRect(2, 13, 12, 8);
           ctx.fillStyle = pal.brown;
@@ -1268,12 +1297,21 @@ export function MarioWorld() {
       }
       render();
 
+      if (worldLayerRef.current) {
+        const pct = (gameRef.current.cameraX / LOGICAL_WIDTH) * 100;
+        worldLayerRef.current.style.transform = `translate3d(-${pct}%, 0, 0)`;
+      }
+
       const now = performance.now();
-      if (now - lastReactSync > 60) {
+      if (now - lastReactSync > 120) {
         lastReactSync = now;
         const g = gameRef.current;
-        setCameraXView(g.cameraX);
-        setCameraPct(Math.min(100, Math.round((g.cameraX / maxCamX) * 100)));
+        const cx = g.cameraX;
+        const nextStage =
+          cx < 200 ? 0 : cx < 560 ? 1 : cx < 920 ? 2 : cx < 1260 ? 3 : 4;
+        setActiveStage((prev) => (prev === nextStage ? prev : nextStage));
+        const nextPct = Math.min(100, Math.round((cx / maxCamX) * 100));
+        setCameraPct((prev) => (prev === nextPct ? prev : nextPct));
       }
       rafId = window.requestAnimationFrame(tick);
     };
@@ -1282,17 +1320,7 @@ export function MarioWorld() {
     return () => window.cancelAnimationFrame(rafId);
   }, [maxCamX]);
 
-  // Determine which Fest Milestone Billboard is active based on cameraX across the compact map
-  const activeStage =
-    cameraXView < 200
-      ? 0
-      : cameraXView < 560
-      ? 1
-      : cameraXView < 920
-      ? 2
-      : cameraXView < 1260
-      ? 3
-      : 4;
+  // activeStage (0..4) is synced only when crossing milestone thresholds
 
   return (
     <div className="relative h-screen w-full overflow-hidden bg-[#5C94FC] pt-14 sm:pt-16 select-none">
@@ -1326,7 +1354,7 @@ export function MarioWorld() {
                 {FEST_CONFIG.tagline} • {FEST_CONFIG.organization}
               </p>
               <p className="font-vt323 text-xl sm:text-2xl text-[#ffe600] leading-tight">
-                DATES: TBA • {FEST_CONFIG.stats.days.toUpperCase()} NON-STOP
+                DATES: 4-7 FEB • {FEST_CONFIG.stats.days.toUpperCase()} NON-STOP
               </p>
             </div>
 
@@ -1360,70 +1388,59 @@ export function MarioWorld() {
         </section>
       )}
 
-      {/* ANIMATED HIGH-CONTRAST NES BILLBOARDS FOR STAGES 1..4 & END-OF-WORLD EVENTS PORTAL */}
-      <AnimatePresence mode="wait">
-        {activeStage === 1 && (
-          <motion.section
-            key="stage-1"
-            initial={{ opacity: 0, y: -22, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 260, damping: 22 }}
-            className="fixed inset-x-0 top-[78px] sm:top-[88px] z-20 px-4 text-center pointer-events-none"
+      {/* WORLD-SPACE SKY-WRITTEN STAGES (Move 1:1 with the map in open sky) */}
+      <div className="pointer-events-none absolute inset-x-0 top-14 sm:top-16 bottom-0 z-20 overflow-hidden">
+        <div
+          ref={worldLayerRef}
+          className="relative w-full h-full will-change-transform"
+        >
+          {/* STAGE 1: 2025 BENCHMARK HIGHLIGHTS (Open sky at worldX = 620, below clouds) */}
+          <section
+            style={{ left: `${(620 / LOGICAL_WIDTH) * 100}%` }}
+            className="absolute top-[30%] sm:top-[32%] -translate-x-1/2 w-[90vw] max-w-2xl px-4 text-center pointer-events-none"
           >
-            <div className="max-w-2xl mx-auto pointer-events-auto bg-[#070b1e]/92 border-4 border-[#f8b800] px-5 py-3.5 shadow-[6px_6px_0_#000]">
-              <p className="font-pixel text-[9px] sm:text-[10px] text-[#ffe600] mb-1">
-                WORLD 1-1 {"//"} 2025 BENCHMARK HIGHLIGHTS
+            <div className="pointer-events-auto">
+              <p className="font-pixel text-[9px] sm:text-[11px] tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] mb-1.5">
+                2025 BENCHMARK HIGHLIGHTS
               </p>
-              <h2 className="font-mario text-base sm:text-2xl text-white mb-2.5">
+              <h2 className="font-mario text-lg sm:text-3xl text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)] mb-4">
                 EAST INDIA&apos;S BIGGEST TECHFEST
               </h2>
-              <div className="grid grid-cols-3 gap-3 max-w-lg mx-auto">
+              <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-12">
                 {[
                   { val: FEST_CONFIG.stats.participants, lbl: "PARTICIPANTS" },
                   { val: "1.9L+", lbl: "PRIZE POOL" },
                   { val: "17+", lbl: "ARENAS" },
-                ].map((s, idx) => (
-                  <motion.div
-                    key={s.lbl}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.08 * idx }}
-                    className="bg-black/60 border border-white/15 py-1.5 px-2"
-                  >
-                    <p className="font-pixel text-sm sm:text-xl text-[#39ff14]">
+                ].map((s) => (
+                  <div key={s.lbl} className="px-2">
+                    <p className="font-pixel text-base sm:text-2xl text-[#ffe600] [-webkit-text-stroke:0.75px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.9)]">
                       {s.val}
                     </p>
-                    <p className="font-vt323 text-lg text-zinc-200 leading-none">
+                    <p className="font-vt323 text-lg sm:text-xl text-white tracking-wider [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] leading-none mt-0.5">
                       {s.lbl}
                     </p>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
-          </motion.section>
-        )}
+          </section>
 
-        {activeStage === 2 && (
-          <motion.section
-            key="stage-2"
-            initial={{ opacity: 0, y: -22, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 260, damping: 22 }}
-            className="fixed inset-x-0 top-[78px] sm:top-[88px] z-20 px-4 text-center pointer-events-none"
+          {/* STAGE 2: FEATURED ARENAS (Open sky at worldX = 940, below clouds) */}
+          <section
+            style={{ left: `${(940 / LOGICAL_WIDTH) * 100}%` }}
+            className="absolute top-[30%] sm:top-[32%] -translate-x-1/2 w-[90vw] max-w-2xl px-4 text-center pointer-events-none"
           >
-            <div className="max-w-2xl mx-auto pointer-events-auto bg-[#070b1e]/92 border-4 border-[#00f0ff] px-5 py-3.5 shadow-[6px_6px_0_#000]">
-              <p className="font-pixel text-[9px] sm:text-[10px] text-[#00f0ff] mb-1">
+            <div className="pointer-events-auto">
+              <p className="font-pixel text-[9px] sm:text-[11px] tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] mb-1.5">
                 FEATURED ARENAS
               </p>
-              <h2 className="font-mario text-base sm:text-2xl text-white mb-3">
+              <h2 className="font-mario text-lg sm:text-3xl text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)] mb-4">
                 CRAFT N CODE &apos;26 • CODE KOMBAT • BOT BOWL
               </h2>
               <div className="flex flex-wrap justify-center gap-3">
                 <Link
                   href="/events"
-                  className="px-5 py-2 bg-[#ffe600] text-black font-pixel text-[10px] font-bold border-2 border-white shadow-[3px_3px_0_#000]"
+                  className="px-5 py-2 rounded-full bg-[#ffe600] hover:bg-[#fde047] text-black font-pixel text-[10px] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
                 >
                   VIEW ALL 17 EVENTS →
                 </Link>
@@ -1431,99 +1448,82 @@ export function MarioWorld() {
                   href="/D3-26-Brochure.pdf"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-5 py-2 bg-white text-black font-pixel text-[10px] font-bold border-2 border-black shadow-[3px_3px_0_#000]"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-white hover:bg-zinc-100 text-black font-pixel text-[10px] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
                 >
                   BROCHURE <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
             </div>
-          </motion.section>
-        )}
+          </section>
 
-        {activeStage === 3 && (
-          <motion.section
-            key="stage-3"
-            initial={{ opacity: 0, y: -22, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 260, damping: 22 }}
-            className="fixed inset-x-0 top-[78px] sm:top-[88px] z-20 px-4 text-center pointer-events-none"
+          {/* STAGE 3: 4 DAYS OF ARCADE ENGINEERING (Open sky at worldX = 1240, between col 73 and col 83 blocks) */}
+          <section
+            style={{ left: `${(1240 / LOGICAL_WIDTH) * 100}%` }}
+            className="absolute top-[28%] sm:top-[30%] -translate-x-1/2 w-[82vw] max-w-lg px-4 text-center pointer-events-none"
           >
-            <div className="max-w-2xl mx-auto pointer-events-auto bg-[#070b1e]/92 border-4 border-[#39ff14] px-5 py-3.5 shadow-[6px_6px_0_#000]">
-              <p className="font-pixel text-[9px] sm:text-[10px] text-[#39ff14] mb-1">
+            <div className="pointer-events-auto">
+              <p className="font-pixel text-[9px] sm:text-[11px] tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] mb-1.5">
                 4 DAYS OF ARCADE ENGINEERING
               </p>
-              <h2 className="font-mario text-base sm:text-2xl text-white mb-3">
+              <h2 className="font-mario text-lg sm:text-3xl text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)] mb-4">
                 HACKATHONS • ROBOTICS • MERCH • SPONSORS
               </h2>
               <div className="flex flex-wrap justify-center gap-3">
                 <Link
                   href="/merch"
-                  className="px-5 py-2 bg-[#ff7bf5] text-black font-pixel text-[10px] font-bold border-2 border-white shadow-[3px_3px_0_#000]"
+                  className="px-5 py-2 rounded-full bg-[#ff7bf5] hover:bg-[#f472b6] text-black font-pixel text-[10px] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
                 >
                   ITEM SHOP
                 </Link>
                 <Link
                   href="/sponsors"
-                  className="px-5 py-2 bg-[#00f0ff] text-black font-pixel text-[10px] font-bold border-2 border-white shadow-[3px_3px_0_#000]"
+                  className="px-5 py-2 rounded-full bg-[#00f0ff] hover:bg-[#22d3ee] text-black font-pixel text-[10px] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
                 >
                   SPONSORS
                 </Link>
               </div>
             </div>
-          </motion.section>
-        )}
+          </section>
 
-        {activeStage === 4 && cameraPct < 98 && !courseCleared && (
-          <motion.section
-            key="stage-4-approach"
-            initial={{ opacity: 0, y: -22, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 260, damping: 22 }}
-            className="fixed inset-x-0 top-[78px] sm:top-[88px] z-20 px-4 text-center pointer-events-none"
+          {/* STAGE 4: CASTLE APPROACH / COURSE CLEAR (Open sky at worldX = 1660, below clouds) */}
+          <section
+            style={{ left: `${(1660 / LOGICAL_WIDTH) * 100}%` }}
+            className="absolute top-[28%] sm:top-[30%] -translate-x-1/2 w-[90vw] max-w-2xl px-4 text-center pointer-events-none"
           >
-            <div className="max-w-2xl mx-auto pointer-events-auto bg-[#070b1e]/92 border-4 border-[#f97316] px-5 py-3.5 shadow-[6px_6px_0_#000]">
-              <p className="font-pixel text-[9px] sm:text-[10px] text-[#f97316] mb-1">
-                APPROACHING CASTLE // KEEP SCROLLING TO THE END!
-              </p>
-              <h2 className="font-mario text-base sm:text-2xl text-white">
-                POWERED BY TECHSOC &amp; ARS, IIIT-BH
-              </h2>
+            <div className="pointer-events-auto">
+              {cameraPct >= 98 || courseCleared ? (
+                <>
+                  <p className="font-pixel text-[10px] sm:text-xs tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.9)] mb-1.5 animate-pulse">
+                    ★ COURSE CLEAR! ★
+                  </p>
+                  <h2 className="font-mario text-lg sm:text-3xl text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)] mb-4">
+                    READY FOR EVENTS?
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSfx("powerup");
+                      router.push("/events");
+                    }}
+                    className="px-7 py-2.5 rounded-full bg-[#39ff14] hover:bg-[#4ade80] text-black font-pixel text-xs font-bold border-2 border-black shadow-[0_4px_0_#000] cursor-pointer transition-transform active:translate-y-0.5"
+                  >
+                    GO TO EVENTS →
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="font-pixel text-[9px] sm:text-[11px] tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] mb-1.5">
+                    APPROACHING CASTLE {"//"} KEEP SCROLLING TO THE END!
+                  </p>
+                  <h2 className="font-mario text-lg sm:text-3xl text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)]">
+                    POWERED BY TECHSOC &amp; TARS, IIIT-BH
+                  </h2>
+                </>
+              )}
             </div>
-          </motion.section>
-        )}
-
-        {(cameraPct >= 98 || courseCleared) && (
-          <motion.section
-            key="stage-4-end"
-            initial={{ opacity: 0, scale: 0.85, y: -20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ type: "spring", stiffness: 280, damping: 20 }}
-            className="fixed inset-x-0 top-[78px] sm:top-[88px] z-20 px-4 text-center pointer-events-none"
-          >
-            <div className="max-w-2xl mx-auto pointer-events-auto bg-[#070b1e]/95 border-4 border-[#39ff14] px-5 py-4 shadow-[0_0_30px_rgba(57,255,20,0.45)]">
-              <p className="font-pixel text-[10px] text-[#ffe600] mb-1 animate-pulse">
-                ★ COURSE CLEAR! END OF WORLD 1-1 ★
-              </p>
-              <h2 className="font-mario text-base sm:text-2xl text-white mb-3">
-                READY FOR WORLD 02: EVENTS MAZE?
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  playSfx("powerup");
-                  router.push("/events");
-                }}
-                className="px-7 py-2.5 bg-[#39ff14] hover:bg-[#4ade80] text-black font-pixel text-xs font-bold border-2 border-white shadow-[4px_4px_0_#000] cursor-pointer"
-              >
-                GO TO EVENTS →
-              </button>
-            </div>
-          </motion.section>
-        )}
-      </AnimatePresence>
+          </section>
+        </div>
+      </div>
 
       {/* Bottom Controls */}
       <div className="fixed bottom-4 left-4 right-4 z-40 flex items-center justify-between gap-2 pointer-events-none">

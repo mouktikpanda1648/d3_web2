@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import Link from "next/link";
 import { FEST_CONFIG, type EventItem } from "@/lib/d3fest.config";
 import { usePlayer } from "@/lib/player-context";
 import { useRetroAudio } from "@/components/retro-audio";
@@ -1453,7 +1454,7 @@ export function PacManMaze() {
         {/* Pac-Man Arcade Marquee + Search */}
         <div className="text-center max-w-3xl mx-auto mb-5">
           <h1 className="font-pac text-2xl sm:text-4xl text-[#ffff00] tracking-wider mb-1.5 drop-shadow-[0_0_12px_rgba(255,255,0,0.45)]">
-            PAC-MAN D³ FEST
+            D³ FEST EVENTS
           </h1>
           <p className="font-vt323 text-xl text-[#ffb897] mb-3">
             Eat the <span className="text-[#ffff00]">8 Blinking Big Dots</span> inside the <span className="text-[#00ffff]">D3 FEST</span> maze to pause &amp; reveal exaggerated 2-event spotlights!
@@ -1636,10 +1637,21 @@ export function PacManMaze() {
           </div>
         )}
         {bottomRow3.length > 0 && (
-          <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
             {bottomRow3Cards}
           </div>
         )}
+
+        {/* Next Section Button -> About D³ */}
+        <div className="flex justify-center pt-4">
+          <Link
+            href="/about"
+            onClick={() => playSfx("powerup")}
+            className="px-7 py-4 bg-[#020312] hover:bg-[#0b1033] border-4 border-[#ffff00] text-[#ffff00] font-pixel text-xs sm:text-sm shadow-[0_0_24px_rgba(255,255,0,0.35)] transition-all"
+          >
+            NEXT: ABOUT D³ FEST →
+          </Link>
+        </div>
       </div>
 
       {/* CRAZY EXAGGERATED POWER-DOT SPOTLIGHT OVERLAY (Respects top navbar) */}
