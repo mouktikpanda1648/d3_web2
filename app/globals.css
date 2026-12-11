@@ -1,0 +1,676 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+  --background: #050510;
+  --foreground: #ffffff;
+  --primary: #00f0ff;
+  --primary-foreground: #000000;
+  --secondary: #ff007f;
+  --secondary-foreground: #ffffff;
+  --accent: #ffe600;
+  --accent-foreground: #000000;
+  --destructive: #ff3366;
+  --destructive-foreground: #ffffff;
+  --ring: #00f0ff;
+  --border: #2a2b4a;
+  --input: #1a1b35;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-ring: var(--ring);
+  --color-border: var(--border);
+  --color-input: var(--input);
+}
+
+@layer utilities {
+  /* ========================================
+     FONTS
+  ======================================== */
+
+  .font-pixel {
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+  }
+
+  .font-vt323 {
+    font-family: 'VT323', monospace;
+  }
+
+  .font-silkscreen {
+    font-family: 'Silkscreen', cursive, sans-serif;
+  }
+
+  .font-mario {
+    font-family: 'Press Start 2P', 'Silkscreen', monospace;
+  }
+
+  .font-steve {
+    font-family: 'Silkscreen', 'Press Start 2P', monospace;
+  }
+
+  .font-pac {
+    font-family: 'Press Start 2P', 'Silkscreen', monospace;
+  }
+
+
+  /* ========================================
+     NEON TEXT
+  ======================================== */
+
+  .neon-cyan {
+    text-shadow:
+      0 0 5px #00f0ff,
+      0 0 10px #00f0ff,
+      0 0 20px #00f0ff,
+      0 0 40px #00f0ff;
+  }
+
+  .neon-pink {
+    text-shadow:
+      0 0 5px #ff007f,
+      0 0 10px #ff007f,
+      0 0 20px #ff007f,
+      0 0 40px #ff007f;
+  }
+
+  .neon-green {
+    text-shadow:
+      0 0 5px #39ff14,
+      0 0 10px #39ff14,
+      0 0 20px #39ff14,
+      0 0 40px #39ff14;
+  }
+
+  .neon-yellow {
+    text-shadow:
+      0 0 5px #ffe600,
+      0 0 10px #ffe600,
+      0 0 20px #ffe600,
+      0 0 40px #ffe600;
+  }
+
+
+  /* ========================================
+     PIXEL BOX
+  ======================================== */
+
+  .pixel-box {
+    box-shadow:
+      0 -4px 0 0 #000,
+      0 4px 0 0 #000,
+      -4px 0 0 0 #000,
+      4px 0 0 0 #000;
+  }
+
+  .pixel-box-cyan {
+    box-shadow:
+      0 -4px 0 0 #00f0ff,
+      0 4px 0 0 #00f0ff,
+      -4px 0 0 0 #00f0ff,
+      4px 0 0 0 #00f0ff,
+      0 0 15px rgba(0, 240, 255, 0.4);
+  }
+
+  .pixel-box-pink {
+    box-shadow:
+      0 -4px 0 0 #ff007f,
+      0 4px 0 0 #ff007f,
+      -4px 0 0 0 #ff007f,
+      4px 0 0 0 #ff007f,
+      0 0 15px rgba(255, 0, 127, 0.4);
+  }
+
+
+  /* ========================================
+     CRT SCANLINES
+  ======================================== */
+
+  .crt-scanlines {
+    background: linear-gradient(
+      rgba(18, 16, 16, 0) 50%,
+      rgba(0, 0, 0, 0.4) 50%
+    );
+
+    background-size: 100% 4px;
+
+    pointer-events: none;
+  }
+
+  .crt-flicker {
+    animation: crtFlicker 0.15s infinite;
+  }
+
+
+  /* ========================================
+     FLOAT ANIMATION
+  ======================================== */
+
+  .animate-retro-float {
+    animation: retroFloat 3s ease-in-out infinite;
+  }
+
+
+  /* ========================================
+     PACMAN ANIMATION
+  ======================================== */
+
+  .animate-pacman-chomp {
+    animation: pacmanChomp 0.4s infinite alternate;
+  }
+
+
+  /* ========================================
+     PULSE GLOW
+  ======================================== */
+
+  .animate-pulse-glow {
+    animation: pulseGlow 2s ease-in-out infinite;
+  }
+}
+
+
+/* ==========================================
+   RETRO FLOAT
+========================================== */
+
+@keyframes retroFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+
+/* ==========================================
+   PULSE GLOW
+}
+
+
+/* ==========================================
+   GLOBAL PAGE SETTINGS
+========================================== */
+
+html {
+  /*
+    Hide the browser scrollbar.
+    We use our own custom indicator below.
+  */
+
+  scrollbar-width: none;
+
+  scroll-behavior: smooth;
+
+  /*
+    Prevent horizontal overflow.
+  */
+
+  overflow-x: hidden;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  min-height: 100vh;
+
+  overflow-x: hidden;
+
+  background: var(--background);
+
+  color: var(--foreground);
+}
+
+
+/* ==========================================
+   CUSTOM CYBERPUNK SCROLL INDICATOR
+
+   The normal browser scrollbar is removed.
+
+   This creates:
+   - Fixed vertical track
+   - Fixed-size neon dot
+   - Dot moves while scrolling
+========================================== */
+
+
+/* Main fixed container */
+
+.custom-scroll-indicator {
+  position: fixed;
+
+  /*
+    Distance from right side
+  */
+
+  right: 18px;
+
+  /*
+    Center vertically
+  */
+
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  /*
+    Width of indicator area
+  */
+
+  width: 18px;
+
+  /*
+    Height of the complete track
+  */
+
+  height: 70vh;
+
+  /*
+    Keep above page content
+  */
+
+  z-index: 9999;
+
+  /*
+    User cannot accidentally click it
+  */
+
+  pointer-events: none;
+}
+
+
+/* ==========================================
+   VERTICAL TRACK
+========================================== */
+
+.scroll-indicator-track {
+  position: relative;
+
+  /*
+    Thin vertical line
+  */
+
+  width: 3px;
+
+  /*
+    Track height remains the same
+    on every page
+  */
+
+  height: 100%;
+
+  /*
+    Center the line
+  */
+
+  margin: 0 auto;
+
+  background: rgba(168, 85, 247, 0.25);
+
+  box-shadow:
+    0 0 5px rgba(168, 85, 247, 0.4),
+    0 0 12px rgba(0, 240, 255, 0.15);
+}
+
+
+/* ==========================================
+   FIXED SIZE NEON DOT
+========================================== */
+
+.scroll-indicator-dot {
+  position: absolute;
+
+  /*
+    Center dot on track
+  */
+
+  left: 50%;
+
+  /*
+    FIXED SIZE
+
+    This never changes based on
+    page length.
+  */
+
+  width: 14px;
+
+  height: 14px;
+
+  /*
+    Move dot exactly onto track
+  */
+
+  transform: translate(-50%, -50%);
+
+  /*
+    Circular dot
+  */
+
+  border-radius: 50%;
+
+  /*
+    Neon pink/red
+  */
+
+  background: #ff007f;
+
+  border: 2px solid #ff4da6;
+
+  /*
+    Neon glow
+  */
+
+  box-shadow:
+    0 0 5px #ff007f,
+    0 0 10px #ff007f,
+    0 0 20px #ff007f,
+    0 0 30px rgba(255, 0, 127, 0.8);
+
+  /*
+    Smooth movement
+  */
+
+  transition: top 0.08s linear;
+}
+
+
+/* ==========================================
+   DOT OUTER GLOW
+========================================== */
+
+.scroll-indicator-dot::after {
+  content: "";
+
+  position: absolute;
+
+  top: 50%;
+
+  left: 50%;
+
+  width: 24px;
+
+  height: 24px;
+
+  transform: translate(-50%, -50%);
+
+  border-radius: 50%;
+
+  background: rgba(255, 0, 127, 0.15);
+
+  box-shadow:
+    0 0 15px rgba(255, 0, 127, 0.5);
+}
+
+
+/* ==========================================
+   TOP / BOTTOM GLOW
+========================================== */
+
+.scroll-indicator-track::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  width: 7px;
+
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: #00f0ff;
+
+  box-shadow:
+    0 0 5px #00f0ff,
+    0 0 10px #00f0ff;
+}
+
+
+.scroll-indicator-track::after {
+  content: "";
+
+  position: absolute;
+
+  bottom: 0;
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  width: 7px;
+
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: #ff00e5;
+
+  box-shadow:
+    0 0 5px #ff00e5,
+    0 0 10px #ff00e5;
+}
+
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media (max-width: 768px) {
+  .custom-scroll-indicator {
+    /*
+      Move closer to edge
+    */
+
+    right: 8px;
+
+    /*
+      Slightly smaller track
+    */
+
+    height: 65vh;
+
+    width: 14px;
+  }
+
+  .scroll-indicator-track {
+    width: 2px;
+  }
+
+  .scroll-indicator-dot {
+    /*
+      Still fixed size on every
+      mobile page
+    */
+
+    width: 12px;
+
+    height: 12px;
+  }
+
+  .scroll-indicator-dot::after {
+    width: 20px;
+
+    height: 20px;
+  }
+}
+
+
+/* ==========================================
+   REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-retro-float,
+  .animate-pacman-chomp,
+  .animate-pulse-glow,
+  .crt-flicker {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scroll-indicator-dot {
+    transition: none;
+  }
+}
+
+/* ==========================================
+   ARCADEVERSE SPRITE & COIN ANIMATIONS
+========================================== */
+
+@keyframes avatarIdle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes avatarRun {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes avatarClimb {
+  0% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(3deg);
+  }
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+}
+
+@keyframes coinSpin {
+  0%, 100% {
+    transform: scaleX(1) translateY(0);
+  }
+  50% {
+    transform: scaleX(0.4) translateY(-3px);
+  }
+}
+
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Global CRT Scanlines Overlay (toggled via GlobalHUD) */
+html[data-crt="true"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9990;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.14) 0px,
+    rgba(0, 0, 0, 0.14) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.35;
+}
+
+/* Unlockable Retro Themes */
+html[data-arcade-theme="gameboy"] body {
+  filter: sepia(0.85) hue-rotate(42deg) saturate(1.4) contrast(1.06);
+}
+
+html[data-arcade-theme="synthwave"] body {
+  filter: hue-rotate(-14deg) saturate(1.22) contrast(1.06);
+}
+
+html[data-arcade-theme="amber"] body {
+  filter: sepia(0.95) hue-rotate(-18deg) saturate(1.85) contrast(1.08);
+}
+
+@keyframes konamiShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-4px, 3px); }
+  40% { transform: translate(4px, -3px); }
+  60% { transform: translate(-3px, -2px); }
+  80% { transform: translate(3px, 2px); }
+}
+
+.konami-shake {
+  animation: konamiShake 0.45s ease-in-out 2;
+}
+
+@keyframes arcadeGridScroll {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 36px;
+  }
+}
+
+@keyframes pacChompSlide {
+  0% {
+    left: 2%;
+    transform: translateY(-50%) scaleX(1);
+  }
+  48% {
+    left: calc(100% - 16px);
+    transform: translateY(-50%) scaleX(1);
+  }
+  50% {
+    left: calc(100% - 16px);
+    transform: translateY(-50%) scaleX(-1);
+  }
+  98% {
+    left: 2%;
+    transform: translateY(-50%) scaleX(-1);
+  }
+  100% {
+    left: 2%;
+    transform: translateY(-50%) scaleX(1);
+  }
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
