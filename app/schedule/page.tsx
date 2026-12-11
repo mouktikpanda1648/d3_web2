@@ -11,7 +11,6 @@ import {
   Clock,
   MapPin,
   Bookmark,
-  Download,
   Sparkles,
   ArrowRight,
   Filter,
@@ -19,91 +18,34 @@ import {
 
 interface ScheduleSlot {
   event: EventItem;
-  day: 1 | 2 | 3 | 4;
   slotTime: string;
   track: string;
 }
 
-const DAY_LABELS: Record<1 | 2 | 3 | 4, { title: string; subtitle: string }> = {
-  1: { title: "DAY 01", subtitle: "Opening Ceremony & 24H Hackathon Kickoff" },
-  2: { title: "DAY 02", subtitle: "Coding Battles, Robotics & Hardware Sprints" },
-  3: { title: "DAY 03", subtitle: "AI, CyberOps, Design & Pitch Arenas" },
-  4: { title: "DAY 04", subtitle: "Grand Finals, Gaming & Closing Ceremony" },
-};
-
-function assignDayAndSlot(ev: EventItem, idx: number): ScheduleSlot {
-  const day = ((idx % 4) + 1) as 1 | 2 | 3 | 4;
-  const times = ["09:30 AM", "11:30 AM", "02:00 PM", "04:30 PM", "07:00 PM"];
-  const slotTime = ev.time !== "TBA" ? ev.time : times[idx % times.length];
+function assignDayAndSlot(ev: EventItem): ScheduleSlot {
   return {
     event: ev,
-    day,
-    slotTime,
+    slotTime: "TBA",
     track: ev.category,
   };
-}
-
-function buildIcsFile(slots: ScheduleSlot[]): string {
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//D3 FEST 2026//IIIT Bhubaneswar//EN",
-    "CALSCALE:GREGORIAN",
-  ];
-
-  slots.forEach(({ event, day, slotTime }) => {
-    const dayStr = String(10 + day).padStart(2, "0");
-    lines.push(
-      "BEGIN:VEVENT",
-      `UID:${event.id}@d3fest26.iiit-bh.ac.in`,
-      `SUMMARY:${event.title} — D3 Fest '26`,
-      `DESCRIPTION:${event.subtitle} (${event.category}). ${event.description.replace(/\n/g, " ")}`,
-      `LOCATION:${event.venue}`,
-      `DTSTART:202611${dayStr}T100000`,
-      `DTEND:202611${dayStr}T120000`,
-      `X-D3-SLOT:${slotTime}`,
-      "END:VEVENT"
-    );
-  });
-
-  lines.push("END:VCALENDAR");
-  return lines.join("\r\n");
 }
 
 export default function SchedulePage() {
   const { state, toggleSavedEvent } = usePlayer();
   const { playSfx } = useRetroAudio();
-  const [selectedDay, setSelectedDay] = useState<0 | 1 | 2 | 3 | 4>(0);
   const [onlySaved, setOnlySaved] = useState(false);
 
   const allSlots = useMemo(
-    () => FEST_CONFIG.events.map((ev, idx) => assignDayAndSlot(ev, idx)),
+    () => FEST_CONFIG.events.map((ev) => assignDayAndSlot(ev)),
     []
   );
 
   const visibleSlots = useMemo(() => {
     return allSlots.filter((s) => {
-      if (selectedDay !== 0 && s.day !== selectedDay) return false;
       if (onlySaved && !state.savedEventIds.includes(s.event.id)) return false;
       return true;
     });
-  }, [allSlots, selectedDay, onlySaved, state.savedEventIds]);
-
-  const handleExportIcs = () => {
-    playSfx("powerup");
-    const target =
-      state.savedEventIds.length > 0
-        ? allSlots.filter((s) => state.savedEventIds.includes(s.event.id))
-        : visibleSlots;
-    const ics = buildIcsFile(target);
-    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "d3-fest-2026-quest-schedule.ics";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  }, [allSlots, onlySaved, state.savedEventIds]);
 
   return (
     <div className="min-h-screen bg-transparent text-white pt-20 pb-16 px-4 sm:px-6 flex flex-col">
@@ -118,72 +60,31 @@ export default function SchedulePage() {
             FEST SCHEDULE
           </h1>
           <p className="font-vt323 text-xl text-zinc-300">
-            Bookmark events to build your personal D³ Quest Log, then export them straight to your calendar.
+            Bookmark events to build your personal D³ Quest Log. Schedule timings will be announced soon.
           </p>
         </div>
 
-        {/* Filter Bar + Export */}
-        <div className="bg-[#09061c] border-2 border-[#00f0ff]/40 p-4 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                playSfx("blip");
-                setSelectedDay(0);
-              }}
-              className={`px-3 py-1.5 font-pixel text-[9px] border-2 cursor-pointer ${
-                selectedDay === 0
-                  ? "bg-[#ffe600] text-black border-white font-bold"
-                  : "bg-black text-zinc-300 border-white/20 hover:border-white"
-              }`}
-            >
-              ALL 4 DAYS
-            </button>
-            {([1, 2, 3, 4] as const).map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => {
-                  playSfx("blip");
-                  setSelectedDay(d);
-                }}
-                className={`px-3 py-1.5 font-pixel text-[9px] border-2 cursor-pointer ${
-                  selectedDay === d
-                    ? "bg-[#00f0ff] text-black border-white font-bold"
-                    : "bg-black text-zinc-300 border-white/20 hover:border-white"
-                }`}
-              >
-                {DAY_LABELS[d].title}
-              </button>
-            ))}
-          </div>
+        {/* Filter Bar */}
+        <div className="bg-[#09061c] border-2 border-[#00f0ff]/40 p-4 mb-8 flex flex-wrap items-center justify-between gap-4">
+          <p className="font-pixel text-[9px] text-[#ffe600]">
+            ALL TIMINGS: TBA
+          </p>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                playSfx("blip");
-                setOnlySaved((v) => !v);
-              }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 font-pixel text-[9px] border-2 cursor-pointer ${
-                onlySaved
-                  ? "bg-[#39ff14] text-black border-white font-bold"
-                  : "bg-black text-[#39ff14] border-[#39ff14]/50 hover:border-[#39ff14]"
-              }`}
-            >
-              <Filter className="w-3 h-3" />
-              MY QUESTS ({state.savedEventIds.length})
-            </button>
-
-            <button
-              type="button"
-              onClick={handleExportIcs}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#ff007f] hover:bg-[#ff007f]/90 text-white border-2 border-white font-pixel text-[9px] cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              EXPORT .ICS
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              playSfx("blip");
+              setOnlySaved((v) => !v);
+            }}
+            className={`flex items-center gap-1.5 px-3 py-1.5 font-pixel text-[9px] border-2 cursor-pointer ${
+              onlySaved
+                ? "bg-[#39ff14] text-black border-white font-bold"
+                : "bg-black text-[#39ff14] border-[#39ff14]/50 hover:border-[#39ff14]"
+            }`}
+          >
+            <Filter className="w-3 h-3" />
+            MY QUESTS ({state.savedEventIds.length})
+          </button>
         </div>
 
         {/* Timeline List */}
@@ -206,7 +107,7 @@ export default function SchedulePage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {visibleSlots.map(({ event, day, slotTime }) => {
+            {visibleSlots.map(({ event, slotTime }) => {
               const saved = state.savedEventIds.includes(event.id);
               return (
                 <div
@@ -219,10 +120,7 @@ export default function SchedulePage() {
                 >
                   <div className="flex items-start gap-4">
                     <div className="shrink-0 w-24 p-2 bg-black border border-[#ffe600]/50 text-center">
-                      <p className="font-pixel text-[8px] text-[#ffe600]">
-                        {DAY_LABELS[day].title}
-                      </p>
-                      <p className="font-vt323 text-lg text-white leading-tight mt-0.5">
+                      <p className="font-vt323 text-xl text-[#ffe600] leading-tight">
                         {slotTime}
                       </p>
                     </div>
