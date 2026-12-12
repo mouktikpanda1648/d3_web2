@@ -186,39 +186,6 @@ export function ContactScreen() {
           </p>
         </div>
 
-        {/* Committee Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
-          {CONTACT_COMMITTEES.map((c, idx) => (
-            <div
-              key={idx}
-              className="p-5 bg-black/90 border-2"
-              style={{ borderColor: c.accent }}
-            >
-              <span
-                className="font-pixel text-[8px] block mb-1"
-                style={{ color: c.accent }}
-              >
-                {c.category.toUpperCase()}
-              </span>
-              <h3 className="font-pixel text-xs text-white mb-1">{c.role}</h3>
-              <p className="font-vt323 text-lg text-zinc-400 mb-3">{c.name}</p>
-              <div className="space-y-1.5 font-vt323 text-lg text-zinc-200">
-                <a
-                  href={`mailto:${c.email}`}
-                  className="flex items-center gap-2 hover:text-[#00f0ff]"
-                >
-                  <Mail className="w-4 h-4 text-zinc-400 shrink-0" />
-                  <span className="truncate">{c.email}</span>
-                </a>
-                <div className="flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-zinc-400 shrink-0" />
-                  <span>{c.phone}</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
         {/* Official Inboxes + Socials */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
           <div className="bg-black/85 border-2 border-[#00f0ff]/60 p-5">
