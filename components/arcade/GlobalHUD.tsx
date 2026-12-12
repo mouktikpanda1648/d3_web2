@@ -261,23 +261,8 @@ export function GlobalHUD() {
                 QUICK WARP // FAST TRAVEL (PRESS M)
               </span>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    playSfx("blip");
-                    toggleCrt();
-                  }}
-                  className={`flex items-center gap-1 px-2 py-1 border font-pixel text-[8px] cursor-pointer ${
-                    state.crtEnabled
-                      ? "bg-[#39ff14]/15 border-[#39ff14] text-[#39ff14]"
-                      : "bg-black/60 border-white/25 text-zinc-400"
-                  }`}
-                >
-                  <Monitor className="w-3 h-3" />
-                  CRT: {state.crtEnabled ? "ON" : "OFF"}
-                </button>
                 <a
-                  href="/D3-26-Brochure.pdf"
+                  href="https://drive.google.com/file/d/1iyiSNVeNCb1sEuLReG3oIY8hC8bFBZ0u/view"
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => playSfx("blip")}
@@ -355,7 +340,7 @@ export function GlobalHUD() {
                           {portal.shortName.toUpperCase()}
                         </p>
                         <p className="font-vt323 text-sm text-zinc-400 leading-none">
-                          {portal.label}
+                          {portal.id === "schedule" ? "4-7 FEB 2027" : portal.label}
                         </p>
                       </div>
                     </div>
@@ -366,9 +351,7 @@ export function GlobalHUD() {
                         color: portal.accent,
                       }}
                     >
-                      {portal.id === "schedule" && hydrated && state.savedEventIds.length > 0
-                        ? `${state.savedEventIds.length} SAVED`
-                        : portal.badge}
+                      {portal.id === "schedule" ? "TBA" : portal.badge}
                     </span>
                   </Link>
                 );

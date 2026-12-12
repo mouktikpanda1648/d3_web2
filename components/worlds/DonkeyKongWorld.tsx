@@ -978,7 +978,7 @@ export function DonkeyKongWorld() {
           className="absolute inset-0 z-20 flex items-center justify-center pt-16 px-4 sm:px-8 will-change-transform"
           style={getTierStyle(0)}
         >
-          <div className="w-full max-w-5xl max-h-[calc(100vh-5.5rem)] overflow-y-auto py-2">
+          <div className="w-full max-w-5xl py-2">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#06060b]/92 border-l-4 border-[#00e5ff] font-pixel text-[9px] text-[#00e5ff] shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
                 <ArrowUp className="w-3.5 h-3.5 text-[#ffe600] animate-bounce" />
@@ -1224,7 +1224,7 @@ export function DonkeyKongWorld() {
           className="absolute inset-0 z-20 flex items-center justify-center pt-16 px-4 sm:px-8 will-change-transform"
           style={getTierStyle(5)}
         >
-          <div className="w-full max-w-5xl max-h-[calc(100vh-5.5rem)] overflow-y-auto py-2">
+          <div className="w-full max-w-5xl py-2">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <span className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#06060b]/92 border-l-4 border-[#ff55a3] font-pixel text-[9px] text-white shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
                 <Camera className="w-3.5 h-3.5 text-[#ffe600]" /> 22m // RETRO MEMORY HIGHLIGHTS

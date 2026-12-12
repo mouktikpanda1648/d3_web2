@@ -1362,7 +1362,7 @@ export function MarioWorld() {
                 {FEST_CONFIG.tagline} • {FEST_CONFIG.organization}
               </p>
               <p className="font-vt323 text-xl sm:text-2xl text-[#ffe600] leading-tight">
-                DATES: 4-7 FEB • {FEST_CONFIG.stats.days.toUpperCase()} NON-STOP
+                DATES: 4-7 FEB 2027 • {FEST_CONFIG.stats.days.toUpperCase()} NON-STOP
               </p>
             </div>
 
@@ -1453,7 +1453,7 @@ export function MarioWorld() {
                   VIEW ALL 17 EVENTS →
                 </Link>
                 <a
-                  href="/D3-26-Brochure.pdf"
+                  href="https://drive.google.com/file/d/1iyiSNVeNCb1sEuLReG3oIY8hC8bFBZ0u/view"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-white hover:bg-zinc-100 text-black font-pixel text-[9px] sm:text-[10px] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"

@@ -413,8 +413,8 @@ export function PartnerSelectWorld() {
 
           <div className="text-center mb-4">
             <h1 className="font-pixel text-xl sm:text-3xl text-slate-900 mb-2">
-              PARTNERS &amp; <span className="text-pink-600">CO-OP</span>{" "}
-              <span className="text-sky-600">ALLIES!</span>
+              PARTNERS &amp; <span className="text-pink-600">CO-</span>
+              <span className="text-sky-600">ORGANIZERS!</span>
             </h1>
             <p className="font-vt323 text-2xl text-slate-700 max-w-2xl mx-auto">
               Catch falling ♥ Hearts &amp; ★ Coins with Bub, pop Partner Bubbles, or trigger{" "}
@@ -482,58 +482,80 @@ export function PartnerSelectWorld() {
                 <ChevronLeft className="w-5 h-5" />
               </button>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-7 w-full items-center justify-items-center">
-                {PARTNERS_DATA.map((p, idx) => {
-                  const isSelected = idx === selectedIdx;
-                  const ringColors = [
-                    "border-sky-600 bg-sky-200/75",
-                    "border-pink-600 bg-pink-200/75",
-                    "border-amber-500 bg-yellow-200/75",
-                  ];
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => selectPartner(idx)}
-                      className={`group relative flex flex-col items-center cursor-pointer transition-transform ${
-                        isSelected ? "scale-105" : "hover:scale-105 opacity-95"
-                      } ${
-                        state.reducedMotion
-                          ? ""
-                          : idx % 2 === 0
-                          ? "animate-[avatarIdle_2.2s_ease-in-out_infinite]"
-                          : "animate-[avatarIdle_2.7s_ease-in-out_infinite]"
-                      }`}
-                    >
-                      <div
-                        className={`relative w-32 h-32 sm:w-36 sm:h-36 rounded-full flex items-center justify-center p-4 border-4 transition-all ${
-                          isSelected
-                            ? "border-slate-900 bg-white shadow-[0_0_0_4px_#facc15,6px_6px_0_#0f172a]"
-                            : `${ringColors[idx % ringColors.length]} shadow-[4px_4px_0_#0f172a]`
-                        }`}
-                      >
-                        <div className="absolute top-2.5 left-4 w-5 h-2.5 rounded-full bg-white/90 -rotate-25 pointer-events-none" />
-                        <div className="relative w-20 h-16 sm:w-24 sm:h-20 bg-white rounded-lg p-1 border-2 border-slate-900">
-                          <Image
-                            src={p.logo}
-                            alt={p.shortName}
-                            fill
-                            className="object-contain p-1"
-                          />
-                        </div>
-                        {isSelected && (
-                          <span className="absolute -top-2 right-0 px-2 py-0.5 bg-pink-500 text-white font-pixel text-[7px] border-2 border-slate-900 animate-bounce">
-                            ALLIES! ♥
-                          </span>
-                        )}
-                      </div>
+              <div className="flex flex-col items-center gap-5 sm:gap-7 w-full">
+                {[PARTNERS_DATA.slice(0, 3), PARTNERS_DATA.slice(3)].map((row, rowIdx) => (
+                  <div
+                    key={rowIdx}
+                    className="flex flex-wrap items-center justify-center gap-5 sm:gap-8"
+                  >
+                    {row.map((p) => {
+                      const idx = PARTNERS_DATA.findIndex((item) => item.id === p.id);
+                      const isSelected = idx === selectedIdx;
+                      const ringColors = [
+                        "border-sky-600 bg-sky-200/75",
+                        "border-pink-600 bg-pink-200/75",
+                        "border-amber-500 bg-yellow-200/75",
+                      ];
+                      const bubbleTag =
+                        p.id === "techsoc-iiitbh" || p.id === "ars-iiitbh"
+                          ? null
+                          : p.id === "eventopia"
+                            ? "ALLIES"
+                            : "Co-Org";
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => selectPartner(idx)}
+                          className={`group relative flex flex-col items-center cursor-pointer transition-transform ${
+                            isSelected ? "scale-105" : "hover:scale-105 opacity-95"
+                          } ${
+                            state.reducedMotion
+                              ? ""
+                              : idx % 2 === 0
+                              ? "animate-[avatarIdle_2.2s_ease-in-out_infinite]"
+                              : "animate-[avatarIdle_2.7s_ease-in-out_infinite]"
+                          }`}
+                        >
+                          <div
+                            className={`relative w-32 h-32 sm:w-36 sm:h-36 rounded-full flex items-center justify-center p-4 border-4 transition-all ${
+                              isSelected
+                                ? "border-slate-900 bg-white shadow-[0_0_0_4px_#facc15,6px_6px_0_#0f172a]"
+                                : `${ringColors[idx % ringColors.length]} shadow-[4px_4px_0_#0f172a]`
+                            }`}
+                          >
+                            <div className="absolute top-2.5 left-4 w-5 h-2.5 rounded-full bg-white/90 -rotate-25 pointer-events-none" />
+                            <div className="relative w-20 h-16 sm:w-24 sm:h-20 bg-white rounded-lg overflow-hidden border-2 border-slate-900">
+                              <Image
+                                src={p.logo}
+                                alt={p.shortName}
+                                fill
+                                className={`object-contain ${
+                                  p.id === "coding-club-rvce" ? "scale-[1.8]" : "p-1"
+                                }`}
+                              />
+                            </div>
+                            {bubbleTag && (
+                              <span
+                                className={`absolute -top-2 right-0 px-2 py-0.5 font-pixel text-[7px] border-2 border-slate-900 ${
+                                  bubbleTag === "ALLIES"
+                                    ? "bg-emerald-300 text-slate-900"
+                                    : "bg-sky-300 text-slate-900"
+                                } ${isSelected ? "animate-bounce" : ""}`}
+                              >
+                                {bubbleTag}
+                              </span>
+                            )}
+                          </div>
 
-                      <span className="mt-2 px-2 py-0.5 bg-white border-2 border-slate-900 font-pixel text-[8px] sm:text-[9px] text-slate-900 shadow-[2px_2px_0_#0f172a]">
-                        {p.shortName}
-                      </span>
-                    </button>
-                  );
-                })}
+                          <span className="mt-2 px-2 py-0.5 bg-white border-2 border-slate-900 font-pixel text-[8px] sm:text-[9px] text-slate-900 shadow-[2px_2px_0_#0f172a]">
+                            {p.shortName}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
 
               <button
@@ -742,8 +764,9 @@ export function PartnerSelectWorld() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-11 gap-5 items-stretch">
-            {coOrganisers.map((p, idx) => {
+            {coOrganisers.slice(0, 2).map((p, idx) => {
               const isTars = p.id === "ars-iiitbh";
+              const badgeText = isTars ? "PLAYER 02 // TARS" : "PLAYER 01 // TECHSOC";
               return (
                 <React.Fragment key={p.id}>
                   <div
@@ -760,7 +783,7 @@ export function PartnerSelectWorld() {
                             isTars ? "bg-pink-600" : "bg-sky-600"
                           }`}
                         >
-                          {isTars ? "PLAYER 02 // TARS" : "PLAYER 01 // TECHSOC"}
+                          {badgeText}
                         </span>
                         <div className={state.reducedMotion ? "" : "animate-bounce"}>
                           {isTars ? (
@@ -772,12 +795,14 @@ export function PartnerSelectWorld() {
                       </div>
 
                       <div className="flex items-center gap-4 mb-3">
-                        <div className="relative w-20 h-20 bg-white border-4 border-slate-900 shrink-0 p-1.5 shadow-[3px_3px_0_#0f172a]">
+                        <div className="relative w-20 h-20 bg-white border-4 border-slate-900 shrink-0 overflow-hidden shadow-[3px_3px_0_#0f172a]">
                           <Image
                             src={p.logo}
                             alt={p.name}
                             fill
-                            className="object-contain p-1"
+                            className={`object-contain ${
+                              p.id === "coding-club-rvce" ? "scale-[1.8]" : "p-1"
+                            }`}
                           />
                         </div>
                         <div>
@@ -848,6 +873,49 @@ export function PartnerSelectWorld() {
               );
             })}
           </div>
+
+          {coOrganisers.length > 2 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto pt-2">
+              {coOrganisers.slice(2).map((p) => (
+                <div
+                  key={p.id}
+                  className="bg-white border-4 border-slate-900 p-5 sm:p-6 shadow-[8px_8px_0_#0f172a] flex flex-col justify-between gap-4 hover:-translate-y-1 transition-transform"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b-2 border-slate-200">
+                      <span className="px-2.5 py-1 font-pixel text-[8px] text-white border-2 border-slate-900 bg-sky-600">
+                        Co-Org
+                      </span>
+                      <div className={state.reducedMotion ? "" : "animate-bounce"}>
+                        <MiniGhostFriend color={p.accent} />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-4 mb-3">
+                      <div className="relative w-20 h-20 bg-white border-4 border-slate-900 shrink-0 overflow-hidden shadow-[3px_3px_0_#0f172a]">
+                        <Image
+                          src={p.logo}
+                          alt={p.name}
+                          fill
+                          className={`object-contain ${
+                            p.id === "coding-club-rvce" ? "scale-[1.8]" : "p-1"
+                          }`}
+                        />
+                      </div>
+                      <div>
+                        <h3 className="font-pixel text-sm text-slate-900">{p.name}</h3>
+                        <p className="font-pixel text-[8px] text-sky-700 mt-1">
+                          {p.tagline}
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="font-vt323 text-xl text-slate-700">{p.description}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </ScrollPopSection>
 
         {/* COMMUNITY & OUTREACH PARTNERS */}
@@ -875,6 +943,9 @@ export function PartnerSelectWorld() {
                     />
                   </div>
                   <div>
+                    <span className="inline-block px-2 py-0.5 bg-emerald-200 border border-slate-900 font-pixel text-[7px] text-slate-900 mb-1">
+                      ALLIES
+                    </span>
                     <h3 className="font-pixel text-sm text-slate-900">{p.name}</h3>
                     <p className="font-pixel text-[8px] text-emerald-700 mt-1">
                       {p.tagline}

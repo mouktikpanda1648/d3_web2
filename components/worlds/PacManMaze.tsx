@@ -298,6 +298,8 @@ export function PacManMaze() {
   const [hudBigDots, setHudBigDots] = useState(8);
   const [hudLives, setHudLives] = useState(3);
   const [hudLevel, setHudLevel] = useState(1);
+  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
+  const [onlySaved, setOnlySaved] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
   const [gameStarted, setGameStarted] = useState(false);
   const gameStartedRef = useRef(false);
@@ -1299,14 +1301,17 @@ export function PacManMaze() {
 
   const filteredEvents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return FEST_CONFIG.events.filter(
-      (ev) =>
-        !q ||
+    return FEST_CONFIG.events.filter((ev) => {
+      if (selectedCategory !== "ALL" && ev.category !== selectedCategory) return false;
+      if (onlySaved && !state.savedEventIds.includes(ev.id)) return false;
+      if (!q) return true;
+      return (
         ev.title.toLowerCase().includes(q) ||
         ev.category.toLowerCase().includes(q) ||
         ev.subtitle.toLowerCase().includes(q)
-    );
-  }, [searchQuery]);
+      );
+    });
+  }, [searchQuery, selectedCategory, onlySaved, state.savedEventIds]);
 
   // Layout around the centered Pac-Man cabinet:
   // Top Row (4 events) -> Middle Left (3) + Center Game + Middle Right (3) -> Bottom Row (4) + Centered Final Row (3)
@@ -1316,11 +1321,17 @@ export function PacManMaze() {
   const bottomRow4 = filteredEvents.slice(10, 14);
   const bottomRow3 = filteredEvents.slice(14);
 
+  const CATEGORY_GHOST_COLORS: Record<string, string> = {
+    Ceremonies: "#ffb8ff",
+    "Workshops & Tech Talk": "#ffb852",
+    "Tech events": "#00ffff",
+    "Robotics (Tars) events": "#ff0000",
+  };
+
   const renderPacManCard = useCallback(
     (ev: EventItem, idx: number) => {
     const hype = EXAGGERATED_EVENT_LINES[ev.id];
-    const ghostColors = ["#ff0000", "#ffb8ff", "#00ffff", "#ffb852"];
-    const accent = hype?.ghostColor ?? ghostColors[idx % ghostColors.length];
+    const accent = CATEGORY_GHOST_COLORS[ev.category] ?? "#ffff00";
     const isSaved = state.savedEventIds.includes(ev.id);
 
     return (
@@ -1336,10 +1347,10 @@ export function PacManMaze() {
                 <MiniGhostBadge color={accent} />
               </div>
               <span
-                className="font-pixel text-[8px] tracking-wider"
+                className="font-pixel text-[8px] tracking-wider truncate"
                 style={{ color: accent }}
               >
-                {ev.level}
+                {ev.category.toUpperCase()}
               </span>
             </div>
             <div className="flex items-center gap-1">
@@ -1468,6 +1479,66 @@ export function PacManMaze() {
               placeholder="Search all 17 events..."
               className="w-full bg-black/90 border-2 border-[#2121ff] focus:border-[#ffff00] pl-8 pr-3 py-1.5 text-white font-vt323 text-lg outline-none"
             />
+          </div>
+        </div>
+
+        {/* CATEGORY & MY QUESTS FILTER BAR */}
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { label: "ALL", value: "ALL", color: "#ffff00" },
+              { label: "CEREMONIES", value: "Ceremonies", color: "#ffb8ff" },
+              { label: "WORKSHOPS & TECH TALK", value: "Workshops & Tech Talk", color: "#ffb852" },
+              { label: "TECH EVENTS", value: "Tech events", color: "#00ffff" },
+              { label: "ROBOTICS (TARS)", value: "Robotics (Tars) events", color: "#ff0000" },
+            ].map((cat) => {
+              const active = selectedCategory === cat.value;
+              return (
+                <button
+                  key={cat.value}
+                  type="button"
+                  onClick={() => {
+                    playSfx("blip");
+                    setSelectedCategory(cat.value);
+                  }}
+                  style={
+                    active
+                      ? { backgroundColor: cat.color, color: "#000", borderColor: "#fff" }
+                      : { borderColor: `${cat.color}66`, color: cat.color }
+                  }
+                  className="px-2.5 py-1.5 bg-black border font-pixel text-[8px] font-bold cursor-pointer transition-colors"
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="https://drive.google.com/file/d/1iyiSNVeNCb1sEuLReG3oIY8hC8bFBZ0u/view"
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => playSfx("blip")}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black border border-[#00ffff]/60 hover:border-[#00ffff] text-[#00ffff] font-pixel text-[8px] font-bold"
+            >
+              <span>BROCHURE</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                playSfx("blip");
+                setOnlySaved((v) => !v);
+              }}
+              className={`px-3 py-1.5 font-pixel text-[8px] font-bold border cursor-pointer ${
+                onlySaved
+                  ? "bg-[#39ff14] text-black border-white"
+                  : "bg-black text-[#39ff14] border-[#39ff14]/60 hover:border-[#39ff14]"
+              }`}
+            >
+              MY QUESTS ({state.savedEventIds.length})
+            </button>
           </div>
         </div>
 

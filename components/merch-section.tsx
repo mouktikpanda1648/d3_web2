@@ -130,13 +130,6 @@ export function MerchSection() {
               </div>
             </div>
 
-            {/* Subtitle */}
-            <p className="font-vt323 text-2xl sm:text-3xl text-slate-600 max-w-2xl mx-auto mt-6 leading-snug">
-              We&apos;re forging limited-edition{" "}
-              <span className="text-[#e11d48] font-semibold">cyber-arcade</span> loot, hoodies &amp;
-              collectibles. Stay tuned for the unlock!
-            </p>
-
             {/* Animated Loading / Power Bar */}
             <div className="max-w-md mx-auto mt-8">
               <div className="flex justify-between font-pixel text-[9px] text-[#16a34a] mb-2">

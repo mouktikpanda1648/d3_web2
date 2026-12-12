@@ -450,6 +450,37 @@ export const PARTNERS_DATA: PartnerProfile[] = [
     ],
   },
   {
+    id: "coding-club-rvce",
+    role: "co-organiser",
+    code: "CO-ORG // 03",
+    name: "CODING CLUB RVCE",
+    shortName: "CODING CLUB RVCE",
+    tagline: "ANIKA U BHAT, PRESIDENT",
+    description:
+      "Co-organizer partnering with D³ Fest 2026.",
+    logo: "/assets/CC_10_Years_Logo_Black.png",
+    accent: "#38bdf8",
+    highlights: ["Co-Organizer // D³ Fest 2026", "Anika U Bhat, President"],
+    links: [],
+  },
+  {
+    id: "ignitex-rcciit",
+    role: "co-organiser",
+    code: "CO-ORG // 04",
+    name: "IGNITEX CLUB @ RCCIIT",
+    shortName: "IGNITEX RCCIIT",
+    tagline: "NILOTPAL GUHA (CHIEF LEAD) • TILAK SADHUKHAN (VICE LEAD)",
+    description:
+      "Co-organizer partnering with D³ Fest 2026.",
+    logo: "/assets/ignitex.png",
+    accent: "#f97316",
+    highlights: [
+      "Nilotpal Guha, Chief Lead",
+      "Tilak Sadhukhan, Vice Lead",
+    ],
+    links: [],
+  },
+  {
     id: "eventopia",
     role: "community-partner",
     code: "PARTNER // 01",

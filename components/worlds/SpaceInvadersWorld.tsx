@@ -441,13 +441,6 @@ export function SpaceInvadersWorld() {
           </div>
 
           <div className="flex items-center gap-2">
-            <a
-              href="#sponsor-tiers"
-              onClick={() => playSfx("blip")}
-              className="px-3 py-1.5 bg-black border-2 border-[#00ffff] text-[#00ffff] hover:bg-[#00ffff] hover:text-black font-pixel text-[9px] font-bold"
-            >
-              SCORE TABLE ↓
-            </a>
             <button
               type="button"
               onClick={handleClearAll}
@@ -665,101 +658,8 @@ export function SpaceInvadersWorld() {
         </div>
       </section>
 
-      {/* 1978 SPACE INVADERS SCORE ADVANCE TABLE & SPONSORSHIP TIERS */}
-      <section id="sponsor-tiers" className="max-w-6xl mx-auto px-3 sm:px-6 pt-8 pb-20 relative z-10">
-        <div className="text-center mb-6">
-          <p className="font-pixel text-xs sm:text-sm text-[#ffff00] tracking-widest mb-1">
-            * SCORE ADVANCE TABLE *
-          </p>
-          <p className="font-vt323 text-xl text-[#00ffff]">
-            SELECT YOUR 1978 INVADER FLEET SPONSORSHIP TIER
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {[
-            {
-              tier: "TITLE PARTNER",
-              pts: "= ? MYSTERY",
-              kind: "squid" as AlienKind,
-              color: "#ffff00",
-              perks: [
-                "Co-branded D³ Fest '26 Title",
-                "Main Stage Keynote & Jury Seat",
-                "Prime Booth + 12L+ Unstop Reach",
-              ],
-            },
-            {
-              tier: "PLATINUM TIER",
-              pts: "= 30 POINTS",
-              kind: "crab_green" as AlienKind,
-              color: "#00ff00",
-              perks: [
-                "Dedicated Hackathon Track",
-                "Workshop / API Challenge Slot",
-                "Resume Book & Swag Distribution",
-              ],
-            },
-            {
-              tier: "GOLD TIER",
-              pts: "= 20 POINTS",
-              kind: "crab_cyan" as AlienKind,
-              color: "#00ffff",
-              perks: [
-                "Event Arena Branding",
-                "Social Media & Stage Shoutouts",
-                "Campus Standees & Booth Access",
-              ],
-            },
-            {
-              tier: "COMMUNITY / SWAG",
-              pts: "= 10 POINTS",
-              kind: "octopus_magenta" as AlienKind,
-              color: "#ff00ff",
-              perks: [
-                "In-Kind Prizes, Credits & Merch",
-                "Logo on Website & Brochure",
-                "Direct Developer Outreach",
-              ],
-            },
-          ].map((t) => (
-            <div
-              key={t.tier}
-              className="bg-black border-2 p-4 flex flex-col justify-between relative overflow-hidden"
-              style={{ borderColor: t.color }}
-            >
-              {/* Subtle Space Starfield inside card */}
-              <div
-                className="absolute inset-0 pointer-events-none opacity-25"
-                style={{
-                  backgroundImage:
-                    "radial-gradient(1px 1px at 18px 22px, #ffffff, transparent), radial-gradient(1px 1px at 64px 72px, #00ffff, transparent), radial-gradient(1px 1px at 110px 35px, #ffff00, transparent)",
-                  backgroundSize: "130px 90px",
-                }}
-              />
-              <div className="relative z-10">
-                <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-white/20">
-                  <PixelAlien kind={t.kind} size={26} />
-                  <span className="font-pixel text-[8px]" style={{ color: t.color }}>
-                    ✦ {t.pts}
-                  </span>
-                </div>
-                <p className="font-pixel text-[10px] mb-3" style={{ color: t.color }}>
-                  {t.tier}
-                </p>
-                <ul className="space-y-1.5 font-vt323 text-lg text-white">
-                  {t.perks.map((p) => (
-                    <li key={p} className="flex items-start gap-1.5">
-                      <span style={{ color: t.color }}>✦</span>
-                      <span>{p}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ))}
-        </div>
-
+      {/* SPONSORSHIP INQUIRY & BROCHURE */}
+      <section className='max-w-6xl mx-auto px-3 sm:px-6 pt-8 pb-20 relative z-10'>
         {/* 1978 Arcade Command Console: Become a Sponsor */}
         <div className="bg-black border-2 border-[#00ff00] p-6 sm:p-8 mb-10">
           <div className="flex items-center justify-between gap-2 border-b-2 border-[#00ff00]/40 pb-3 mb-4">
@@ -794,23 +694,14 @@ export function SpaceInvadersWorld() {
 
           <div className="flex flex-col sm:flex-row gap-3">
             <a
-              href="/D3-26-Brochure.pdf"
-              download="D3-Fest-2026-Brochure.pdf"
+              href="https://drive.google.com/file/d/1Hz0RGBkxDozDNlI-VT3h-9-4tyr4WYaF/view?usp=drivesdk"
               target="_blank"
               rel="noreferrer"
               onClick={() => playSfx("powerup")}
               className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#ff00ff] hover:bg-[#f0abfc] text-black font-pixel text-[10px] font-bold border-2 border-white"
             >
-              <span>DOWNLOAD SPONSORSHIP BROCHURE (PDF)</span>
+              <span>SPONSORSHIP BROCHURE</span>
               <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-            <a
-              href="mailto:dcube_techfest@iiit-bh.ac.in?subject=Sponsorship%20Inquiry%20-%20D3%20Fest%202026"
-              onClick={() => playSfx("coin")}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#00ffff] hover:bg-[#67e8f9] text-black font-pixel text-[10px] font-bold border-2 border-white"
-            >
-              <span>SEND DIRECT PITCH</span>
-              <Mail className="w-3.5 h-3.5" />
             </a>
           </div>
 

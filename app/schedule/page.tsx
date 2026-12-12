@@ -54,37 +54,21 @@ export default function SchedulePage() {
         <div className="text-center max-w-3xl mx-auto mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-black border-2 border-[#00f0ff] text-[#00f0ff] font-pixel text-[10px] tracking-wider mb-3">
             <CalendarDays className="w-3.5 h-3.5" />
-            <span>QUEST LOG // 4-DAY TIMELINE</span>
+            <span>4-7 FEB 2027</span>
           </div>
           <h1 className="font-pac text-3xl sm:text-5xl text-[#ffe600] tracking-wider mb-2">
             FEST SCHEDULE
           </h1>
           <p className="font-vt323 text-xl text-zinc-300">
-            Bookmark events to build your personal D³ Quest Log. Schedule timings will be announced soon.
+            Schedule timings will be announced soon.
           </p>
         </div>
 
         {/* Filter Bar */}
         <div className="bg-[#09061c] border-2 border-[#00f0ff]/40 p-4 mb-8 flex flex-wrap items-center justify-between gap-4">
           <p className="font-pixel text-[9px] text-[#ffe600]">
-            ALL TIMINGS: TBA
+            4-7 FEB 2027
           </p>
-
-          <button
-            type="button"
-            onClick={() => {
-              playSfx("blip");
-              setOnlySaved((v) => !v);
-            }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 font-pixel text-[9px] border-2 cursor-pointer ${
-              onlySaved
-                ? "bg-[#39ff14] text-black border-white font-bold"
-                : "bg-black text-[#39ff14] border-[#39ff14]/50 hover:border-[#39ff14]"
-            }`}
-          >
-            <Filter className="w-3 h-3" />
-            MY QUESTS ({state.savedEventIds.length})
-          </button>
         </div>
 
         {/* Timeline List */}
@@ -154,18 +138,6 @@ export default function SchedulePage() {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => toggleSavedEvent(event.id)}
-                      className={`flex items-center gap-1.5 px-3 py-2 border-2 font-pixel text-[8px] cursor-pointer ${
-                        saved
-                          ? "bg-[#39ff14] text-black border-white font-bold"
-                          : "bg-black text-zinc-200 border-white/25 hover:border-[#39ff14]"
-                      }`}
-                    >
-                      <Bookmark className="w-3.5 h-3.5" />
-                      {saved ? "SAVED" : "SAVE QUEST"}
-                    </button>
 
                     <Link
                       href="/events"
