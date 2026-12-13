@@ -163,10 +163,11 @@ export function PartnerSelectWorld() {
   const { playSfx } = useRetroAudio();
 
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [swipePaused, setSwipePaused] = useState(false);
   const [openedBubble, setOpenedBubble] = useState<{
     partner: PartnerProfile;
-    xPct: number;
-    yPct: number;
+    xPx: number;
+    yPx: number;
   } | null>(null);
   const [bubX, setBubX] = useState(20);
   const [bubFacing, setBubFacing] = useState<"right" | "left">("right");
@@ -179,9 +180,12 @@ export function PartnerSelectWorld() {
   const [scrollOffset, setScrollOffset] = useState(0);
 
   const arenaRef = useRef<HTMLDivElement | null>(null);
-  const marqueeTrackRef = useRef<HTMLDivElement | null>(null);
-  const marqueeOffsetRef = useRef(0);
-  const marqueePausedRef = useRef(false);
+  const marqueeWrapRef = useRef<HTMLDivElement | null>(null);
+  const row1TrackRef = useRef<HTMLDivElement | null>(null);
+  const row2TrackRef = useRef<HTMLDivElement | null>(null);
+  const row1OffsetRef = useRef(0);
+  const row2OffsetRef = useRef(0);
+  const marqueeHoveredRef = useRef(false);
   const marqueeTouchXRef = useRef<number | null>(null);
   const bubXRef = useRef(20);
   const nextIdRef = useRef(1);
@@ -204,25 +208,51 @@ export function PartnerSelectWorld() {
   }, [openedBubble]);
 
   useEffect(() => {
-    let rafId = 0;
-    const step = () => {
-      const track = marqueeTrackRef.current;
-      if (track) {
-        const half = track.scrollWidth / 2;
-        if (half > 0) {
-          if (!state.reducedMotion && !marqueePausedRef.current && openedBubble === null) {
-            marqueeOffsetRef.current += 0.65;
-          }
-          while (marqueeOffsetRef.current > 0) marqueeOffsetRef.current -= half;
-          while (marqueeOffsetRef.current <= -half) marqueeOffsetRef.current += half;
-          track.style.transform = `translate3d(${marqueeOffsetRef.current}px, 0, 0)`;
-        }
+    if (!swipePaused) return;
+    const handleResume = (e: PointerEvent) => {
+      if (marqueeWrapRef.current && marqueeWrapRef.current.contains(e.target as Node)) {
+        return;
       }
+      setSwipePaused(false);
+    };
+    window.addEventListener("pointerdown", handleResume);
+    return () => window.removeEventListener("pointerdown", handleResume);
+  }, [swipePaused]);
+
+  useEffect(() => {
+    let rafId = 0;
+    const wrapOffset = (offset: number, half: number) => {
+      let next = offset;
+      while (next > 0) next -= half;
+      while (next <= -half) next += half;
+      return next;
+    };
+    const step = () => {
+      const shouldMove =
+        !state.reducedMotion &&
+        !marqueeHoveredRef.current &&
+        !swipePaused &&
+        openedBubble === null;
+
+      [
+        { el: row1TrackRef.current, ref: row1OffsetRef },
+        { el: row2TrackRef.current, ref: row2OffsetRef },
+      ].forEach(({ el, ref }) => {
+        if (!el) return;
+        const half = el.scrollWidth / 2;
+        if (half <= 0) return;
+        if (shouldMove) {
+          ref.current += 0.65;
+        }
+        ref.current = wrapOffset(ref.current, half);
+        el.style.transform = `translate3d(${ref.current}px, 0, 0)`;
+      });
+
       rafId = window.requestAnimationFrame(step);
     };
     rafId = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(rafId);
-  }, [state.reducedMotion, openedBubble]);
+  }, [state.reducedMotion, openedBubble, swipePaused]);
 
   useEffect(() => {
     bubXRef.current = bubX;
@@ -566,43 +596,53 @@ export function PartnerSelectWorld() {
 
             {/* Floating Glossy Partner Bubbles — True Endless 2-Line Marquee (Auto + Touch Swipe) */}
             <div
+              ref={marqueeWrapRef}
               onMouseEnter={() => {
-                marqueePausedRef.current = true;
+                marqueeHoveredRef.current = true;
               }}
               onMouseLeave={() => {
-                marqueePausedRef.current = false;
+                marqueeHoveredRef.current = false;
               }}
               onTouchStart={(e) => {
-                marqueePausedRef.current = true;
                 marqueeTouchXRef.current = e.touches[0].clientX;
               }}
               onTouchMove={(e) => {
-                if (marqueeTouchXRef.current === null || !marqueeTrackRef.current) return;
+                if (marqueeTouchXRef.current === null) return;
                 const x = e.touches[0].clientX;
                 const dx = x - marqueeTouchXRef.current;
                 marqueeTouchXRef.current = x;
-                const half = marqueeTrackRef.current.scrollWidth / 2;
-                if (half > 0) {
-                  marqueeOffsetRef.current += dx;
-                  while (marqueeOffsetRef.current > 0) marqueeOffsetRef.current -= half;
-                  while (marqueeOffsetRef.current <= -half) marqueeOffsetRef.current += half;
-                  marqueeTrackRef.current.style.transform = `translate3d(${marqueeOffsetRef.current}px, 0, 0)`;
+                if (Math.abs(dx) > 1) {
+                  setSwipePaused(true);
                 }
+                [
+                  { el: row1TrackRef.current, ref: row1OffsetRef },
+                  { el: row2TrackRef.current, ref: row2OffsetRef },
+                ].forEach(({ el, ref }) => {
+                  if (!el) return;
+                  const half = el.scrollWidth / 2;
+                  if (half <= 0) return;
+                  ref.current += dx;
+                  while (ref.current > 0) ref.current -= half;
+                  while (ref.current <= -half) ref.current += half;
+                  el.style.transform = `translate3d(${ref.current}px, 0, 0)`;
+                });
               }}
               onTouchEnd={() => {
                 marqueeTouchXRef.current = null;
-                marqueePausedRef.current = false;
               }}
-              className="relative z-20 my-4 overflow-hidden touch-pan-y py-3"
+              className="relative z-20 my-4 overflow-hidden touch-pan-y py-1 space-y-1 sm:space-y-2"
             >
-              <div
-                ref={marqueeTrackRef}
-                className="flex flex-col gap-4 w-max will-change-transform"
-              >
-                {[marqueeRow1, marqueeRow2].map((items, rowIdx) => (
-                  <div key={rowIdx} className="flex w-max">
+              {[
+                { items: marqueeRow1, trackRef: row1TrackRef, rowIdx: 0 },
+                { items: marqueeRow2, trackRef: row2TrackRef, rowIdx: 1 },
+              ].map(({ items, trackRef, rowIdx }) => (
+                <div key={rowIdx} className="overflow-hidden pt-4 pb-2">
+                  <div
+                    ref={trackRef}
+                    className="flex w-max will-change-transform"
+                  >
                     {[0, 1].map((copyIdx) => (
-                      <div key={copyIdx} className="flex shrink-0 gap-5 sm:gap-7 pr-5 sm:pr-7">
+                      <div key={copyIdx} className="flex shrink-0 gap-3 sm:gap-7 pr-3 sm:pr-7">
                         {items.map((p, itemIdx) => {
                           const idx = bubblePartners.findIndex((b) => b.id === p.id);
                           const isSelected = idx === selectedIdx;
@@ -624,36 +664,22 @@ export function PartnerSelectWorld() {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                const arena = arenaRef.current;
                                 const btnRect = e.currentTarget.getBoundingClientRect();
-                                let xPct = 50;
-                                let yPct = 45;
-                                if (arena) {
-                                  const aRect = arena.getBoundingClientRect();
-                                  xPct = Math.min(
-                                    82,
-                                    Math.max(
-                                      18,
-                                      ((btnRect.left + btnRect.width / 2 - aRect.left) /
-                                        aRect.width) *
-                                        100
-                                    )
-                                  );
-                                  yPct = Math.min(
-                                    72,
-                                    Math.max(
-                                      24,
-                                      ((btnRect.top + btnRect.height / 2 - aRect.top) /
-                                        aRect.height) *
-                                        100
-                                    )
-                                  );
-                                }
+                                const rawX = btnRect.left + btnRect.width / 2;
+                                const rawY = btnRect.top + btnRect.height / 2;
+                                const xPx = Math.min(
+                                  window.innerWidth - 185,
+                                  Math.max(185, rawX)
+                                );
+                                const yPx = Math.min(
+                                  window.innerHeight - 170,
+                                  Math.max(170, rawY)
+                                );
                                 selectPartner(idx);
                                 setOpenedBubble((prev) =>
                                   prev?.partner.id === p.id
                                     ? null
-                                    : { partner: p, xPct, yPct }
+                                    : { partner: p, xPx, yPx }
                                 );
                               }}
                               className={`group relative shrink-0 flex flex-col items-center cursor-pointer transition-transform ${
@@ -661,14 +687,14 @@ export function PartnerSelectWorld() {
                               }`}
                             >
                               <div
-                                className={`relative w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center p-3 border-4 transition-all ${
+                                className={`relative w-20 h-20 sm:w-28 sm:h-28 rounded-full flex items-center justify-center p-1.5 sm:p-2 border-4 transition-all ${
                                   isSelected
-                                    ? "border-slate-900 bg-white shadow-[0_0_0_4px_#facc15,5px_5px_0_#0f172a]"
-                                    : `${ringColors[idx % ringColors.length]} shadow-[4px_4px_0_#0f172a]`
+                                    ? "border-slate-900 bg-white shadow-[0_0_0_3px_#facc15,4px_4px_0_#0f172a]"
+                                    : `${ringColors[idx % ringColors.length]} shadow-[3px_3px_0_#0f172a] sm:shadow-[4px_4px_0_#0f172a]`
                                 }`}
                               >
-                                <div className="absolute top-2 left-3.5 w-4 h-2 rounded-full bg-white/90 -rotate-25 pointer-events-none" />
-                                <div className="relative w-14 h-12 sm:w-16 sm:h-14 bg-white rounded-lg overflow-hidden border-2 border-slate-900 flex items-center justify-center">
+                                <div className="absolute top-1.5 left-3 w-3.5 h-1.5 sm:top-2 sm:left-3.5 sm:w-4 sm:h-2 rounded-full bg-white/90 -rotate-25 pointer-events-none" />
+                                <div className="relative w-14 h-14 sm:w-20 sm:h-20 bg-white rounded-xl overflow-hidden border-2 border-slate-900 flex items-center justify-center p-1">
                                   {p.logo ? (
                                     <Image
                                       src={p.logo}
@@ -680,7 +706,7 @@ export function PartnerSelectWorld() {
                                     />
                                   ) : (
                                     <span
-                                      className="font-pixel text-[7px] text-center px-0.5"
+                                      className="font-pixel text-[6px] sm:text-[7px] text-center px-0.5"
                                       style={{ color: p.accent }}
                                     >
                                       {p.shortName.slice(0, 6)}
@@ -689,7 +715,7 @@ export function PartnerSelectWorld() {
                                 </div>
                                 {tagText && (
                                   <span
-                                    className={`absolute -top-2 right-0 px-1.5 py-0.5 font-pixel text-[6px] sm:text-[7px] border-2 border-slate-900 ${
+                                    className={`absolute -top-2 right-0 px-1 sm:px-1.5 py-0.5 font-pixel text-[5px] sm:text-[7px] border-2 border-slate-900 ${
                                       tagText === "ALLIES"
                                         ? "bg-emerald-300 text-slate-900"
                                         : "bg-sky-300 text-slate-900"
@@ -700,7 +726,7 @@ export function PartnerSelectWorld() {
                                 )}
                               </div>
 
-                              <span className="mt-2 px-2 py-0.5 bg-white border-2 border-slate-900 font-pixel text-[7px] sm:text-[8px] text-slate-900 shadow-[2px_2px_0_#0f172a] max-w-[115px] sm:max-w-[135px] truncate">
+                              <span className="mt-1.5 sm:mt-2 px-1.5 sm:px-2 py-0.5 bg-white border-2 border-slate-900 font-pixel text-[6px] sm:text-[8px] text-slate-900 shadow-[2px_2px_0_#0f172a] whitespace-nowrap">
                                 {p.shortName}
                               </span>
                             </button>
@@ -709,11 +735,11 @@ export function PartnerSelectWorld() {
                       </div>
                     ))}
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
 
-            {/* Expanded Bubble Burst Info Card — centered modal on small screens, in-place on top of all elements on sm+ */}
+            {/* Expanded Bubble Burst Info Card — rendered with fixed viewport clamping so it is never clipped */}
             {openedBubble && (() => {
                 const p = openedBubble.partner;
                 const isMainSociety =
@@ -725,7 +751,7 @@ export function PartnerSelectWorld() {
                     : "Co-Org";
                 return (
                   <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[1px] sm:contents"
+                    className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none sm:pointer-events-none"
                     onClick={() => setOpenedBubble(null)}
                   >
                     <motion.div
@@ -736,11 +762,11 @@ export function PartnerSelectWorld() {
                       onClick={(e) => e.stopPropagation()}
                       style={
                         {
-                          "--bx": `${openedBubble.xPct}%`,
-                          "--by": `${openedBubble.yPct}%`,
+                          "--bx": `${openedBubble.xPx}px`,
+                          "--by": `${openedBubble.yPx}px`,
                         } as React.CSSProperties
                       }
-                      className="relative sm:absolute sm:left-[var(--bx)] sm:top-[var(--by)] sm:-translate-x-1/2 sm:-translate-y-1/2 z-[100] w-[min(92vw,330px)] rounded-none bg-white border-4 border-slate-900 p-3.5 sm:p-4 shadow-[0_18px_40px_rgba(15,23,42,0.45),6px_6px_0_#facc15]"
+                      className="pointer-events-auto relative sm:fixed sm:left-[var(--bx)] sm:top-[var(--by)] sm:-translate-x-1/2 sm:-translate-y-1/2 z-[100] w-[min(92vw,330px)] rounded-none bg-white border-4 border-slate-900 p-3.5 sm:p-4 shadow-[0_18px_40px_rgba(15,23,42,0.45),6px_6px_0_#facc15]"
                     >
                     <button
                       type="button"
