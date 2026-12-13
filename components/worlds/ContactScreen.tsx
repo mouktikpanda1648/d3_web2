@@ -3,11 +3,10 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { FEST_CONFIG } from "@/lib/d3fest.config";
-import { CONTACT_COMMITTEES } from "@/lib/arcade-data";
 import { usePlayer } from "@/lib/player-context";
 import { useRetroAudio } from "@/components/retro-audio";
 import { RetroFooter } from "@/components/retro-footer";
-import { Mail, Phone, MapPin, Send, Check, ExternalLink } from "lucide-react";
+import { Mail, MapPin, Send, Check, ExternalLink } from "lucide-react";
 
 function PixelHeart({ filled }: { filled: boolean }) {
   return (
@@ -44,6 +43,7 @@ export function ContactScreen() {
   const { playSfx } = useRetroAudio();
   const [choice, setChoice] = useState<"yes" | "no">("yes");
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [formData, setFormData] = useState({ name: "", email: "", query: "" });
 
   useEffect(() => {
@@ -63,21 +63,32 @@ export function ContactScreen() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     try {
-      await fetch("/api/contact", {
+      const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+      } | null;
+      if (!res.ok || !data?.ok) {
+        setSubmitError(
+          data?.error ?? "Unable to send transmission. Please try again."
+        );
+        return;
+      }
+      playSfx("coin");
+      setSubmitted(true);
+      setTimeout(() => {
+        setSubmitted(false);
+        setFormData({ name: "", email: "", query: "" });
+      }, 4000);
     } catch {
-      // Fallback gracefully if offline
+      setSubmitError("Network error. Please check your connection and retry.");
     }
-    playSfx("coin");
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setFormData({ name: "", email: "", query: "" });
-    }, 4000);
   };
 
   return (
@@ -130,25 +141,23 @@ export function ContactScreen() {
             TRY AGAIN ?
           </p>
 
-          <div className="inline-flex flex-col items-start gap-2 font-pixel text-xs sm:text-sm">
+          <div className="flex flex-wrap items-center justify-center gap-3 font-pixel text-xs sm:text-sm">
             <button
               type="button"
               onClick={() => handleTryAgainChoice("yes")}
-              className="flex items-center gap-2 text-white drop-shadow-[2px_2px_0_#000] hover:text-[#fde047] cursor-pointer"
+              className={`px-7 py-2.5 rounded-full bg-[#4ade80] hover:bg-[#22c55e] text-black font-bold border-4 border-black shadow-[0_6px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-2 ${
+                choice === "yes" ? "ring-2 ring-white" : ""
+              }`}
             >
-              <span className={choice === "yes" ? "text-[#f97316]" : "opacity-0"}>
-                ➡
-              </span>
               <span>YES</span>
             </button>
             <button
               type="button"
               onClick={() => handleTryAgainChoice("no")}
-              className="flex items-center gap-2 text-white drop-shadow-[2px_2px_0_#000] hover:text-[#fde047] cursor-pointer"
+              className={`px-7 py-2.5 rounded-full bg-[#facc15] hover:bg-[#fde047] text-black font-bold border-4 border-black shadow-[0_6px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-2 ${
+                choice === "no" ? "ring-2 ring-white" : ""
+              }`}
             >
-              <span className={choice === "no" ? "text-[#f97316]" : "opacity-0"}>
-                ➡
-              </span>
               <span>NO (CONTACT HQ ↓)</span>
             </button>
           </div>
@@ -171,13 +180,19 @@ export function ContactScreen() {
         <div className="relative z-20 h-12 w-full bg-[#292524] border-t-8 border-[#22c55e]" />
       </section>
 
-      {/* CONTACT HQ SECTION (Shown by Default Below Game Over) */}
-      <div id="contact-hq" className="max-w-6xl mx-auto w-full px-3 sm:px-6 py-14">
+      {/* CONTACT HQ SECTION (Crazy Neon Arcade Grid Background) */}
+      <div
+        id="contact-hq"
+        className="relative w-full overflow-hidden"
+        style={{
+          backgroundColor: "#040212",
+          backgroundImage:
+            "radial-gradient(circle at 18% 20%, rgba(0,240,255,0.22) 0%, transparent 42%), radial-gradient(circle at 84% 28%, rgba(255,0,127,0.22) 0%, transparent 42%), radial-gradient(circle at 50% 85%, rgba(57,255,20,0.16) 0%, transparent 45%), repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 3px), linear-gradient(to right, rgba(0,240,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,0,127,0.08) 1px, transparent 1px)",
+          backgroundSize: "100% 100%, 100% 100%, 100% 100%, 100% 3px, 28px 28px, 28px 28px",
+        }}
+      >
+        <div className="max-w-6xl mx-auto w-full px-3 sm:px-6 py-14 relative z-10">
         <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-black border-2 border-[#39ff14] text-[#39ff14] font-pixel text-[9px] mb-3">
-            <Mail className="w-3.5 h-3.5" />
-            <span>CONTACT HQ // ORGANISING COMMITTEE</span>
-          </div>
           <h2 className="font-pixel text-2xl sm:text-4xl text-white mb-2">
             CONTACT <span className="text-[#39ff14]">HQ</span>
           </h2>
@@ -270,9 +285,10 @@ export function ContactScreen() {
                     type="text"
                     required
                     value={formData.name}
-                    onChange={(e) =>
-                      setFormData({ ...formData, name: e.target.value })
-                    }
+                    onChange={(e) => {
+                      setSubmitError(null);
+                      setFormData({ ...formData, name: e.target.value });
+                    }}
                     placeholder="Enter your name"
                     className="w-full bg-[#090514] border-2 border-white/20 px-3 py-2 text-white font-vt323 text-lg focus:border-[#00f0ff] outline-none"
                   />
@@ -285,9 +301,10 @@ export function ContactScreen() {
                     type="email"
                     required
                     value={formData.email}
-                    onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
-                    }
+                    onChange={(e) => {
+                      setSubmitError(null);
+                      setFormData({ ...formData, email: e.target.value });
+                    }}
                     placeholder="player@example.com"
                     className="w-full bg-[#090514] border-2 border-white/20 px-3 py-2 text-white font-vt323 text-lg focus:border-[#00f0ff] outline-none"
                   />
@@ -300,13 +317,22 @@ export function ContactScreen() {
                     rows={4}
                     required
                     value={formData.query}
-                    onChange={(e) =>
-                      setFormData({ ...formData, query: e.target.value })
-                    }
+                    onChange={(e) => {
+                      setSubmitError(null);
+                      setFormData({ ...formData, query: e.target.value });
+                    }}
                     placeholder="Write your query here..."
                     className="w-full bg-[#090514] border-2 border-white/20 px-3 py-2 text-white font-vt323 text-lg focus:border-[#00f0ff] outline-none"
                   />
                 </div>
+                {submitError && (
+                  <p
+                    role="alert"
+                    className="p-2.5 bg-red-950/80 border border-red-500 text-red-200 font-vt323 text-lg"
+                  >
+                    {submitError}
+                  </p>
+                )}
                 <button
                   type="submit"
                   className="w-full py-3 bg-[#00f0ff] hover:bg-[#00f0ff]/90 text-black font-pixel text-[10px] font-bold border-2 border-white cursor-pointer"
@@ -351,6 +377,7 @@ export function ContactScreen() {
               </p>
             </div>
           </div>
+        </div>
         </div>
       </div>
       <RetroFooter />
