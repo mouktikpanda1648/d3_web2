@@ -179,6 +179,10 @@ export function PartnerSelectWorld() {
   const [scrollOffset, setScrollOffset] = useState(0);
 
   const arenaRef = useRef<HTMLDivElement | null>(null);
+  const marqueeTrackRef = useRef<HTMLDivElement | null>(null);
+  const marqueeOffsetRef = useRef(0);
+  const marqueePausedRef = useRef(false);
+  const marqueeTouchXRef = useRef<number | null>(null);
   const bubXRef = useRef(20);
   const nextIdRef = useRef(1);
 
@@ -198,6 +202,27 @@ export function PartnerSelectWorld() {
     window.addEventListener("click", handleOutsideClick);
     return () => window.removeEventListener("click", handleOutsideClick);
   }, [openedBubble]);
+
+  useEffect(() => {
+    let rafId = 0;
+    const step = () => {
+      const track = marqueeTrackRef.current;
+      if (track) {
+        const half = track.scrollWidth / 2;
+        if (half > 0) {
+          if (!state.reducedMotion && !marqueePausedRef.current && openedBubble === null) {
+            marqueeOffsetRef.current += 0.65;
+          }
+          while (marqueeOffsetRef.current > 0) marqueeOffsetRef.current -= half;
+          while (marqueeOffsetRef.current <= -half) marqueeOffsetRef.current += half;
+          track.style.transform = `translate3d(${marqueeOffsetRef.current}px, 0, 0)`;
+        }
+      }
+      rafId = window.requestAnimationFrame(step);
+    };
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [state.reducedMotion, openedBubble]);
 
   useEffect(() => {
     bubXRef.current = bubX;
@@ -539,120 +564,150 @@ export function PartnerSelectWorld() {
               </div>
             ))}
 
-            {/* Floating Glossy Partner Bubbles — 2-Line Connected Endless Marquee (Swipable sideways on mobile) */}
-            <div className="relative z-20 my-4 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x py-3">
+            {/* Floating Glossy Partner Bubbles — True Endless 2-Line Marquee (Auto + Touch Swipe) */}
+            <div
+              onMouseEnter={() => {
+                marqueePausedRef.current = true;
+              }}
+              onMouseLeave={() => {
+                marqueePausedRef.current = false;
+              }}
+              onTouchStart={(e) => {
+                marqueePausedRef.current = true;
+                marqueeTouchXRef.current = e.touches[0].clientX;
+              }}
+              onTouchMove={(e) => {
+                if (marqueeTouchXRef.current === null || !marqueeTrackRef.current) return;
+                const x = e.touches[0].clientX;
+                const dx = x - marqueeTouchXRef.current;
+                marqueeTouchXRef.current = x;
+                const half = marqueeTrackRef.current.scrollWidth / 2;
+                if (half > 0) {
+                  marqueeOffsetRef.current += dx;
+                  while (marqueeOffsetRef.current > 0) marqueeOffsetRef.current -= half;
+                  while (marqueeOffsetRef.current <= -half) marqueeOffsetRef.current += half;
+                  marqueeTrackRef.current.style.transform = `translate3d(${marqueeOffsetRef.current}px, 0, 0)`;
+                }
+              }}
+              onTouchEnd={() => {
+                marqueeTouchXRef.current = null;
+                marqueePausedRef.current = false;
+              }}
+              className="relative z-20 my-4 overflow-hidden touch-pan-y py-3"
+            >
               <div
-                className={`flex flex-col gap-4 w-max ${
-                  state.reducedMotion
-                    ? ""
-                    : "animate-[marqueeScrollReverse_32s_linear_infinite] hover:[animation-play-state:paused]"
-                } ${openedBubble !== null ? "[animation-play-state:paused]" : ""}`}
+                ref={marqueeTrackRef}
+                className="flex flex-col gap-4 w-max will-change-transform"
               >
                 {[marqueeRow1, marqueeRow2].map((items, rowIdx) => (
-                  <div key={rowIdx} className="flex gap-5 sm:gap-7">
-                    {[...items, ...items].map((p, dupIdx) => {
-                      const idx = bubblePartners.findIndex((b) => b.id === p.id);
-                      const isSelected = idx === selectedIdx;
-                      const isMainSociety =
-                        p.id === "techsoc-iiitbh" || p.id === "ars-iiitbh";
-                      const tagText = isMainSociety
-                        ? null
-                        : p.role === "community-partner"
-                          ? "ALLIES"
-                          : "Co-Org";
-                      const ringColors = [
-                        "border-sky-600 bg-sky-200/75",
-                        "border-pink-600 bg-pink-200/75",
-                        "border-amber-500 bg-yellow-200/75",
-                      ];
-                      return (
-                        <button
-                          key={`${p.id}-${dupIdx}`}
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            const arena = arenaRef.current;
-                            const btnRect = e.currentTarget.getBoundingClientRect();
-                            let xPct = 50;
-                            let yPct = 45;
-                            if (arena) {
-                              const aRect = arena.getBoundingClientRect();
-                              xPct = Math.min(
-                                82,
-                                Math.max(
-                                  18,
-                                  ((btnRect.left + btnRect.width / 2 - aRect.left) /
-                                    aRect.width) *
-                                    100
-                                )
-                              );
-                              yPct = Math.min(
-                                72,
-                                Math.max(
-                                  24,
-                                  ((btnRect.top + btnRect.height / 2 - aRect.top) /
-                                    aRect.height) *
-                                    100
-                                )
-                              );
-                            }
-                            selectPartner(idx);
-                            setOpenedBubble((prev) =>
-                              prev?.partner.id === p.id
-                                ? null
-                                : { partner: p, xPct, yPct }
-                            );
-                          }}
-                          className={`group relative shrink-0 flex flex-col items-center cursor-pointer transition-transform ${
-                            isSelected ? "scale-105" : "hover:scale-105 opacity-95"
-                          }`}
-                        >
-                          <div
-                            className={`relative w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center p-3 border-4 transition-all ${
-                              isSelected
-                                ? "border-slate-900 bg-white shadow-[0_0_0_4px_#facc15,5px_5px_0_#0f172a]"
-                                : `${ringColors[idx % ringColors.length]} shadow-[4px_4px_0_#0f172a]`
-                            }`}
-                          >
-                            <div className="absolute top-2 left-3.5 w-4 h-2 rounded-full bg-white/90 -rotate-25 pointer-events-none" />
-                            <div className="relative w-14 h-12 sm:w-16 sm:h-14 bg-white rounded-lg overflow-hidden border-2 border-slate-900 flex items-center justify-center">
-                              {p.logo ? (
-                                <Image
-                                  src={p.logo}
-                                  alt={p.shortName}
-                                  fill
-                                  className={`object-contain ${
-                                    p.id === "coding-club-rvce" ? "scale-[1.8]" : "p-0.5"
-                                  }`}
-                                />
-                              ) : (
-                                <span
-                                  className="font-pixel text-[7px] text-center px-0.5"
-                                  style={{ color: p.accent }}
-                                >
-                                  {p.shortName.slice(0, 6)}
-                                </span>
-                              )}
-                            </div>
-                            {tagText && (
-                              <span
-                                className={`absolute -top-2 right-0 px-1.5 py-0.5 font-pixel text-[6px] sm:text-[7px] border-2 border-slate-900 ${
-                                  tagText === "ALLIES"
-                                    ? "bg-emerald-300 text-slate-900"
-                                    : "bg-sky-300 text-slate-900"
-                                } ${isSelected ? "animate-bounce" : ""}`}
+                  <div key={rowIdx} className="flex w-max">
+                    {[0, 1].map((copyIdx) => (
+                      <div key={copyIdx} className="flex shrink-0 gap-5 sm:gap-7 pr-5 sm:pr-7">
+                        {items.map((p, itemIdx) => {
+                          const idx = bubblePartners.findIndex((b) => b.id === p.id);
+                          const isSelected = idx === selectedIdx;
+                          const isMainSociety =
+                            p.id === "techsoc-iiitbh" || p.id === "ars-iiitbh";
+                          const tagText = isMainSociety
+                            ? null
+                            : p.role === "community-partner"
+                              ? "ALLIES"
+                              : "Co-Org";
+                          const ringColors = [
+                            "border-sky-600 bg-sky-200/75",
+                            "border-pink-600 bg-pink-200/75",
+                            "border-amber-500 bg-yellow-200/75",
+                          ];
+                          return (
+                            <button
+                              key={`${p.id}-${copyIdx}-${itemIdx}`}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                const arena = arenaRef.current;
+                                const btnRect = e.currentTarget.getBoundingClientRect();
+                                let xPct = 50;
+                                let yPct = 45;
+                                if (arena) {
+                                  const aRect = arena.getBoundingClientRect();
+                                  xPct = Math.min(
+                                    82,
+                                    Math.max(
+                                      18,
+                                      ((btnRect.left + btnRect.width / 2 - aRect.left) /
+                                        aRect.width) *
+                                        100
+                                    )
+                                  );
+                                  yPct = Math.min(
+                                    72,
+                                    Math.max(
+                                      24,
+                                      ((btnRect.top + btnRect.height / 2 - aRect.top) /
+                                        aRect.height) *
+                                        100
+                                    )
+                                  );
+                                }
+                                selectPartner(idx);
+                                setOpenedBubble((prev) =>
+                                  prev?.partner.id === p.id
+                                    ? null
+                                    : { partner: p, xPct, yPct }
+                                );
+                              }}
+                              className={`group relative shrink-0 flex flex-col items-center cursor-pointer transition-transform ${
+                                isSelected ? "scale-105" : "hover:scale-105 opacity-95"
+                              }`}
+                            >
+                              <div
+                                className={`relative w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center p-3 border-4 transition-all ${
+                                  isSelected
+                                    ? "border-slate-900 bg-white shadow-[0_0_0_4px_#facc15,5px_5px_0_#0f172a]"
+                                    : `${ringColors[idx % ringColors.length]} shadow-[4px_4px_0_#0f172a]`
+                                }`}
                               >
-                                {tagText}
-                              </span>
-                            )}
-                          </div>
+                                <div className="absolute top-2 left-3.5 w-4 h-2 rounded-full bg-white/90 -rotate-25 pointer-events-none" />
+                                <div className="relative w-14 h-12 sm:w-16 sm:h-14 bg-white rounded-lg overflow-hidden border-2 border-slate-900 flex items-center justify-center">
+                                  {p.logo ? (
+                                    <Image
+                                      src={p.logo}
+                                      alt={p.shortName}
+                                      fill
+                                      className={`object-contain ${
+                                        p.id === "coding-club-rvce" ? "scale-[1.8]" : "p-0.5"
+                                      }`}
+                                    />
+                                  ) : (
+                                    <span
+                                      className="font-pixel text-[7px] text-center px-0.5"
+                                      style={{ color: p.accent }}
+                                    >
+                                      {p.shortName.slice(0, 6)}
+                                    </span>
+                                  )}
+                                </div>
+                                {tagText && (
+                                  <span
+                                    className={`absolute -top-2 right-0 px-1.5 py-0.5 font-pixel text-[6px] sm:text-[7px] border-2 border-slate-900 ${
+                                      tagText === "ALLIES"
+                                        ? "bg-emerald-300 text-slate-900"
+                                        : "bg-sky-300 text-slate-900"
+                                    } ${isSelected ? "animate-bounce" : ""}`}
+                                  >
+                                    {tagText}
+                                  </span>
+                                )}
+                              </div>
 
-                          <span className="mt-2 px-2 py-0.5 bg-white border-2 border-slate-900 font-pixel text-[7px] sm:text-[8px] text-slate-900 shadow-[2px_2px_0_#0f172a] max-w-[115px] sm:max-w-[135px] truncate">
-                            {p.shortName}
-                          </span>
-                        </button>
-                      );
-                    })}
+                              <span className="mt-2 px-2 py-0.5 bg-white border-2 border-slate-900 font-pixel text-[7px] sm:text-[8px] text-slate-900 shadow-[2px_2px_0_#0f172a] max-w-[115px] sm:max-w-[135px] truncate">
+                                {p.shortName}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ))}
                   </div>
                 ))}
               </div>

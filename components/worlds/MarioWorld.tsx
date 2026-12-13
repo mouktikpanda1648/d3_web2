@@ -443,7 +443,7 @@ export function MarioWorld() {
         y: e.touches[0].clientY,
       };
       const delta = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
-      driveScrollBy(delta * 1.6);
+      driveScrollBy(delta * 2.05);
     };
 
     window.addEventListener("wheel", onWheel, { passive: false });
@@ -1363,7 +1363,8 @@ export function MarioWorld() {
         const nextStage =
           cx < 200 ? 0 : cx < 560 ? 1 : cx < 920 ? 2 : cx < 1260 ? 3 : 4;
         setActiveStage((prev) => (prev === nextStage ? prev : nextStage));
-        const nextPct = Math.min(100, Math.round((cx / maxCamX) * 100));
+        const activeMaxCam = Math.max(1, (LEVEL_COLS + 6) * TILE - viewW);
+        const nextPct = Math.min(100, Math.round((cx / activeMaxCam) * 100));
         setCameraPct((prev) => (prev === nextPct ? prev : nextPct));
       }
       rafId = window.requestAnimationFrame(tick);

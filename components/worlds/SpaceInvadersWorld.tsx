@@ -457,11 +457,16 @@ export function SpaceInvadersWorld() {
           </div>
         </div>
 
-        {/* PLAYFIELD: Fits cleanly inside one computer screen, mouse drag/click moves cannon X-axis */}
+        {/* PLAYFIELD: Fits cleanly inside one computer screen, mouse/touch drag moves cannon X-axis */}
         <div
           ref={playfieldRef}
           onPointerDown={(e) => {
             isDraggingRef.current = true;
+            try {
+              e.currentTarget.setPointerCapture(e.pointerId);
+            } catch {
+              // Ignore if pointer capture is unsupported
+            }
             setShipToClientX(e.clientX);
             fireShot();
           }}
@@ -470,13 +475,20 @@ export function SpaceInvadersWorld() {
               setShipToClientX(e.clientX);
             }
           }}
-          onPointerUp={() => {
+          onPointerUp={(e) => {
+            isDraggingRef.current = false;
+            try {
+              if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                e.currentTarget.releasePointerCapture(e.pointerId);
+              }
+            } catch {
+              // Ignore
+            }
+          }}
+          onPointerCancel={() => {
             isDraggingRef.current = false;
           }}
-          onPointerLeave={() => {
-            isDraggingRef.current = false;
-          }}
-          className="relative max-w-7xl mx-auto w-full flex-1 min-h-0 overflow-hidden border-2 border-[#00ff00]/60 border-b-4 border-b-[#00ff00] bg-black cursor-crosshair select-none touch-none"
+          className="relative max-w-7xl mx-auto w-full flex-1 min-h-0 overflow-hidden border-2 border-[#00ff00]/60 border-b-4 border-b-[#00ff00] bg-black cursor-grab active:cursor-grabbing select-none touch-none"
         >
           {/* UNDERNEATH: Sponsor Showcase (Hidden under opaque black invader cells until cleared!) */}
           <div className="absolute inset-0 flex flex-col items-center justify-center p-2.5 sm:p-6 text-center bg-[#020308] overflow-y-auto">
