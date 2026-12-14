@@ -1645,7 +1645,7 @@ export function PacManMaze() {
           <p className="font-pixel text-[7px] text-[#00ffff] mb-1.5">
             {ev.subtitle}
           </p>
-          <p className="font-vt323 text-base text-[#ffb897] leading-tight mb-2 line-clamp-2">
+          <p className="font-vt323 text-lg text-[#ffb897] leading-tight mb-2 line-clamp-2">
             {hype?.shortDesc ?? ev.description}
           </p>
         </div>
@@ -1898,13 +1898,13 @@ export function PacManMaze() {
             <div
               className={
                 mobileGameOpen
-                  ? "fixed inset-0 z-[95] bg-black/95 backdrop-blur-md flex flex-col items-center p-2.5 sm:p-4 overflow-y-auto overscroll-contain xl:static xl:inset-auto xl:z-auto xl:bg-transparent xl:backdrop-blur-none xl:p-0 xl:w-full xl:overflow-visible"
+                  ? "fixed inset-0 z-[110] bg-black/95 backdrop-blur-md flex flex-col items-center p-2.5 sm:p-4 overflow-y-auto overscroll-contain xl:static xl:inset-auto xl:z-auto xl:bg-transparent xl:backdrop-blur-none xl:p-0 xl:w-full xl:overflow-visible"
                   : "hidden xl:flex xl:flex-col xl:items-center w-full"
               }
             >
               <div className="my-auto w-full max-w-md xl:max-w-none flex flex-col items-center">
               {mobileGameOpen && (
-                <div className="xl:hidden w-full flex items-center justify-between gap-2 mb-2 shrink-0">
+                <div className="xl:hidden sticky top-0 z-20 w-full flex items-center justify-between gap-2 py-1.5 mb-2 bg-black/95 shrink-0">
                   <span className="font-pixel text-[9px] text-[#00ffff]">
                     SWIPE ANYWHERE TO MOVE
                   </span>
@@ -2074,7 +2074,7 @@ export function PacManMaze() {
           onClick={() => dismissPowerPopupAndResume()}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
-          className="fixed inset-0 z-[92] bg-black/85 backdrop-blur-md flex items-start sm:items-center justify-center pt-16 pb-3 px-3 sm:px-4 overflow-y-auto cursor-pointer"
+          className="fixed inset-0 z-[112] bg-black/85 backdrop-blur-md flex items-start sm:items-center justify-center pt-16 pb-3 px-3 sm:px-4 overflow-y-auto cursor-pointer"
         >
           <div
             className="my-auto w-full max-w-3xl bg-[#04061f] border-4 border-[#ffff00] p-3 sm:p-6 shadow-[0_0_70px_rgba(255,255,0,0.55),0_0_120px_rgba(255,0,127,0.35)] relative"
@@ -2157,7 +2157,7 @@ export function PacManMaze() {
       {/* Craft N Code State Qualifier Modal — Pac-Man Maze Theme (Respects top navbar) */}
       {craftEvent && (
         <div
-          className="fixed inset-0 z-[95] flex items-start sm:items-center justify-center pt-18 sm:pt-20 pb-4 px-4 bg-black/90 backdrop-blur-md overflow-y-auto"
+          className="fixed inset-0 z-[115] flex items-start sm:items-center justify-center pt-18 sm:pt-20 pb-4 px-4 bg-black/90 backdrop-blur-md overflow-y-auto"
           onClick={() => setCraftEvent(null)}
         >
           <div
@@ -2232,7 +2232,7 @@ export function PacManMaze() {
           CATEGORY_GHOST_COLORS[selectedEvent.category] ?? hype?.ghostColor ?? "#00ffff";
         return (
           <div
-            className="fixed inset-0 z-[95] flex items-start sm:items-center justify-center pt-18 sm:pt-20 pb-4 px-4 bg-black/88 backdrop-blur-md overflow-y-auto"
+            className="fixed inset-0 z-[115] flex items-start sm:items-center justify-center pt-18 sm:pt-20 pb-4 px-4 bg-black/88 backdrop-blur-md overflow-y-auto"
             onClick={() => setSelectedEvent(null)}
           >
             <div
@@ -2378,7 +2378,7 @@ export function PacManMaze() {
       {/* FULL-SCREEN CRAZY VICTORY CELEBRATION */}
       {showVictoryCelebration && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-sm overflow-y-auto"
+          className="fixed inset-0 z-[120] flex items-start sm:items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-sm overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-label="Pac-Man Victory Celebration"

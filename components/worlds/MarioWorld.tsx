@@ -1417,8 +1417,8 @@ export function MarioWorld() {
 
       {/* STAGE 0 OPENING HERO (Disappears immediately when Start Game clicked or scrolled past) */}
       {activeStage === 0 && (
-        <section className="fixed inset-x-0 top-14 sm:top-16 bottom-12 sm:bottom-16 z-20 px-3 sm:px-6 flex items-center justify-center text-center pointer-events-none overflow-hidden">
-          <div className="w-full max-w-5xl mx-auto pointer-events-auto flex flex-col items-center">
+        <section className="fixed inset-x-0 top-14 sm:top-16 bottom-12 sm:bottom-16 z-20 px-3 sm:px-6 flex items-center justify-center text-center pointer-events-none overflow-hidden [@media(max-height:540px)]:overflow-y-auto [@media(max-height:540px)]:items-start">
+          <div className="my-auto w-full max-w-5xl mx-auto pointer-events-auto flex flex-col items-center">
             <div className="relative w-72 sm:w-[440px] md:w-[520px] 2xl:w-[640px] h-[clamp(76px,17dvh,175px)] 2xl:h-[clamp(110px,19dvh,210px)] mx-auto mb-[clamp(4px,1dvh,10px)] drop-shadow-[0_6px_0_rgba(0,0,0,0.7)]">
               <Image
                 src="/assets/logo.png"
@@ -1562,7 +1562,7 @@ export function MarioWorld() {
                 <div className="flex flex-wrap justify-center gap-2.5 sm:gap-3">
                   <Link
                     href="/events"
-                    className="px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-[#ffe600] hover:bg-[#fde047] text-black font-pixel text-[9px] sm:text-[10px] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
+                    className="px-3 sm:px-5 py-1.5 sm:py-2 rounded-full bg-[#ffe600] hover:bg-[#fde047] text-black font-pixel text-[8px] sm:text-[10px] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
                   >
                     VIEW ALL 17 EVENTS →
                   </Link>
@@ -1570,7 +1570,7 @@ export function MarioWorld() {
                     href="https://drive.google.com/file/d/1iyiSNVeNCb1sEuLReG3oIY8hC8bFBZ0u/view"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-white hover:bg-zinc-100 text-black font-pixel text-[9px] sm:text-[10px] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
+                    className="inline-flex items-center gap-1.5 px-3 sm:px-5 py-1.5 sm:py-2 rounded-full bg-white hover:bg-zinc-100 text-black font-pixel text-[8px] sm:text-[10px] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
                   >
                     BROCHURE <ExternalLink className="w-3.5 h-3.5" />
                   </a>
@@ -1596,13 +1596,13 @@ export function MarioWorld() {
                 <div className="flex flex-wrap justify-center gap-2.5 sm:gap-3">
                   <Link
                     href="/merch"
-                    className="px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-[#ff7bf5] hover:bg-[#f472b6] text-black font-pixel text-[9px] sm:text-[10px] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
+                    className="px-3 sm:px-5 py-1.5 sm:py-2 rounded-full bg-[#ff7bf5] hover:bg-[#f472b6] text-black font-pixel text-[8px] sm:text-[10px] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
                   >
                     ITEM SHOP
                   </Link>
                   <Link
                     href="/sponsors"
-                    className="px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-[#00f0ff] hover:bg-[#22d3ee] text-black font-pixel text-[9px] sm:text-[10px] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
+                    className="px-3 sm:px-5 py-1.5 sm:py-2 rounded-full bg-[#00f0ff] hover:bg-[#22d3ee] text-black font-pixel text-[8px] sm:text-[10px] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
                   >
                     SPONSORS
                   </Link>

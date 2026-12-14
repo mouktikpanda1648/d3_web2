@@ -145,7 +145,7 @@ export function ContactScreen() {
             <button
               type="button"
               onClick={() => handleTryAgainChoice("yes")}
-              className={`px-7 py-2.5 rounded-full bg-[#4ade80] hover:bg-[#22c55e] text-black font-bold border-4 border-black shadow-[0_6px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-2 ${
+              className={`px-5 sm:px-7 py-2 sm:py-2.5 rounded-full bg-[#4ade80] hover:bg-[#22c55e] text-black font-bold border-4 border-black shadow-[0_6px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-2 ${
                 choice === "yes" ? "ring-2 ring-white" : ""
               }`}
             >
@@ -154,7 +154,7 @@ export function ContactScreen() {
             <button
               type="button"
               onClick={() => handleTryAgainChoice("no")}
-              className={`px-7 py-2.5 rounded-full bg-[#facc15] hover:bg-[#fde047] text-black font-bold border-4 border-black shadow-[0_6px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-2 ${
+              className={`px-5 sm:px-7 py-2 sm:py-2.5 rounded-full bg-[#facc15] hover:bg-[#fde047] text-black font-bold border-4 border-black shadow-[0_6px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center gap-2 ${
                 choice === "no" ? "ring-2 ring-white" : ""
               }`}
             >

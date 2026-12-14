@@ -745,7 +745,7 @@ export function SpaceInvadersWorld() {
           <Link
             href="/partners"
             onClick={() => playSfx("powerup")}
-            className="flex items-center gap-4 px-7 py-4 bg-black hover:bg-[#00ff00]/10 border-4 border-[#00ffff] hover:border-[#ffff00] transition-all"
+            className="flex items-center gap-3 sm:gap-4 px-4 sm:px-7 py-3 sm:py-4 bg-black hover:bg-[#00ff00]/10 border-4 border-[#00ffff] hover:border-[#ffff00] transition-all max-w-full"
           >
             <PixelSpaceship />
             <div>
