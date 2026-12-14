@@ -20,6 +20,7 @@ import {
   RotateCcw,
   Pause,
   Play,
+  Trophy,
 } from "lucide-react";
 
 // ============================================================================
@@ -320,6 +321,24 @@ export function PacManMaze() {
   const powerBatchRef = useRef(0);
 
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+
+  const [showVictoryCelebration, setShowVictoryCelebration] = useState(false);
+  const [victoryRoast, setVictoryRoast] = useState("");
+
+  const triggerVictoryCelebration = useCallback(() => {
+    const roasts = [
+      "Congratulations. You have successfully wasted your time productively.",
+      "The ghosts are filing an FIR. Now come to D³ Fest and touch some real trophies.",
+      "Touch grass? Never heard of it. See you at the fest anyway.",
+      "You ate the entire maze. Please seek help (and register for an event).",
+      "Even Pac-Man needs a break. Apparently, you don't.",
+      "Your dedication to eating dots is concerning. Put that energy into D³ Fest!",
+    ];
+    const pick = roasts[Math.floor(Math.random() * roasts.length)];
+    setVictoryRoast(pick);
+    setShowVictoryCelebration(true);
+    collectCoin("pacman-level-clear", 25);
+  }, [collectCoin]);
   const [craftEvent, setCraftEvent] = useState<EventItem | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -905,7 +924,7 @@ export function PacManMaze() {
             g.state = "LEVEL_CLEAR";
             g.stateTimer = 2.0;
             playSfxRef.current("powerup");
-            collectCoin("pacman-level-clear", 25);
+            triggerVictoryCelebration();
           }
         }
       }
@@ -1750,6 +1769,14 @@ export function PacManMaze() {
                   >
                     <RotateCcw className="w-3 h-3" /> RESET
                   </button>
+                  {/* TEMPORARY: Remove after testing */}
+                  <button
+                    type="button"
+                    onClick={triggerVictoryCelebration}
+                    className="flex items-center gap-1 px-2.5 py-1.5 bg-[#2a0a2e] border-2 border-[#ff007f] hover:border-[#ffff00] text-[#ffff00] font-pixel text-[8px] cursor-pointer"
+                  >
+                    TEST WIN
+                  </button>
                 </div>
               </div>
 
@@ -2099,6 +2126,80 @@ export function PacManMaze() {
           </div>
         );
       })()}
+
+      {/* FULL-SCREEN CRAZY VICTORY CELEBRATION */}
+      {showVictoryCelebration && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm overflow-hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pac-Man Victory Celebration"
+        >
+          {/* Animated neon radial glow */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-40 animate-pulse"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 50%, rgba(255,215,0,0.45), rgba(255,0,127,0.25) 45%, rgba(0,229,255,0.2) 75%, transparent 100%)",
+            }}
+          />
+
+          {/* CRT scanlines */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-25"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.8) 2px, rgba(0,0,0,0.8) 4px)",
+            }}
+          />
+
+          <div className="relative w-full max-w-xl border-[5px] border-[#FFD700] bg-[#070914]/95 p-6 sm:p-8 text-center shadow-[0_0_50px_rgba(255,215,0,0.7),0_0_25px_rgba(255,0,127,0.5),10px_10px_0_#000] animate-bounce-once">
+            {/* Top rainbow strobe bar */}
+            <div className="absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-[#FF007F] via-[#FFD700] via-[#00FF88] to-[#00E5FF] animate-pulse" />
+
+            <div className="mt-2 inline-flex items-center gap-2 border-2 border-[#00E5FF] bg-[#00E5FF]/15 px-3 py-1 font-pixel text-[9px] sm:text-[10px] text-[#00E5FF] tracking-widest uppercase">
+              <Trophy className="w-4 h-4 text-[#FFD700] animate-bounce" />
+              ACHIEVEMENT UNLOCKED: MAZE CHAMPION
+            </div>
+
+            <h2 className="mt-4 font-pixel text-2xl sm:text-4xl text-[#FFD700] tracking-wider drop-shadow-[0_0_16px_rgba(255,215,0,0.8),4px_4px_0_#000] animate-pulse">
+              MAZE CLEARED!
+            </h2>
+
+            <p className="mt-4 font-vt323 text-2xl sm:text-3xl text-white leading-snug">
+              &ldquo;{victoryRoast}&rdquo;
+            </p>
+
+            <p className="mt-2 font-vt323 text-xl sm:text-2xl text-[#00E5FF]">
+              Now close the maze and come dominate D³ Fest for real.
+            </p>
+
+            <div className="mt-4 inline-flex items-center gap-2 border-2 border-[#FFD700] bg-[#FFD700]/20 px-4 py-1.5 font-pixel text-xs text-[#FFD700] shadow-[0_0_16px_rgba(255,215,0,0.4),3px_3px_0_#000]">
+              +25 COINS AWARDED
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setShowVictoryCelebration(false)}
+                className="px-5 py-2.5 bg-[#FFD700] hover:bg-[#ffe84d] text-black border-[3px] border-black font-pixel text-[10px] sm:text-xs shadow-[4px_4px_0_#FF007F] cursor-pointer active:translate-y-0.5"
+              >
+                KEEP PLAYING
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowVictoryCelebration(false);
+                  setMobileGameOpen(false);
+                }}
+                className="px-5 py-2.5 bg-[#12123b] hover:bg-[#1e1e5a] text-[#00E5FF] border-[3px] border-[#00E5FF] font-pixel text-[10px] sm:text-xs shadow-[4px_4px_0_#000] cursor-pointer active:translate-y-0.5"
+              >
+                BACK TO EVENTS
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
