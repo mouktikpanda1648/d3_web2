@@ -40,8 +40,8 @@ export function RetroFooter() {
 
   const highScores = [
     { rank: "1ST", tag: "IIIT_CYBER", score: "999,990", event: "Craft N Code '25" },
-    { rank: "2ND", tag: "NEON_VIPER", score: "845,200", event: "Code Kombat '25" },
-    { rank: "3RD", tag: "GLITCH_BOY", score: "720,150", event: "TechXpo '25" },
+    { rank: "2ND", tag: "MTI", score: "690,420", event: "Code Kombat '25" },
+    { rank: "3RD", tag: "MPAlgo", score: "516,480", event: "TechXpo '25" },
   ];
 
   return (
