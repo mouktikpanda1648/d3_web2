@@ -936,23 +936,43 @@ export function DonkeyKongWorld() {
   const altitudeMeters = Math.min(25, Math.round(scrollPct * 25));
   const featuredImg = GALLERY_IMAGES[featuredGalleryIdx] ?? GALLERY_IMAGES[0];
 
-  // Auto-advance highlight slideshow when not reduced-motion and lightbox closed
+  // Auto-advance highlight slideshow on desktop (when compact marquee is hidden)
   useEffect(() => {
     if (state.reducedMotion || lightboxImg) return;
     const id = window.setInterval(() => {
-      setFeaturedGalleryIdx((i) => (i + 1) % GALLERY_IMAGES.length);
+      const el = galleryTrackRef.current;
+      if (!el || el.scrollWidth === 0) {
+        setFeaturedGalleryIdx((i) => (i + 1) % GALLERY_IMAGES.length);
+      }
     }, 3500);
     return () => window.clearInterval(id);
   }, [state.reducedMotion, lightboxImg]);
 
-  // Single-row endless marquee for Tier 6 on compact/mobile screens (supports auto-scroll + bidirectional swipe)
+  // Single-row endless marquee for Tier 6 on compact/mobile screens (synced 1:1 with slideshow order)
   const galleryTrackRef = useRef<HTMLDivElement | null>(null);
   const galleryOffsetRef = useRef(0);
   const galleryTouchXRef = useRef<number | null>(null);
   const galleryPausedRef = useRef(false);
+  const lastSyncedGalleryIdxRef = useRef(0);
+
+  const syncSlideshowToMarquee = useCallback(() => {
+    const el = galleryTrackRef.current;
+    if (!el || el.scrollWidth === 0) return;
+    const half = el.scrollWidth / 2;
+    const cardStep = half / GALLERY_IMAGES.length;
+    if (cardStep <= 0) return;
+    const rawIdx = Math.floor((-galleryOffsetRef.current + cardStep * 0.35) / cardStep);
+    const idx =
+      ((rawIdx % GALLERY_IMAGES.length) + GALLERY_IMAGES.length) %
+      GALLERY_IMAGES.length;
+    if (idx !== lastSyncedGalleryIdxRef.current) {
+      lastSyncedGalleryIdxRef.current = idx;
+      setFeaturedGalleryIdx(idx);
+    }
+  }, []);
 
   useEffect(() => {
-    if (state.reducedMotion) return;
+    if (state.reducedMotion || lightboxImg) return;
     let raf = 0;
     let last = performance.now();
     const step = (now: number) => {
@@ -962,17 +982,18 @@ export function DonkeyKongWorld() {
       if (el && !galleryPausedRef.current) {
         const half = el.scrollWidth / 2;
         if (half > 0) {
-          galleryOffsetRef.current -= 42 * dt;
+          galleryOffsetRef.current -= 38 * dt;
           while (galleryOffsetRef.current <= -half) galleryOffsetRef.current += half;
           while (galleryOffsetRef.current > 0) galleryOffsetRef.current -= half;
           el.style.transform = `translate3d(${galleryOffsetRef.current}px, 0, 0)`;
+          syncSlideshowToMarquee();
         }
       }
       raf = window.requestAnimationFrame(step);
     };
     raf = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(raf);
-  }, [state.reducedMotion]);
+  }, [state.reducedMotion, lightboxImg, syncSlideshowToMarquee]);
 
   // Reverse-Ascent Tier Transform:
   // Reverse-Ascent Tier Transform:
@@ -1382,6 +1403,7 @@ export function DonkeyKongWorld() {
                   while (galleryOffsetRef.current > 0) galleryOffsetRef.current -= half;
                   while (galleryOffsetRef.current <= -half) galleryOffsetRef.current += half;
                   el.style.transform = `translate3d(${galleryOffsetRef.current}px, 0, 0)`;
+                  syncSlideshowToMarquee();
                 }}
                 onTouchEnd={() => {
                   galleryTouchXRef.current = null;
