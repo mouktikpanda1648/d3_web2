@@ -357,17 +357,25 @@ export function PacManMaze() {
     window.addEventListener("resize", resize);
 
     const colors = ["#FFD700", "#FF007F", "#00E5FF", "#00FF88", "#FF6B00", "#B967FF", "#FFFFFF"];
-    const pieces = Array.from({ length: 150 }, () => ({
+    const pieces = Array.from({ length: 180 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * -canvas.height,
-      w: 8 + Math.random() * 12,
+      w: 8 + Math.random() * 14,
       h: 5 + Math.random() * 10,
-      vx: (Math.random() - 0.5) * 4.5,
-      vy: 3.5 + Math.random() * 5.5,
+      vx: (Math.random() - 0.5) * 5,
+      vy: 3.5 + Math.random() * 6,
       rot: Math.random() * Math.PI * 2,
-      vRot: (Math.random() - 0.5) * 0.22,
+      vRot: (Math.random() - 0.5) * 0.24,
       color: colors[Math.floor(Math.random() * colors.length)],
-      isRibbon: Math.random() > 0.6,
+      isRibbon: Math.random() > 0.55,
+    }));
+
+    const pellets = Array.from({ length: 16 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 6,
+      vy: (Math.random() - 0.5) * 6,
+      r: 8 + Math.random() * 10,
     }));
 
     // Giant Pac-Man & scared ghosts parade across the screen
@@ -401,6 +409,28 @@ export function PacManMaze() {
     const tick = () => {
       tickCount += 1;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Screen-freeze glitch strobe on opening
+      if (tickCount < 16) {
+        ctx.fillStyle = tickCount % 4 < 2 ? "rgba(255, 255, 255, 0.35)" : "rgba(0, 229, 255, 0.25)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // 0. Bouncing power pellets
+      for (const pel of pellets) {
+        pel.x += pel.vx;
+        pel.y += pel.vy;
+        if (pel.x < pel.r || pel.x > canvas.width - pel.r) pel.vx *= -1;
+        if (pel.y < pel.r || pel.y > canvas.height - pel.r) pel.vy *= -1;
+        ctx.save();
+        ctx.fillStyle = tickCount % 10 < 5 ? "#FFD700" : "#FFF3B0";
+        ctx.shadowColor = "#FFD700";
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(pel.x, pel.y, pel.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
       // 1. Confetti & paper wrappers
       for (const p of pieces) {
@@ -2281,36 +2311,33 @@ export function PacManMaze() {
             }}
           />
 
-          <div className="relative w-full max-w-xl border-[5px] border-[#FFD700] bg-[#070914]/95 p-6 sm:p-8 text-center shadow-[0_0_50px_rgba(255,215,0,0.7),0_0_25px_rgba(255,0,127,0.5),10px_10px_0_#000] animate-bounce-once">
-            {/* Top rainbow strobe bar */}
-            <div className="absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-[#FF007F] via-[#FFD700] via-[#00FF88] to-[#00E5FF] animate-pulse" />
-
-            <div className="mt-2 inline-flex items-center gap-2 border-2 border-[#00E5FF] bg-[#00E5FF]/15 px-3 py-1 font-pixel text-[9px] sm:text-[10px] text-[#00E5FF] tracking-widest uppercase">
+          <div className="relative z-10 w-full max-w-2xl px-4 text-center animate-bounce-once">
+            <div className="inline-flex items-center gap-2 border-2 border-[#00E5FF] bg-black/75 px-3.5 py-1.5 font-pixel text-[9px] sm:text-[11px] text-[#00E5FF] tracking-widest uppercase shadow-[0_0_20px_rgba(0,229,255,0.45)]">
               <Trophy className="w-4 h-4 text-[#FFD700] animate-bounce" />
               ACHIEVEMENT UNLOCKED: MAZE CHAMPION
             </div>
 
-            <h2 className="mt-4 font-pixel text-2xl sm:text-4xl text-[#FFD700] tracking-wider drop-shadow-[0_0_16px_rgba(255,215,0,0.8),4px_4px_0_#000] animate-pulse">
+            <h2 className="mt-5 font-pixel text-3xl sm:text-5xl md:text-6xl text-[#FFD700] tracking-wider drop-shadow-[0_0_24px_rgba(255,215,0,0.9),5px_5px_0_#000] animate-pulse">
               MAZE CLEARED!
             </h2>
 
-            <p className="mt-4 font-vt323 text-2xl sm:text-3xl text-white leading-snug">
+            <p className="mt-5 font-vt323 text-2xl sm:text-4xl text-white leading-snug drop-shadow-[2px_2px_0_#000]">
               &ldquo;{victoryRoast}&rdquo;
             </p>
 
-            <p className="mt-2 font-vt323 text-xl sm:text-2xl text-[#00E5FF]">
+            <p className="mt-2 font-vt323 text-xl sm:text-3xl text-[#00E5FF] drop-shadow-[2px_2px_0_#000]">
               Now close the maze and come dominate D³ Fest for real.
             </p>
 
-            <div className="mt-4 inline-flex items-center gap-2 border-2 border-[#FFD700] bg-[#FFD700]/20 px-4 py-1.5 font-pixel text-xs text-[#FFD700] shadow-[0_0_16px_rgba(255,215,0,0.4),3px_3px_0_#000]">
+            <div className="mt-5 inline-flex items-center gap-2 border-2 border-[#FFD700] bg-black/80 px-4 py-1.5 font-pixel text-xs sm:text-sm text-[#FFD700] shadow-[0_0_20px_rgba(255,215,0,0.5),3px_3px_0_#000]">
               +25 COINS AWARDED
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
               <button
                 type="button"
                 onClick={() => setShowVictoryCelebration(false)}
-                className="px-5 py-2.5 bg-[#FFD700] hover:bg-[#ffe84d] text-black border-[3px] border-black font-pixel text-[10px] sm:text-xs shadow-[4px_4px_0_#FF007F] cursor-pointer active:translate-y-0.5"
+                className="px-6 py-3 bg-[#FFD700] hover:bg-[#ffe84d] text-black border-[3px] border-black font-pixel text-[10px] sm:text-xs shadow-[4px_4px_0_#FF007F] cursor-pointer active:translate-y-0.5"
               >
                 KEEP PLAYING
               </button>
@@ -2320,7 +2347,7 @@ export function PacManMaze() {
                   setShowVictoryCelebration(false);
                   setMobileGameOpen(false);
                 }}
-                className="px-5 py-2.5 bg-[#12123b] hover:bg-[#1e1e5a] text-[#00E5FF] border-[3px] border-[#00E5FF] font-pixel text-[10px] sm:text-xs shadow-[4px_4px_0_#000] cursor-pointer active:translate-y-0.5"
+                className="px-6 py-3 bg-[#12123b]/90 hover:bg-[#1e1e5a] text-[#00E5FF] border-[3px] border-[#00E5FF] font-pixel text-[10px] sm:text-xs shadow-[4px_4px_0_#000] cursor-pointer active:translate-y-0.5"
               >
                 BACK TO EVENTS
               </button>

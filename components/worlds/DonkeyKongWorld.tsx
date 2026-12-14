@@ -1064,7 +1064,7 @@ export function DonkeyKongWorld() {
                     >
                       {p.name}
                     </h2>
-                    <p className="font-vt323 text-2xl lg:text-3xl text-white leading-snug">{p.desc}</p>
+                    <p className="font-vt323 text-lg sm:text-xl lg:text-3xl text-white leading-snug">{p.desc}</p>
                   </div>
                   <div
                     className="h-1.5 w-full"
@@ -1135,7 +1135,7 @@ export function DonkeyKongWorld() {
                 <p className="font-pixel text-[9px] text-[#00e5ff] flex items-center gap-2 mb-3">
                   <Cpu className="w-4 h-4" /> 15m // ORGANIZING SOCIETIES
                 </p>
-                <div className="space-y-3 font-vt323 text-2xl lg:text-3xl text-white">
+                <div className="space-y-3 font-vt323 text-lg sm:text-xl lg:text-3xl text-white">
                   <div className="flex items-start gap-2.5 border-l-2 border-[#00e5ff] pl-3">
                     <ShieldCheck className="w-5 h-5 text-[#00e5ff] shrink-0 mt-1" />
                     <span>
@@ -1157,7 +1157,7 @@ export function DonkeyKongWorld() {
                 <p className="font-pixel text-[10px] sm:text-[11px] text-[#ffe600] flex items-center gap-2 mb-4 tracking-wide">
                   <Bed className="w-4 h-4 shrink-0" /> 16m // CAMPUS ACCOMMODATION
                 </p>
-                <div className="space-y-3 font-vt323 text-xl lg:text-2xl text-zinc-100 leading-snug">
+                <div className="space-y-2.5 sm:space-y-3 font-vt323 text-base sm:text-xl lg:text-2xl text-zinc-100 leading-snug">
                   {ACCOMMODATION_INFO.facilities.map((f, i) => (
                     <div key={i} className="border-b border-[#00e5ff]/25 pb-2.5 last:border-b-0 last:pb-0">
                       <strong className="text-[#ffe600] tracking-wide">{f.title}:</strong> {f.desc}
@@ -1201,7 +1201,7 @@ export function DonkeyKongWorld() {
                         </span>
                       </div>
                       <p className="font-pixel text-xs sm:text-sm text-white mb-1">{m.name}</p>
-                      <p className="font-vt323 text-xl lg:text-2xl text-zinc-200 leading-snug">
+                      <p className="font-vt323 text-base sm:text-xl lg:text-2xl text-zinc-200 leading-snug">
                         {m.instructions}
                       </p>
                     </div>
@@ -1227,7 +1227,7 @@ export function DonkeyKongWorld() {
                           {faq.q}
                         </p>
                       </div>
-                      <p className="font-vt323 text-xl lg:text-2xl text-zinc-100 leading-snug pl-1">
+                      <p className="font-vt323 text-base sm:text-xl lg:text-2xl text-zinc-100 leading-snug pl-1">
                         {faq.a}
                       </p>
                     </div>
@@ -1338,7 +1338,7 @@ export function DonkeyKongWorld() {
                 <p className="font-pixel text-sm sm:text-base text-[#ffe600] mb-1.5">
                   NEXT PAGE (MERCH) →
                 </p>
-                <p className="font-vt323 text-2xl lg:text-3xl text-white">
+                <p className="font-vt323 text-lg sm:text-xl lg:text-3xl text-white">
                   {exitingOffScreen
                     ? "HEADING TO MERCH..."
                     : "CLICK OR PRESS SPACE TO ENTER MERCH"}
