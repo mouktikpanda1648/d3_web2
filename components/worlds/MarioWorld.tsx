@@ -1519,23 +1519,23 @@ export function MarioWorld() {
               className="absolute top-[20%] sm:top-[28%] -translate-x-1/2 px-2 text-center pointer-events-none"
             >
               <div className="pointer-events-auto pb-2">
-                <p className="font-pixel text-[clamp(0.38rem,min(1.6vw,1.6dvh),0.72rem)] tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] mb-[clamp(2px,0.6dvh,4px)]">
+                <p className="font-pixel text-[clamp(0.45rem,min(2.5vw,1.6dvh),0.72rem)] tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] mb-[clamp(2px,0.6dvh,4px)]">
                   2025 BENCHMARK HIGHLIGHTS
                 </p>
-                <h2 className="font-mario text-[clamp(0.5rem,min(2.6vw,2.6dvh),1.65rem)] leading-snug text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)] mb-[clamp(4px,1.2dvh,10px)]">
+                <h2 className="font-mario text-[clamp(0.65rem,min(4.8vw,3.8dvh),1.65rem)] leading-snug text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)] mb-[clamp(4px,1.2dvh,10px)]">
                   EAST INDIA&apos;S BIGGEST TECHFEST
                 </h2>
-                <div className="flex flex-wrap items-center justify-center gap-[clamp(6px,min(2vw,2dvh),28px)]">
+                <div className="flex flex-wrap items-center justify-center gap-[clamp(8px,min(3vw,2.2dvh),28px)]">
                   {[
                     { val: FEST_CONFIG.stats.participants, lbl: "PARTICIPANTS" },
                     { val: "1.9L+", lbl: "PRIZE POOL" },
                     { val: "17+", lbl: "ARENAS" },
                   ].map((s) => (
                     <div key={s.lbl} className="px-1">
-                      <p className="font-pixel text-[clamp(0.5rem,min(2.4vw,2.4dvh),1.4rem)] text-[#ffe600] [-webkit-text-stroke:0.75px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.9)]">
+                      <p className="font-pixel text-[clamp(0.65rem,min(4.5vw,3.4dvh),1.4rem)] text-[#ffe600] [-webkit-text-stroke:0.75px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.9)]">
                         {s.val}
                       </p>
-                      <p className="font-vt323 text-[clamp(0.6rem,min(2.2vw,2.2dvh),1.25rem)] text-white tracking-wider [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] leading-none mt-0.5">
+                      <p className="font-vt323 text-[clamp(0.75rem,min(4.2vw,3dvh),1.25rem)] text-white tracking-wider [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] leading-none mt-0.5">
                         {s.lbl}
                       </p>
                     </div>
@@ -1553,16 +1553,16 @@ export function MarioWorld() {
               className="absolute top-[20%] sm:top-[28%] -translate-x-1/2 px-2 text-center pointer-events-none"
             >
               <div className="pointer-events-auto pb-2">
-                <p className="font-pixel text-[clamp(0.38rem,min(1.6vw,1.6dvh),0.72rem)] tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] mb-[clamp(2px,0.6dvh,4px)]">
+                <p className="font-pixel text-[clamp(0.45rem,min(2.5vw,1.6dvh),0.72rem)] tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] mb-[clamp(2px,0.6dvh,4px)]">
                   FEATURED ARENAS
                 </p>
-                <h2 className="font-mario text-[clamp(0.5rem,min(2.5vw,2.5dvh),1.55rem)] leading-snug text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)] mb-[clamp(4px,1.2dvh,12px)]">
+                <h2 className="font-mario text-[clamp(0.65rem,min(4.6vw,3.6dvh),1.55rem)] leading-snug text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)] mb-[clamp(4px,1.2dvh,12px)]">
                   CRAFT N CODE &apos;26 • CODE KOMBAT • BOT BOWL
                 </h2>
                 <div className="flex flex-wrap justify-center gap-[clamp(6px,1.5vw,12px)]">
                   <Link
                     href="/events"
-                    className="px-[clamp(8px,2vw,20px)] py-[clamp(3px,0.8dvh,8px)] rounded-full bg-[#ffe600] hover:bg-[#fde047] text-black font-pixel text-[clamp(6px,min(1.8vw,1.4dvh),10px)] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
+                    className="px-[clamp(10px,2.5vw,20px)] py-[clamp(4px,0.9dvh,8px)] rounded-full bg-[#ffe600] hover:bg-[#fde047] text-black font-pixel text-[clamp(6.5px,min(2.3vw,1.5dvh),10px)] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
                   >
                     VIEW ALL 17 EVENTS →
                   </Link>
@@ -1570,7 +1570,7 @@ export function MarioWorld() {
                     href="https://drive.google.com/file/d/1iyiSNVeNCb1sEuLReG3oIY8hC8bFBZ0u/view"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-[clamp(8px,2vw,20px)] py-[clamp(3px,0.8dvh,8px)] rounded-full bg-white hover:bg-zinc-100 text-black font-pixel text-[clamp(6px,min(1.8vw,1.4dvh),10px)] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
+                    className="inline-flex items-center gap-1.5 px-[clamp(10px,2.5vw,20px)] py-[clamp(4px,0.9dvh,8px)] rounded-full bg-white hover:bg-zinc-100 text-black font-pixel text-[clamp(6.5px,min(2.3vw,1.5dvh),10px)] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
                   >
                     BROCHURE <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   </a>
@@ -1587,22 +1587,22 @@ export function MarioWorld() {
               className="absolute top-[20%] sm:top-[28%] -translate-x-1/2 px-2 text-center pointer-events-none"
             >
               <div className="pointer-events-auto pb-2">
-                <p className="font-pixel text-[clamp(0.38rem,min(1.6vw,1.6dvh),0.72rem)] tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] mb-[clamp(2px,0.6dvh,4px)]">
+                <p className="font-pixel text-[clamp(0.45rem,min(2.5vw,1.6dvh),0.72rem)] tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] mb-[clamp(2px,0.6dvh,4px)]">
                   4 DAYS OF ARCADE ENGINEERING
                 </p>
-                <h2 className="font-mario text-[clamp(0.5rem,min(2.4vw,2.4dvh),1.45rem)] leading-snug text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)] mb-[clamp(4px,1.2dvh,12px)]">
+                <h2 className="font-mario text-[clamp(0.65rem,min(4.4vw,3.4dvh),1.45rem)] leading-snug text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)] mb-[clamp(4px,1.2dvh,12px)]">
                   HACKATHONS • ROBOTICS • MERCH • SPONSORS
                 </h2>
                 <div className="flex flex-wrap justify-center gap-[clamp(6px,1.5vw,12px)]">
                   <Link
                     href="/merch"
-                    className="px-[clamp(8px,2vw,20px)] py-[clamp(3px,0.8dvh,8px)] rounded-full bg-[#ff7bf5] hover:bg-[#f472b6] text-black font-pixel text-[clamp(6px,min(1.8vw,1.4dvh),10px)] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
+                    className="px-[clamp(10px,2.5vw,20px)] py-[clamp(4px,0.9dvh,8px)] rounded-full bg-[#ff7bf5] hover:bg-[#f472b6] text-black font-pixel text-[clamp(6.5px,min(2.3vw,1.5dvh),10px)] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
                   >
                     ITEM SHOP
                   </Link>
                   <Link
                     href="/sponsors"
-                    className="px-[clamp(8px,2vw,20px)] py-[clamp(3px,0.8dvh,8px)] rounded-full bg-[#00f0ff] hover:bg-[#22d3ee] text-black font-pixel text-[clamp(6px,min(1.8vw,1.4dvh),10px)] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
+                    className="px-[clamp(10px,2.5vw,20px)] py-[clamp(4px,0.9dvh,8px)] rounded-full bg-[#00f0ff] hover:bg-[#22d3ee] text-black font-pixel text-[clamp(6.5px,min(2.3vw,1.5dvh),10px)] font-bold border-2 border-black shadow-[0_4px_0_#000] transition-transform active:translate-y-0.5"
                   >
                     SPONSORS
                   </Link>
@@ -1619,10 +1619,10 @@ export function MarioWorld() {
               className="absolute top-[20%] sm:top-[27%] -translate-x-1/2 px-2 text-center pointer-events-none"
             >
               <div className="pointer-events-auto pb-2">
-                <p className="font-pixel text-[clamp(0.38rem,min(1.6vw,1.6dvh),0.72rem)] tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] mb-[clamp(2px,0.6dvh,4px)]">
+                <p className="font-pixel text-[clamp(0.45rem,min(2.5vw,1.6dvh),0.72rem)] tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.85)] mb-[clamp(2px,0.6dvh,4px)]">
                   APPROACHING CASTLE {"//"} KEEP SCROLLING TO THE END!
                 </p>
-                <h2 className="font-mario text-[clamp(0.5rem,min(2.5vw,2.5dvh),1.55rem)] leading-snug text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)]">
+                <h2 className="font-mario text-[clamp(0.65rem,min(4.6vw,3.6dvh),1.55rem)] leading-snug text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)]">
                   POWERED BY TECHSOC &amp; TARS, IIIT-BH
                 </h2>
               </div>
@@ -1635,10 +1635,10 @@ export function MarioWorld() {
       {(cameraPct >= 98 || courseCleared) && (
         <section className="fixed inset-x-0 top-[20%] sm:top-[29%] z-20 px-4 text-center pointer-events-none">
           <div className="max-w-md mx-auto sm:mr-[28%] pointer-events-auto pb-2">
-            <p className="font-pixel text-[clamp(0.45rem,min(2vw,2dvh),0.85rem)] tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.9)] mb-[clamp(2px,0.8dvh,6px)] animate-pulse">
+            <p className="font-pixel text-[clamp(0.5rem,min(2.8vw,2dvh),0.85rem)] tracking-widest text-[#ffe600] [-webkit-text-stroke:0.5px_#000] drop-shadow-[2px_2px_0_rgba(0,0,0,0.9)] mb-[clamp(2px,0.8dvh,6px)] animate-pulse">
               ★ COURSE CLEAR! ★
             </p>
-            <h2 className="font-mario text-[clamp(0.65rem,min(3.8vw,3.5dvh),2rem)] leading-snug text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)] mb-[clamp(6px,1.5dvh,16px)]">
+            <h2 className="font-mario text-[clamp(0.75rem,min(5.2vw,4dvh),2rem)] leading-snug text-white [-webkit-text-stroke:1px_#000] drop-shadow-[3px_3px_0_rgba(0,0,0,0.85)] mb-[clamp(6px,1.5dvh,16px)]">
               READY FOR EVENTS?
             </h2>
             <button
@@ -1647,7 +1647,7 @@ export function MarioWorld() {
                 playSfx("powerup");
                 router.push("/events");
               }}
-              className="px-[clamp(14px,3vw,28px)] py-[clamp(4px,1.1dvh,10px)] rounded-full bg-[#39ff14] hover:bg-[#4ade80] text-black font-pixel text-[clamp(7.5px,min(2.2vw,1.6dvh),12px)] font-bold border-2 border-black shadow-[0_4px_0_#000] cursor-pointer transition-transform active:translate-y-0.5"
+              className="px-[clamp(14px,3.5vw,28px)] py-[clamp(5px,1.2dvh,10px)] rounded-full bg-[#39ff14] hover:bg-[#4ade80] text-black font-pixel text-[clamp(7.5px,min(2.5vw,1.8dvh),12px)] font-bold border-2 border-black shadow-[0_4px_0_#000] cursor-pointer transition-transform active:translate-y-0.5"
             >
               GO TO EVENTS →
             </button>

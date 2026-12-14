@@ -959,6 +959,35 @@ export function DonkeyKongWorld() {
   // Dynamic counter progress for Tier 2 (10m Benchmarks)
   const benchProgress = Math.max(0, Math.min(1, 1 - Math.abs(pos - 2) * 0.9));
 
+  // Auto-scale any tier whose natural height exceeds the viewport so nothing clips and zero scrollbars appear
+  const tierInnerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [tierScales, setTierScales] = useState<number[]>([1, 1, 1, 1, 1, 1, 1]);
+
+  useEffect(() => {
+    const recomputeScales = () => {
+      const navH = window.innerWidth >= 640 ? 72 : 62;
+      const availH = Math.max(200, window.innerHeight - navH - 16);
+      const next = [0, 1, 2, 3, 4, 5, 6].map((idx) => {
+        const el = tierInnerRefs.current[idx];
+        if (!el) return 1;
+        const naturalH = el.scrollHeight;
+        if (naturalH <= availH || naturalH === 0) return 1;
+        return Math.max(0.45, Math.min(1, availH / naturalH));
+      });
+      setTierScales((prev) =>
+        prev.every((v, i) => Math.abs(v - next[i]) < 0.01) ? prev : next
+      );
+    };
+
+    recomputeScales();
+    const raf = window.requestAnimationFrame(recomputeScales);
+    window.addEventListener("resize", recomputeScales);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", recomputeScales);
+    };
+  }, []);
+
   return (
     <div className="relative h-[560vh] bg-transparent text-white">
       {/* FIXED ASCENT VIEWPORT (Works reliably even with body overflow-x-hidden) */}
@@ -978,7 +1007,13 @@ export function DonkeyKongWorld() {
           className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform"
           style={getTierStyle(0)}
         >
-          <div className="w-full max-w-5xl 2xl:max-w-6xl py-1">
+          <div
+            ref={(el) => {
+              tierInnerRefs.current[0] = el;
+            }}
+            style={tierScales[0] < 1 ? { transform: `scale(${tierScales[0]})` } : undefined}
+            className="w-full max-w-5xl 2xl:max-w-6xl py-1 origin-center"
+          >
             <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2 sm:mb-4">
               <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 bg-[#06060b]/92 border-l-4 border-[#00e5ff] font-pixel text-[8.5px] sm:text-[9px] text-[#00e5ff] shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
                 <ArrowUp className="w-3.5 h-3.5 text-[#ffe600] animate-bounce shrink-0" />
@@ -1017,7 +1052,13 @@ export function DonkeyKongWorld() {
           className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform"
           style={getTierStyle(1)}
         >
-          <div className="w-full max-w-5xl 2xl:max-w-6xl py-1">
+          <div
+            ref={(el) => {
+              tierInnerRefs.current[1] = el;
+            }}
+            style={tierScales[1] < 1 ? { transform: `scale(${tierScales[1]})` } : undefined}
+            className="w-full max-w-5xl 2xl:max-w-6xl py-1 origin-center"
+          >
             <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-[#06060b]/92 border-l-4 border-[#ff55a3] font-pixel text-[9px] sm:text-[10px] text-[#ff55a3] mb-2 sm:mb-5 shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
               <ArrowUp className="w-3.5 h-3.5 text-[#ffe600]" />
               <span>05m // ASCENDING GIRDER PILLARS ({altitudeMeters}m)</span>
@@ -1081,7 +1122,13 @@ export function DonkeyKongWorld() {
           className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform"
           style={getTierStyle(2)}
         >
-          <div className="w-full max-w-5xl 2xl:max-w-6xl py-1">
+          <div
+            ref={(el) => {
+              tierInnerRefs.current[2] = el;
+            }}
+            style={tierScales[2] < 1 ? { transform: `scale(${tierScales[2]})` } : undefined}
+            className="w-full max-w-5xl 2xl:max-w-6xl py-1 origin-center"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-5">
               <span className="inline-flex items-center gap-2 px-3 py-1 bg-[#06060b]/92 border-l-4 border-[#ffe600] font-pixel text-[9px] sm:text-[10px] text-[#ffe600] shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
                 <Trophy className="w-3.5 h-3.5" /> 10m // 2025 HIGH-SCORE BENCHMARKS
@@ -1129,7 +1176,13 @@ export function DonkeyKongWorld() {
           className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform"
           style={getTierStyle(3)}
         >
-          <div className="w-full max-w-5xl 2xl:max-w-6xl py-1">
+          <div
+            ref={(el) => {
+              tierInnerRefs.current[3] = el;
+            }}
+            style={tierScales[3] < 1 ? { transform: `scale(${tierScales[3]})` } : undefined}
+            className="w-full max-w-5xl 2xl:max-w-6xl py-1 origin-center"
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-5 lg:gap-6">
               <div className="bg-[#06060b]/92 backdrop-blur-[2px] border-t-4 border-[#00e5ff] p-2.5 sm:p-4 lg:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
                 <p className="font-pixel text-[9px] sm:text-[10px] text-[#00e5ff] flex items-center gap-2 mb-1.5 sm:mb-3">
@@ -1174,7 +1227,13 @@ export function DonkeyKongWorld() {
           className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform"
           style={getTierStyle(4)}
         >
-          <div className="w-full max-w-5xl 2xl:max-w-6xl py-1">
+          <div
+            ref={(el) => {
+              tierInnerRefs.current[4] = el;
+            }}
+            style={tierScales[4] < 1 ? { transform: `scale(${tierScales[4]})` } : undefined}
+            className="w-full max-w-5xl 2xl:max-w-6xl py-1 origin-center"
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-5 lg:gap-6">
               <div className="bg-[#06060b]/95 backdrop-blur-[2px] border-2 border-[#ff55a3]/50 border-t-4 border-t-[#ff55a3] p-2.5 sm:p-4 lg:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
                 <p className="font-pixel text-[9px] sm:text-[11px] text-[#ffe600] mb-1.5 sm:mb-3 tracking-wide flex items-center gap-2">
@@ -1243,7 +1302,13 @@ export function DonkeyKongWorld() {
           className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform"
           style={getTierStyle(5)}
         >
-          <div className="w-full max-w-5xl 2xl:max-w-6xl py-1">
+          <div
+            ref={(el) => {
+              tierInnerRefs.current[5] = el;
+            }}
+            style={tierScales[5] < 1 ? { transform: `scale(${tierScales[5]})` } : undefined}
+            className="w-full max-w-5xl 2xl:max-w-6xl py-1 origin-center"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 mb-[clamp(0.4rem,1.2dvh,1rem)]">
               <span className="inline-flex items-center gap-2 px-3 py-1 sm:py-1.5 bg-[#06060b]/92 border-l-4 border-[#ff55a3] font-pixel text-[8px] sm:text-[9px] text-white shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
                 <Camera className="w-3.5 h-3.5 text-[#ffe600]" /> 22m // RETRO MEMORY HIGHLIGHTS
