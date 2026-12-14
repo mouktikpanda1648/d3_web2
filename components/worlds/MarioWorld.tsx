@@ -275,6 +275,23 @@ export function MarioWorld() {
     collectCoinRef.current = collectCoin;
   }, [collectCoin]);
 
+  const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
+
+  useEffect(() => {
+    const targetMs = new Date("2027-02-04T00:00:00+05:30").getTime();
+    const updateCountdown = () => {
+      const diff = Math.max(0, targetMs - Date.now());
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+      setCountdown({ days, hours, mins, secs });
+    };
+    updateCountdown();
+    const id = window.setInterval(updateCountdown, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
   const [cameraPct, setCameraPct] = useState(0);
   const [activeStage, setActiveStage] = useState(0);
   const [courseCleared, setCourseCleared] = useState(false);
@@ -1402,7 +1419,7 @@ export function MarioWorld() {
       {activeStage === 0 && (
         <section className="fixed inset-x-0 top-16 bottom-16 z-20 px-4 flex items-center justify-center text-center pointer-events-none">
           <div className="max-w-4xl mx-auto pointer-events-auto">
-            <div className="relative w-64 sm:w-[380px] md:w-[440px] h-22 sm:h-28 md:h-32 mx-auto mb-2 drop-shadow-[0_6px_0_rgba(0,0,0,0.7)]">
+            <div className="relative w-72 sm:w-[440px] md:w-[520px] h-24 sm:h-32 md:h-36 mx-auto mb-1.5 drop-shadow-[0_6px_0_rgba(0,0,0,0.7)]">
               <Image
                 src="/assets/logo.png"
                 alt="D³ FEST '26"
@@ -1412,17 +1429,57 @@ export function MarioWorld() {
               />
             </div>
 
-            <h1 className="font-mario text-lg sm:text-3xl md:text-4xl text-[#ffe600] drop-shadow-[4px_4px_0_#000] mb-2">
+            <h1 className="font-mario text-base sm:text-2xl md:text-3xl text-[#ffe600] drop-shadow-[4px_4px_0_#000] mb-1.5">
               {FEST_CONFIG.motto}
             </h1>
 
-            <div className="inline-block bg-[#070b1e]/80 border-2 border-black px-4 py-1.5 mb-4 shadow-[4px_4px_0_#000]">
-              <p className="font-pixel text-[9px] sm:text-xs text-white">
+            <div className="inline-block bg-[#070b1e]/80 border-2 border-black px-3.5 py-1 mb-2.5 shadow-[4px_4px_0_#000]">
+              <p className="font-pixel text-[8px] sm:text-[11px] text-white">
                 {FEST_CONFIG.tagline} • {FEST_CONFIG.organization}
               </p>
-              <p className="font-vt323 text-xl sm:text-2xl text-[#ffe600] leading-tight">
+              <p className="font-vt323 text-lg sm:text-2xl text-[#ffe600] leading-tight">
                 DATES: 4-7 FEB 2027 • {FEST_CONFIG.stats.days.toUpperCase()} NON-STOP
               </p>
+            </div>
+
+            {/* CRAZY ARCADE COUNTDOWN TO 4 FEB 2027 */}
+            <div className="mb-3 flex flex-col items-center">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mb-1.5 bg-black/85 border border-[#ff55a3] font-pixel text-[7px] sm:text-[9px] text-[#ff55a3] tracking-widest uppercase shadow-[2px_2px_0_#000]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80] animate-ping" />
+                T-MINUS // LAUNCHING 4 FEB 2027
+              </div>
+              <div className="flex items-center justify-center gap-1.5 sm:gap-2.5">
+                {[
+                  { label: "DAYS", value: countdown.days, accent: "#ffe600" },
+                  { label: "HRS", value: countdown.hours, accent: "#00e5ff" },
+                  { label: "MIN", value: countdown.mins, accent: "#ff55a3" },
+                  { label: "SEC", value: countdown.secs, accent: "#4ade80", pulse: true },
+                ].map((unit, idx) => (
+                  <React.Fragment key={unit.label}>
+                    <div
+                      className="relative min-w-[48px] sm:min-w-[64px] bg-[#070b1e]/95 border-[3px] border-black px-2 py-1 sm:px-3 sm:py-1.5 shadow-[4px_4px_0_#000]"
+                      style={{ borderTopColor: unit.accent, borderTopWidth: "4px" }}
+                    >
+                      <div
+                        className={`font-pixel text-sm sm:text-xl md:text-2xl leading-none drop-shadow-[2px_2px_0_#000] ${
+                          unit.pulse ? "animate-pulse" : ""
+                        }`}
+                        style={{ color: unit.accent }}
+                      >
+                        {String(unit.value).padStart(2, "0")}
+                      </div>
+                      <div className="mt-1 font-pixel text-[6px] sm:text-[8px] text-zinc-300 tracking-wider">
+                        {unit.label}
+                      </div>
+                    </div>
+                    {idx < 3 && (
+                      <span className="font-pixel text-xs sm:text-base text-[#ffe600] animate-pulse drop-shadow-[2px_2px_0_#000]">
+                        :
+                      </span>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
             </div>
 
             <div className="flex flex-col items-center gap-3">

@@ -2430,20 +2430,27 @@ export function PacManMaze() {
             <div className="mt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               <button
                 type="button"
-                onClick={() => setShowVictoryCelebration(false)}
+                onClick={() => {
+                  setShowVictoryCelebration(false);
+                  resetFullGame();
+                }}
                 className="px-5 py-2.5 sm:px-6 sm:py-3 bg-[#FFD700] hover:bg-[#ffe84d] text-black border-[3px] border-black font-pixel text-[10px] sm:text-xs shadow-[4px_4px_0_#FF007F] cursor-pointer active:translate-y-0.5"
               >
-                KEEP PLAYING
+                PLAY AGAIN
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setShowVictoryCelebration(false);
                   setMobileGameOpen(false);
+                  resetFullGame();
+                  gameStartedRef.current = false;
+                  setGameStarted(false);
+                  if (gameRef.current) gameRef.current.paused = true;
                 }}
                 className="px-5 py-2.5 sm:px-6 sm:py-3 bg-[#12123b]/90 hover:bg-[#1e1e5a] text-[#00E5FF] border-[3px] border-[#00E5FF] font-pixel text-[10px] sm:text-xs shadow-[4px_4px_0_#000] cursor-pointer active:translate-y-0.5"
               >
-                BACK TO EVENTS
+                GO TO EVENTS
               </button>
             </div>
           </div>
