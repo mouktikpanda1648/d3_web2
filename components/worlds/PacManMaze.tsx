@@ -1898,14 +1898,14 @@ export function PacManMaze() {
             <div
               className={
                 mobileGameOpen
-                  ? "fixed inset-0 z-[110] bg-black/95 backdrop-blur-md flex flex-col items-center p-2.5 sm:p-4 overflow-y-auto overscroll-contain xl:static xl:inset-auto xl:z-auto xl:bg-transparent xl:backdrop-blur-none xl:p-0 xl:w-full xl:overflow-visible"
+                  ? "fixed inset-0 z-[110] bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-2 sm:p-4 overflow-hidden overscroll-none touch-none xl:static xl:inset-auto xl:z-auto xl:bg-transparent xl:backdrop-blur-none xl:p-0 xl:w-full xl:overflow-visible xl:touch-auto"
                   : "hidden xl:flex xl:flex-col xl:items-center w-full"
               }
             >
-              <div className="my-auto w-full max-w-md xl:max-w-none flex flex-col items-center">
+              <div className="w-full max-w-md xl:max-w-none flex flex-col items-center">
               {mobileGameOpen && (
-                <div className="xl:hidden sticky top-0 z-20 w-full flex items-center justify-between gap-2 py-1.5 mb-2 bg-black/95 shrink-0">
-                  <span className="font-pixel text-[9px] text-[#00ffff]">
+                <div className="xl:hidden w-full flex items-center justify-between gap-2 mb-1.5 shrink-0">
+                  <span className="font-pixel text-[clamp(7.5px,2.4vw,10px)] text-[#00ffff]">
                     SWIPE ANYWHERE TO MOVE
                   </span>
                   <button
@@ -1917,14 +1917,14 @@ export function PacManMaze() {
                       setMobileGameOpen(false);
                     }}
                     aria-label="Close Pac-Man game"
-                    className="w-9 h-9 flex items-center justify-center bg-[#ff0000] hover:bg-[#dc2626] text-white border-2 border-white font-pixel text-sm font-bold shadow-[0_0_12px_rgba(255,0,0,0.6)] cursor-pointer shrink-0"
+                    className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center bg-[#ff0000] hover:bg-[#dc2626] text-white border-2 border-white font-pixel text-sm font-bold shadow-[0_0_12px_rgba(255,0,0,0.6)] cursor-pointer shrink-0"
                   >
                     ✕
                   </button>
                 </div>
               )}
 
-              <div className="w-full flex flex-col items-center gap-2 bg-black/90 border-4 border-[#2121ff] p-2.5 sm:p-4 rounded-xl shadow-[0_0_50px_rgba(33,33,255,0.45)]">
+              <div className="w-full flex flex-col items-center gap-[clamp(4px,1dvh,8px)] bg-black/90 border-4 border-[#2121ff] p-2 sm:p-4 rounded-xl shadow-[0_0_50px_rgba(33,33,255,0.45)]">
               {/* Top Arcade Scoreboard */}
               <div className="w-full flex items-center justify-between px-1 font-pixel text-[10px] sm:text-xs">
                 <div>
@@ -1949,7 +1949,7 @@ export function PacManMaze() {
                 onClick={() => {
                   if (powerPopupOpenRef.current) dismissPowerPopupAndResume();
                 }}
-                className={`relative w-[min(100%,420px,50dvh)] xl:w-full aspect-square xl:aspect-auto xl:h-[clamp(300px,58dvh,560px)] bg-black border-2 border-[#1a1a40] rounded-lg overflow-hidden ${
+                className={`relative w-[min(100%,420px,calc(100dvh-11.5rem))] xl:w-full aspect-square xl:aspect-auto xl:h-[clamp(260px,56dvh,560px)] bg-black border-2 border-[#1a1a40] rounded-lg overflow-hidden ${
                   gameStarted ? "touch-none" : "touch-pan-y"
                 }`}
               >

@@ -502,18 +502,18 @@ export function SpaceInvadersWorld() {
           className="relative max-w-7xl mx-auto w-full flex-1 min-h-0 overflow-hidden border-2 border-[#00ff00]/60 border-b-4 border-b-[#00ff00] bg-black cursor-grab active:cursor-grabbing select-none touch-none"
         >
           {/* UNDERNEATH: Sponsor Showcase (Hidden under opaque black invader cells until cleared!) */}
-          <div className="absolute inset-0 flex flex-col items-center p-2.5 sm:p-6 text-center bg-[#020308] overflow-y-auto">
-            <div className="my-auto w-full flex flex-col items-center">
-            <p className="font-pixel text-[9px] sm:text-xs text-[#00ff00] tracking-widest mb-1.5 sm:mb-2">
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-[clamp(0.4rem,1.5dvh,1.5rem)] text-center bg-[#020308] overflow-hidden">
+            <div className="w-full flex flex-col items-center">
+            <p className="font-pixel text-[clamp(7px,min(2.2vw,1.6dvh),12px)] text-[#00ff00] tracking-widest mb-[clamp(2px,0.8dvh,8px)]">
               D³ FEST &apos;26 // SPONSORS &amp; ALLIES SHOWCASE
             </p>
-            <h1 className="font-pixel text-lg sm:text-3xl lg:text-4xl leading-tight text-white mb-3 sm:mb-6">
+            <h1 className="font-pixel text-[clamp(0.9rem,min(4.2vw,4dvh),2.75rem)] leading-tight text-white mb-[clamp(6px,2dvh,24px)]">
               OUR <span className="text-[#ffff00]">2026</span> SPONSORS
             </h1>
 
-            <div className="w-full max-w-5xl grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-5 items-stretch justify-items-center">
-              <div className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-2 sm:p-3 border-2 border-[#00ff00]/50 bg-black w-full">
-                <div className="relative w-full max-w-[150px] h-[clamp(2.5rem,8dvh,5.5rem)]">
+            <div className="w-full max-w-5xl grid grid-cols-2 sm:grid-cols-4 gap-[clamp(0.35rem,1.4dvh,1.25rem)] items-stretch justify-items-center">
+              <div className="flex flex-col items-center justify-center gap-[clamp(2px,0.8dvh,8px)] p-[clamp(0.3rem,1.2dvh,0.85rem)] border-2 border-[#00ff00]/50 bg-black w-full">
+                <div className="relative w-full max-w-[150px] h-[clamp(1.75rem,min(10vw,9dvh),5.5rem)]">
                   <Image
                     src="/assets/eventopia.png"
                     alt="Eventopia — Outreach Partner"
@@ -521,13 +521,13 @@ export function SpaceInvadersWorld() {
                     className="object-contain"
                   />
                 </div>
-                <span className="font-pixel text-[7.5px] sm:text-[9px] text-[#00ff00] leading-tight">
+                <span className="font-pixel text-[clamp(6.5px,min(2vw,1.3dvh),10px)] text-[#00ff00] leading-tight">
                   OUTREACH PARTNER
                 </span>
               </div>
 
-              <div className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-2 sm:p-3 border-2 border-[#00ffff]/50 bg-black w-full">
-                <div className="relative w-full max-w-[130px] h-[clamp(2.5rem,8dvh,5.5rem)]">
+              <div className="flex flex-col items-center justify-center gap-[clamp(2px,0.8dvh,8px)] p-[clamp(0.3rem,1.2dvh,0.85rem)] border-2 border-[#00ffff]/50 bg-black w-full">
+                <div className="relative w-full max-w-[130px] h-[clamp(1.75rem,min(10vw,9dvh),5.5rem)]">
                   <Image
                     src="/assets/techsoc.jpg"
                     alt="TechSoc IIIT-BH"
@@ -535,13 +535,13 @@ export function SpaceInvadersWorld() {
                     className="object-contain"
                   />
                 </div>
-                <span className="font-pixel text-[7.5px] sm:text-[9px] text-[#00ffff] leading-tight">
+                <span className="font-pixel text-[clamp(6.5px,min(2vw,1.3dvh),10px)] text-[#00ffff] leading-tight">
                   TECHSOC IIIT-BH
                 </span>
               </div>
 
-              <div className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-2 sm:p-3 border-2 border-[#ff00ff]/50 bg-black w-full">
-                <div className="relative w-full max-w-[130px] h-[clamp(2.5rem,8dvh,5.5rem)]">
+              <div className="flex flex-col items-center justify-center gap-[clamp(2px,0.8dvh,8px)] p-[clamp(0.3rem,1.2dvh,0.85rem)] border-2 border-[#ff00ff]/50 bg-black w-full">
+                <div className="relative w-full max-w-[130px] h-[clamp(1.75rem,min(10vw,9dvh),5.5rem)]">
                   <Image
                     src="/assets/tars.jpg"
                     alt="TARS IIIT-BH"
@@ -549,17 +549,17 @@ export function SpaceInvadersWorld() {
                     className="object-contain"
                   />
                 </div>
-                <span className="font-pixel text-[7.5px] sm:text-[9px] text-[#ff00ff] leading-tight">
+                <span className="font-pixel text-[clamp(6.5px,min(2vw,1.3dvh),10px)] text-[#ff00ff] leading-tight">
                   TARS IIIT-BH
                 </span>
               </div>
 
-              <div className="flex flex-col items-center justify-center p-2 sm:p-4 border-2 border-[#ffff00]/60 bg-black w-full">
-                <Sparkles className="w-5 h-5 sm:w-7 sm:h-7 text-[#ffff00] mb-1 sm:mb-2" />
-                <span className="font-pixel text-[7.5px] sm:text-[9px] text-white leading-snug">
+              <div className="flex flex-col items-center justify-center p-[clamp(0.3rem,1.2dvh,1rem)] border-2 border-[#ffff00]/60 bg-black w-full">
+                <Sparkles className="w-[clamp(14px,3dvh,28px)] h-[clamp(14px,3dvh,28px)] text-[#ffff00] mb-[clamp(2px,0.8dvh,8px)]" />
+                <span className="font-pixel text-[clamp(6.5px,min(2vw,1.3dvh),10px)] text-white leading-snug">
                   TITLE &amp; TRACK SPONSORS
                 </span>
-                <span className="font-vt323 text-base sm:text-xl text-[#00ff00] leading-tight mt-0.5">
+                <span className="font-vt323 text-[clamp(0.85rem,min(3.5vw,2.5dvh),1.25rem)] text-[#00ff00] leading-tight mt-0.5">
                   LINEUP REVEALING SOON
                 </span>
               </div>
