@@ -2020,14 +2020,6 @@ export function PacManMaze() {
                   >
                     <RotateCcw className="w-3 h-3" /> RESET
                   </button>
-                  {/* TEMPORARY: Remove after testing */}
-                  <button
-                    type="button"
-                    onClick={triggerVictoryCelebration}
-                    className="flex items-center gap-1 px-2.5 py-1.5 bg-[#2a0a2e] border-2 border-[#ff007f] hover:border-[#ffff00] text-[#ffff00] font-pixel text-[8px] cursor-pointer"
-                  >
-                    TEST WIN
-                  </button>
                 </div>
               </div>
 
