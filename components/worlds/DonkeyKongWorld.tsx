@@ -936,6 +936,44 @@ export function DonkeyKongWorld() {
   const altitudeMeters = Math.min(25, Math.round(scrollPct * 25));
   const featuredImg = GALLERY_IMAGES[featuredGalleryIdx] ?? GALLERY_IMAGES[0];
 
+  // Auto-advance highlight slideshow when not reduced-motion and lightbox closed
+  useEffect(() => {
+    if (state.reducedMotion || lightboxImg) return;
+    const id = window.setInterval(() => {
+      setFeaturedGalleryIdx((i) => (i + 1) % GALLERY_IMAGES.length);
+    }, 3500);
+    return () => window.clearInterval(id);
+  }, [state.reducedMotion, lightboxImg]);
+
+  // Single-row endless marquee for Tier 6 on compact/mobile screens (supports auto-scroll + bidirectional swipe)
+  const galleryTrackRef = useRef<HTMLDivElement | null>(null);
+  const galleryOffsetRef = useRef(0);
+  const galleryTouchXRef = useRef<number | null>(null);
+  const galleryPausedRef = useRef(false);
+
+  useEffect(() => {
+    if (state.reducedMotion) return;
+    let raf = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const el = galleryTrackRef.current;
+      if (el && !galleryPausedRef.current) {
+        const half = el.scrollWidth / 2;
+        if (half > 0) {
+          galleryOffsetRef.current -= 42 * dt;
+          while (galleryOffsetRef.current <= -half) galleryOffsetRef.current += half;
+          while (galleryOffsetRef.current > 0) galleryOffsetRef.current -= half;
+          el.style.transform = `translate3d(${galleryOffsetRef.current}px, 0, 0)`;
+        }
+      }
+      raf = window.requestAnimationFrame(step);
+    };
+    raf = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(raf);
+  }, [state.reducedMotion]);
+
   // Reverse-Ascent Tier Transform:
   // Reverse-Ascent Tier Transform:
   // Cleanly separates every tier with zero overlap and zero card scrollbars.
@@ -1273,7 +1311,7 @@ export function DonkeyKongWorld() {
                     </span>
                     <span className="text-[#ffe600]">CLICK TO EXPAND</span>
                   </div>
-                  <div className="relative w-full h-[clamp(4.5rem,21dvh,16rem)] lg:h-auto lg:aspect-[16/10] bg-black overflow-hidden">
+                  <div className="relative w-full h-[clamp(9.5rem,30dvh,16rem)] lg:h-auto lg:aspect-[16/10] bg-black overflow-hidden">
                     <Image
                       src={featuredImg.src}
                       alt={featuredImg.title}
@@ -1288,7 +1326,8 @@ export function DonkeyKongWorld() {
                 </div>
               </button>
 
-              <div className="lg:col-span-7 grid grid-cols-4 gap-2 sm:gap-3">
+              {/* Desktop (lg+): Full 4x2 grid */}
+              <div className="hidden lg:grid lg:col-span-7 grid-cols-4 gap-3">
                 {GALLERY_IMAGES.map((img, i) => {
                   const isActive = i === featuredGalleryIdx;
                   return (
@@ -1303,7 +1342,7 @@ export function DonkeyKongWorld() {
                       }}
                       className={`group relative aspect-[4/3] bg-black border-2 overflow-hidden cursor-pointer transition-all duration-300 ${
                         isActive
-                          ? "border-[#ffe600] -translate-y-1 sm:-translate-y-1.5 shadow-[0_8px_18px_rgba(255,230,0,0.45)]"
+                          ? "border-[#ffe600] -translate-y-1.5 shadow-[0_8px_18px_rgba(255,230,0,0.45)]"
                           : "border-[#00e5ff]/60 hover:border-[#ffe600] hover:-translate-y-1"
                       }`}
                       style={{
@@ -1314,13 +1353,75 @@ export function DonkeyKongWorld() {
                         src={img.src}
                         alt={img.title}
                         fill
-                        sizes="(max-width: 768px) 25vw, 18vw"
+                        sizes="18vw"
                         loading="lazy"
                         className="object-cover group-hover:scale-110 transition-transform duration-300"
                       />
                     </button>
                   );
                 })}
+              </div>
+
+              {/* Compact / Mobile (< lg): 1-row endless bidirectional marquee strip */}
+              <div
+                className="lg:hidden w-full overflow-hidden py-1.5 touch-pan-y"
+                onTouchStart={(e) => {
+                  galleryPausedRef.current = true;
+                  galleryTouchXRef.current = e.touches[0].clientX;
+                }}
+                onTouchMove={(e) => {
+                  if (galleryTouchXRef.current === null) return;
+                  const x = e.touches[0].clientX;
+                  const dx = x - galleryTouchXRef.current;
+                  galleryTouchXRef.current = x;
+                  const el = galleryTrackRef.current;
+                  if (!el) return;
+                  const half = el.scrollWidth / 2;
+                  if (half <= 0) return;
+                  galleryOffsetRef.current += dx;
+                  while (galleryOffsetRef.current > 0) galleryOffsetRef.current -= half;
+                  while (galleryOffsetRef.current <= -half) galleryOffsetRef.current += half;
+                  el.style.transform = `translate3d(${galleryOffsetRef.current}px, 0, 0)`;
+                }}
+                onTouchEnd={() => {
+                  galleryTouchXRef.current = null;
+                  galleryPausedRef.current = false;
+                }}
+              >
+                <div ref={galleryTrackRef} className="flex w-max will-change-transform">
+                  {[0, 1].map((copyIdx) => (
+                    <div key={copyIdx} className="flex shrink-0 gap-2.5 pr-2.5">
+                      {GALLERY_IMAGES.map((img, i) => {
+                        const isActive = i === featuredGalleryIdx;
+                        return (
+                          <button
+                            key={`${copyIdx}-${i}`}
+                            type="button"
+                            onClick={() => {
+                              playSfx("blip");
+                              setFeaturedGalleryIdx(i);
+                              setLightboxImg(img);
+                            }}
+                            className={`relative w-24 sm:w-32 aspect-[4/3] shrink-0 bg-black border-2 overflow-hidden cursor-pointer ${
+                              isActive
+                                ? "border-[#ffe600] shadow-[0_0_12px_rgba(255,230,0,0.55)]"
+                                : "border-[#00e5ff]/60"
+                            }`}
+                          >
+                            <Image
+                              src={img.src}
+                              alt={img.title}
+                              fill
+                              sizes="130px"
+                              loading="lazy"
+                              className="object-cover"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
