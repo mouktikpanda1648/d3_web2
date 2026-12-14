@@ -937,36 +937,14 @@ export function DonkeyKongWorld() {
   const featuredImg = GALLERY_IMAGES[featuredGalleryIdx] ?? GALLERY_IMAGES[0];
 
   // Reverse-Ascent Tier Transform:
-  // Scrolling DOWN increases `pos`, so `(pos - idx)` goes from negative (above screen) -> 0 (center) -> positive (downward off bottom)!
-  // Everything moves DOWNWARD on screen as Mario climbs UPWARD — creating a mind-bending reverse-scroll climb!
-  const getTierStyle = (idx: number): React.CSSProperties => {
-    const rel = pos - idx;
-    const absRel = Math.abs(rel);
-    const ty = state.reducedMotion ? (absRel < 0.5 ? 0 : 140) : rel * 135;
-    const sc = state.reducedMotion ? 1 : Math.max(0.84, 1 - absRel * 0.1);
-    const rotX = state.reducedMotion
-      ? 0
-      : Math.max(-18, Math.min(18, rel * 15));
-    const op = absRel <= 0.65 ? 1 : Math.max(0, 1 - (absRel - 0.65) / 0.3);
-    const active = absRel < 0.6;
-    return {
-      transform: `perspective(1000px) translate3d(0, ${ty}vh, 0) scale(${sc}) rotateX(${rotX}deg)`,
-      opacity: op,
-      pointerEvents: active ? "auto" : "none",
-    };
-  };
-
-  // Dynamic counter progress for Tier 2 (10m Benchmarks)
-  const benchProgress = Math.max(0, Math.min(1, 1 - Math.abs(pos - 2) * 0.9));
-
   // Measure any tier taller than the viewport so global scroll pans smoothly through it without shrinking fonts or adding card scrollbars
   const tierInnerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [tierOverflows, setTierOverflows] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
 
   useEffect(() => {
     const recomputeOverflows = () => {
-      const navH = window.innerWidth >= 640 ? 72 : 62;
-      const availH = Math.max(200, window.innerHeight - navH - 20);
+      const navH = window.innerWidth >= 640 ? 80 : 64;
+      const availH = Math.max(200, window.innerHeight - navH - 28);
       const next = [0, 1, 2, 3, 4, 5, 6].map((idx) => {
         const el = tierInnerRefs.current[idx];
         if (!el) return 0;
@@ -986,16 +964,47 @@ export function DonkeyKongWorld() {
     };
   }, []);
 
+  // Scrolling DOWN increases `pos`, so `(pos - idx)` goes from negative (above screen) -> 0 (center) -> positive (downward off bottom)!
+  // Everything moves DOWNWARD on screen as Mario climbs UPWARD — creating a mind-bending reverse-scroll climb!
+  const getTierStyle = (idx: number): React.CSSProperties => {
+    const rawRel = pos - idx;
+    const hasOverflow = (tierOverflows[idx] ?? 0) > 0;
+    const rel =
+      hasOverflow && Math.abs(rawRel) <= 0.35
+        ? 0
+        : hasOverflow
+          ? rawRel > 0
+            ? rawRel - 0.35
+            : rawRel + 0.35
+          : rawRel;
+    const absRel = Math.abs(rel);
+    const ty = state.reducedMotion ? (absRel < 0.5 ? 0 : 140) : rel * 135;
+    const sc = state.reducedMotion ? 1 : Math.max(0.84, 1 - absRel * 0.1);
+    const rotX = state.reducedMotion
+      ? 0
+      : Math.max(-18, Math.min(18, rel * 15));
+    const op = absRel <= 0.65 ? 1 : Math.max(0, 1 - (absRel - 0.65) / 0.3);
+    const active = Math.abs(rawRel) < 0.65;
+    return {
+      transform: `perspective(1000px) translate3d(0, ${ty}vh, 0) scale(${sc}) rotateX(${rotX}deg)`,
+      opacity: op,
+      pointerEvents: active ? "auto" : "none",
+    };
+  };
+
+  // Dynamic counter progress for Tier 2 (10m Benchmarks)
+  const benchProgress = Math.max(0, Math.min(1, 1 - Math.abs(pos - 2) * 0.9));
+
   const getTierPanStyle = (idx: number): React.CSSProperties | undefined => {
     const overflow = tierOverflows[idx] ?? 0;
     if (overflow <= 0) return undefined;
     const rel = pos - idx;
     const t = Math.max(0, Math.min(1, (rel + 0.35) / 0.7));
-    return { transform: `translate3d(0, ${-Math.round(t * overflow)}px, 0)` };
+    return { transform: `translate3d(0, ${-Math.round(t * (overflow + 24))}px, 0)` };
   };
 
   return (
-    <div className="relative h-[560vh] bg-transparent text-white">
+    <div className="relative h-[640vh] bg-transparent text-white">
       {/* FIXED ASCENT VIEWPORT (Works reliably even with body overflow-x-hidden) */}
       <div className="fixed inset-0 z-10 overflow-hidden">
         {/* FULLSCREEN SCROLL-DRIVEN 1981 DONKEY KONG 25m WINNING AUTOPLAY BACKGROUND */}
