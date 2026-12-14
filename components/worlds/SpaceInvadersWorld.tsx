@@ -502,8 +502,8 @@ export function SpaceInvadersWorld() {
           className="relative max-w-7xl mx-auto w-full flex-1 min-h-0 overflow-hidden border-2 border-[#00ff00]/60 border-b-4 border-b-[#00ff00] bg-black cursor-grab active:cursor-grabbing select-none touch-none"
         >
           {/* UNDERNEATH: Sponsor Showcase (Hidden under opaque black invader cells until cleared!) */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-[clamp(0.4rem,1.5dvh,1.5rem)] text-center bg-[#020308] overflow-hidden">
-            <div className="w-full flex flex-col items-center">
+          <div className="absolute inset-0 flex flex-col items-center p-[clamp(0.4rem,1.5dvh,1.5rem)] text-center bg-[#020308] overflow-y-auto overflow-x-hidden">
+            <div className="my-auto w-full flex flex-col items-center">
             <p className="font-pixel text-[clamp(7px,min(2.2vw,1.6dvh),12px)] text-[#00ff00] tracking-widest mb-[clamp(2px,0.8dvh,8px)]">
               D³ FEST &apos;26 // SPONSORS &amp; ALLIES SHOWCASE
             </p>

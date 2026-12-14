@@ -17,7 +17,7 @@ export function MerchSection() {
   return (
     <section
       id="merch"
-      className="relative min-h-[100dvh] w-full pt-18 pb-4 sm:pt-20 sm:pb-6 bg-[#f8fafc] px-3 sm:px-6 overflow-hidden border-t border-slate-200 flex items-center justify-center"
+      className="relative min-h-[100dvh] w-full pt-18 pb-4 sm:pt-20 sm:pb-6 bg-[#f8fafc] px-3 sm:px-6 overflow-y-auto overflow-x-hidden border-t border-slate-200 flex justify-center"
     >
       {/* Inline keyframes for crazy arcade animations */}
       <style jsx>{`
@@ -103,7 +103,7 @@ export function MerchSection() {
       ))}
 
       {/* Main Arcade Vault Card */}
-      <div className="relative z-10 max-w-4xl w-full mx-auto">
+      <div className="my-auto relative z-10 max-w-4xl w-full mx-auto">
         <div className="relative p-1.5 bg-gradient-to-r from-[#e11d48] via-[#f59e0b] to-[#0284c7] shadow-[0_20px_60px_rgba(15,23,42,0.12)]">
           <div className="relative bg-white/95 px-4 py-[clamp(1rem,4dvh,4rem)] sm:px-12 text-center overflow-hidden">
             {/* Corner pixel brackets */}
