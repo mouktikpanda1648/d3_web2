@@ -1001,7 +1001,7 @@ export function DonkeyKongWorld() {
               <p className="font-pixel text-[9px] text-[#ffe600] flex items-center gap-2 mb-1.5">
                 <Terminal className="w-4 h-4 text-[#ff1e38]" /> THE D³ MANIFESTO
               </p>
-              <p className="font-vt323 text-xl sm:text-2xl text-white leading-snug">
+              <p className="font-vt323 text-xl lg:text-2xl sm:text-2xl text-white leading-snug">
                 Brought to life by the <strong className="text-[#00e5ff]">Technical Society</strong> and{" "}
                 <strong className="text-[#ff55a3]">Automation and Robotics Society</strong> of{" "}
                 <strong className="text-[#ffe600]">IIIT Bhubaneswar</strong>, D³ is a four-day symphony of arcade
@@ -1064,7 +1064,7 @@ export function DonkeyKongWorld() {
                     >
                       {p.name}
                     </h2>
-                    <p className="font-vt323 text-xl text-white leading-snug">{p.desc}</p>
+                    <p className="font-vt323 text-xl lg:text-2xl text-white leading-snug">{p.desc}</p>
                   </div>
                   <div
                     className="h-1.5 w-full"
@@ -1135,7 +1135,7 @@ export function DonkeyKongWorld() {
                 <p className="font-pixel text-[9px] text-[#00e5ff] flex items-center gap-2 mb-3">
                   <Cpu className="w-4 h-4" /> 15m // ORGANIZING SOCIETIES
                 </p>
-                <div className="space-y-3 font-vt323 text-xl text-white">
+                <div className="space-y-3 font-vt323 text-xl lg:text-2xl text-white">
                   <div className="flex items-start gap-2.5 border-l-2 border-[#00e5ff] pl-3">
                     <ShieldCheck className="w-5 h-5 text-[#00e5ff] shrink-0 mt-1" />
                     <span>
@@ -1146,7 +1146,7 @@ export function DonkeyKongWorld() {
                   <div className="flex items-start gap-2.5 border-l-2 border-[#ff55a3] pl-3">
                     <ShieldCheck className="w-5 h-5 text-[#ff55a3] shrink-0 mt-1" />
                     <span>
-                      <strong className="text-[#ff55a3]">Automation &amp; Robotics Society (ARS)</strong> — Combat bots,
+                      <strong className="text-[#ff55a3]">Automation &amp; Robotics Society (TARS)</strong> — Combat bots,
                       autonomous drones &amp; IoT showcases.
                     </span>
                   </div>
@@ -1319,7 +1319,7 @@ export function DonkeyKongWorld() {
                 <p className="font-pixel text-sm sm:text-base text-[#ffe600] mb-1.5">
                   NEXT PAGE (MERCH) →
                 </p>
-                <p className="font-vt323 text-xl text-white">
+                <p className="font-vt323 text-xl lg:text-2xl text-white">
                   {exitingOffScreen
                     ? "HEADING TO MERCH..."
                     : "CLICK OR PRESS SPACE TO ENTER MERCH"}

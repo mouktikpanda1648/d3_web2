@@ -13,7 +13,7 @@ const EXTRA_PHOTOS = [
   { src: "/gallery/IMG_4595.JPG", title: "Hackathon Energy" },
   { src: "/gallery/IMG_4677.JPG", title: "Robotics Arena" },
   { src: "/gallery/IMG_4902.JPG", title: "Winners & Trophies" },
-  { src: "/gallery/IMG_5140.JPG", title: "IIIT-BH TechSoc & ARS" },
+  { src: "/gallery/IMG_5140.JPG", title: "IIIT-BH TechSoc & TARS" },
 ];
 
 const ALL_PHOTOS = [...GALLERY_IMAGES, ...EXTRA_PHOTOS];

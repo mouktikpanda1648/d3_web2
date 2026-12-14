@@ -169,7 +169,7 @@ export const FEST_CONFIG = {
       bannerBadge: "DESIGN SPRINT!"
     },
 
-    // ----------------- ROBOTICS EVENTS (ARS) -----------------
+    // ----------------- ROBOTICS EVENTS (TARS) -----------------
     {
       id: "bot-bowl",
       level: "LEVEL 06",
@@ -350,7 +350,7 @@ export const FEST_CONFIG = {
         "IoT Sensor Integration",
         "Real-World Robotics Testing"
       ],
-      bannerBadge: "ARS MASTERCLASS!"
+      bannerBadge: "TARS MASTERCLASS!"
     },
 
     // ----------------- CEREMONIES -----------------

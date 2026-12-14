@@ -905,6 +905,7 @@ export function PacManMaze() {
             g.state = "LEVEL_CLEAR";
             g.stateTimer = 2.0;
             playSfxRef.current("powerup");
+            collectCoin("pacman-level-clear", 25);
           }
         }
       }
