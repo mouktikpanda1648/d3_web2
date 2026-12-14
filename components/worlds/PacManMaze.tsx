@@ -1756,7 +1756,7 @@ export function PacManMaze() {
         </div>
       )}
 
-      <div className="max-w-[1440px] mx-auto relative z-10">
+      <div className="max-w-[1440px] mx-auto relative">
         {/* Pac-Man Arcade Marquee + Search */}
         <div className="text-center max-w-3xl mx-auto mb-5">
           <h1 className="font-pac text-2xl sm:text-4xl text-[#ffff00] tracking-wider mb-1.5 drop-shadow-[0_0_12px_rgba(255,255,0,0.45)]">
@@ -1877,10 +1877,10 @@ export function PacManMaze() {
                       <path d="M8 8 L15 3 A8 8 0 1 0 15 13 Z" fill="#ffff00" />
                     </svg>
                     <div className="min-w-0">
-                      <p className="font-pac text-sm sm:text-lg text-[#ffff00] tracking-wider leading-none whitespace-nowrap">
+                      <p className="font-pac text-base sm:text-lg text-[#ffff00] tracking-wider leading-none whitespace-nowrap">
                         PLAY D³ PAC-MAN!
                       </p>
-                      <p className="font-pixel text-[6.5px] sm:text-[7px] text-[#00ffff] mt-1.5 animate-pulse">
+                      <p className="font-pixel text-[8px] sm:text-[8.5px] text-[#00ffff] mt-1.5 animate-pulse">
                         EAT 8 POWER DOTS • TAP TO LAUNCH
                       </p>
                     </div>
@@ -1898,13 +1898,14 @@ export function PacManMaze() {
             <div
               className={
                 mobileGameOpen
-                  ? "fixed inset-0 z-[90] bg-black/95 backdrop-blur-md flex flex-col items-center p-3 overflow-y-auto touch-none overscroll-none xl:static xl:inset-auto xl:bg-transparent xl:backdrop-blur-none xl:p-0 xl:w-full xl:overflow-visible"
+                  ? "fixed inset-0 z-[95] bg-black/95 backdrop-blur-md flex flex-col items-center p-2.5 sm:p-4 overflow-y-auto overscroll-contain xl:static xl:inset-auto xl:z-auto xl:bg-transparent xl:backdrop-blur-none xl:p-0 xl:w-full xl:overflow-visible"
                   : "hidden xl:flex xl:flex-col xl:items-center w-full"
               }
             >
+              <div className="my-auto w-full max-w-md xl:max-w-none flex flex-col items-center">
               {mobileGameOpen && (
-                <div className="xl:hidden w-full max-w-md flex items-center justify-between gap-2 mb-2 mt-auto shrink-0">
-                  <span className="font-pixel text-[8px] text-[#00ffff]">
+                <div className="xl:hidden w-full flex items-center justify-between gap-2 mb-2 shrink-0">
+                  <span className="font-pixel text-[9px] text-[#00ffff]">
                     SWIPE ANYWHERE TO MOVE
                   </span>
                   <button
@@ -1916,14 +1917,14 @@ export function PacManMaze() {
                       setMobileGameOpen(false);
                     }}
                     aria-label="Close Pac-Man game"
-                    className="w-8 h-8 flex items-center justify-center bg-[#ff0000] text-white border-2 border-white font-pixel text-xs font-bold cursor-pointer shrink-0"
+                    className="w-9 h-9 flex items-center justify-center bg-[#ff0000] hover:bg-[#dc2626] text-white border-2 border-white font-pixel text-sm font-bold shadow-[0_0_12px_rgba(255,0,0,0.6)] cursor-pointer shrink-0"
                   >
                     ✕
                   </button>
                 </div>
               )}
 
-              <div className="w-full max-w-md xl:max-w-none flex flex-col items-center gap-2 bg-black/90 border-4 border-[#2121ff] p-2.5 sm:p-4 rounded-xl shadow-[0_0_50px_rgba(33,33,255,0.45)] mb-auto xl:mb-0">
+              <div className="w-full flex flex-col items-center gap-2 bg-black/90 border-4 border-[#2121ff] p-2.5 sm:p-4 rounded-xl shadow-[0_0_50px_rgba(33,33,255,0.45)]">
               {/* Top Arcade Scoreboard */}
               <div className="w-full flex items-center justify-between px-1 font-pixel text-[10px] sm:text-xs">
                 <div>
@@ -1948,7 +1949,7 @@ export function PacManMaze() {
                 onClick={() => {
                   if (powerPopupOpenRef.current) dismissPowerPopupAndResume();
                 }}
-                className={`relative w-full aspect-square xl:aspect-auto xl:h-[clamp(260px,56dvh,560px)] max-h-[54dvh] xl:max-h-[58dvh] bg-black border-2 border-[#1a1a40] rounded-lg overflow-hidden ${
+                className={`relative w-[min(100%,420px,50dvh)] xl:w-full aspect-square xl:aspect-auto xl:h-[clamp(300px,58dvh,560px)] bg-black border-2 border-[#1a1a40] rounded-lg overflow-hidden ${
                   gameStarted ? "touch-none" : "touch-pan-y"
                 }`}
               >
@@ -1960,19 +1961,19 @@ export function PacManMaze() {
 
                 {/* START GAME OVERLAY (Game starts ONLY when user clicks START GAME) */}
                 {!gameStarted && (
-                  <div className="absolute inset-0 z-25 bg-black/80 backdrop-blur-[1px] flex flex-col items-center justify-center p-3 sm:p-5 text-center">
-                    <p className="font-pac text-lg sm:text-3xl text-[#ffff00] mb-1.5 sm:mb-2 drop-shadow-[0_0_12px_rgba(255,255,0,0.6)]">
+                  <div className="absolute inset-0 z-25 bg-black/80 backdrop-blur-[1px] flex flex-col items-center justify-center p-4 sm:p-5 text-center">
+                    <p className="font-pac text-xl sm:text-3xl text-[#ffff00] mb-2 drop-shadow-[0_0_12px_rgba(255,255,0,0.6)]">
                       D³ PAC-MAN
                     </p>
-                    <p className="font-vt323 text-base sm:text-2xl text-[#ffb897] mb-3 sm:mb-5 max-w-xs leading-tight sm:leading-normal">
+                    <p className="font-vt323 text-lg sm:text-2xl text-[#ffb897] mb-4 sm:mb-5 max-w-xs leading-snug">
                       Eat the 8 Big Power Dots to unlock wild event spotlights! Watch out for Blinky, Pinky, Inky &amp; Clyde!
                     </p>
                     <button
                       type="button"
                       onClick={startGame}
-                      className="flex items-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3.5 bg-[#ffff00] hover:bg-[#fde047] text-black font-pixel text-[10px] sm:text-sm font-bold border-4 border-white shadow-[0_0_25px_rgba(255,255,0,0.6)] cursor-pointer active:translate-y-0.5"
+                      className="flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 bg-[#ffff00] hover:bg-[#fde047] text-black font-pixel text-xs sm:text-sm font-bold border-4 border-white shadow-[0_0_25px_rgba(255,255,0,0.6)] cursor-pointer active:translate-y-0.5"
                     >
-                      <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-black" />
+                      <Play className="w-4 h-4 fill-black" />
                       START GAME
                     </button>
                   </div>
@@ -2028,9 +2029,10 @@ export function PacManMaze() {
                 </div>
               </div>
 
-              <p className="font-pixel text-[7px] text-zinc-400 text-center">
+              <p className="font-pixel text-[8px] text-zinc-400 text-center">
                 ARROWS / WASD / SWIPE TO PLAY
               </p>
+            </div>
             </div>
             </div>
           </div>
@@ -2072,10 +2074,10 @@ export function PacManMaze() {
           onClick={() => dismissPowerPopupAndResume()}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
-          className="fixed inset-0 z-[92] bg-black/85 backdrop-blur-md flex items-center justify-center pt-16 pb-3 px-3 sm:px-4 overflow-y-auto cursor-pointer"
+          className="fixed inset-0 z-[92] bg-black/85 backdrop-blur-md flex items-start sm:items-center justify-center pt-16 pb-3 px-3 sm:px-4 overflow-y-auto cursor-pointer"
         >
           <div
-            className="w-full max-w-3xl bg-[#04061f] border-4 border-[#ffff00] p-3 sm:p-6 shadow-[0_0_70px_rgba(255,255,0,0.55),0_0_120px_rgba(255,0,127,0.35)] relative"
+            className="my-auto w-full max-w-3xl bg-[#04061f] border-4 border-[#ffff00] p-3 sm:p-6 shadow-[0_0_70px_rgba(255,255,0,0.55),0_0_120px_rgba(255,0,127,0.35)] relative"
           >
             {/* Electric Diagonal Stripes Accent */}
             <div
@@ -2155,11 +2157,11 @@ export function PacManMaze() {
       {/* Craft N Code State Qualifier Modal — Pac-Man Maze Theme (Respects top navbar) */}
       {craftEvent && (
         <div
-          className="fixed inset-0 z-[95] flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4 bg-black/90 backdrop-blur-md overflow-y-auto"
+          className="fixed inset-0 z-[95] flex items-start sm:items-center justify-center pt-18 sm:pt-20 pb-4 px-4 bg-black/90 backdrop-blur-md overflow-y-auto"
           onClick={() => setCraftEvent(null)}
         >
           <div
-            className="w-full max-w-xl bg-[#020312] border-4 border-[#2121ff] p-5 sm:p-6 max-h-[calc(100vh-5.5rem)] sm:max-h-[calc(100vh-6rem)] overflow-y-auto shadow-[0_0_55px_rgba(33,33,255,0.55),inset_0_0_24px_rgba(33,33,255,0.2)] relative"
+            className="my-auto w-full max-w-xl bg-[#020312] border-4 border-[#2121ff] p-5 sm:p-6 max-h-[calc(100dvh-5.5rem)] sm:max-h-[calc(100dvh-6rem)] overflow-y-auto shadow-[0_0_55px_rgba(33,33,255,0.55),inset_0_0_24px_rgba(33,33,255,0.2)] relative"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Pac-Man Pellet Strip */}
@@ -2230,11 +2232,11 @@ export function PacManMaze() {
           CATEGORY_GHOST_COLORS[selectedEvent.category] ?? hype?.ghostColor ?? "#00ffff";
         return (
           <div
-            className="fixed inset-0 z-[95] flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4 bg-black/88 backdrop-blur-md overflow-y-auto"
+            className="fixed inset-0 z-[95] flex items-start sm:items-center justify-center pt-18 sm:pt-20 pb-4 px-4 bg-black/88 backdrop-blur-md overflow-y-auto"
             onClick={() => setSelectedEvent(null)}
           >
             <div
-              className="w-full max-w-xl bg-[#020312] border-4 border-[#2121ff] p-5 sm:p-6 max-h-[calc(100vh-5.5rem)] sm:max-h-[calc(100vh-6rem)] overflow-y-auto shadow-[0_0_60px_rgba(33,33,255,0.6),inset_0_0_26px_rgba(33,33,255,0.22)] relative"
+              className="my-auto w-full max-w-xl bg-[#020312] border-4 border-[#2121ff] p-5 sm:p-6 max-h-[calc(100dvh-5.5rem)] sm:max-h-[calc(100dvh-6rem)] overflow-y-auto shadow-[0_0_60px_rgba(33,33,255,0.6),inset_0_0_26px_rgba(33,33,255,0.22)] relative"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Pac-Man Maze Header Bar */}

@@ -90,7 +90,7 @@ export function RetroFooter() {
             </div>
           </div>
           <p className="font-vt323 text-lg text-zinc-400 leading-relaxed">
-            Organized by the Technical Society &amp; Automation and Robotics Society of IIIT Bhubaneswar.
+            Organized by the Technical Society &amp; The Automation and Robotics Society of IIIT Bhubaneswar.
           </p>
         </div>
 

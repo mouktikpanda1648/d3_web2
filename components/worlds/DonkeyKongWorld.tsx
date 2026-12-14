@@ -987,21 +987,21 @@ export function DonkeyKongWorld() {
               <CoinCollectible coinId="about-coin-1" amount={5} label="Hidden tower coin 1" />
             </div>
 
-            <div className="inline-block max-w-full bg-[#06060b]/85 backdrop-blur-[2px] border-l-4 border-[#ff55a3] px-[clamp(0.75rem,2vw,1.25rem)] py-[clamp(0.45rem,1.4dvh,1rem)] mb-[clamp(0.4rem,1.4dvh,1rem)] shadow-[0_8px_28px_rgba(0,0,0,0.9)]">
-              <h1 className="font-pixel text-[clamp(1.05rem,min(4.8vw,4dvh),3.5rem)] text-white tracking-tight mb-1 sm:mb-2 drop-shadow-[4px_4px_0_#000] leading-tight">
+            <div className="inline-block max-w-full bg-[#06060b]/85 backdrop-blur-[2px] border-l-4 border-[#ff55a3] px-3.5 py-2 sm:px-5 sm:py-4 mb-2.5 sm:mb-4 shadow-[0_8px_28px_rgba(0,0,0,0.9)]">
+              <h1 className="font-pixel text-xl sm:text-4xl md:text-5xl lg:text-6xl text-white tracking-tight mb-1 sm:mb-2 drop-shadow-[4px_4px_0_#000] leading-tight">
                 DREAM. <span className="text-[#ff55a3]">DARE.</span>{" "}
                 <span className="text-[#ffe600]">DEVELOP.</span>
               </h1>
-              <p className="font-vt323 text-[clamp(1rem,min(4vw,3dvh),1.9rem)] text-[#00e5ff] drop-shadow-[2px_2px_0_#000] leading-tight">
+              <p className="font-vt323 text-xl sm:text-2xl lg:text-3xl text-[#00e5ff] drop-shadow-[2px_2px_0_#000] leading-tight">
                 EAST INDIA&apos;S PREMIER TECHFEST AT IIIT BHUBANESWAR
               </p>
             </div>
 
-            <div className="max-w-3xl bg-[#06060b]/92 border-l-4 border-[#ffe600] px-[clamp(0.65rem,2vw,1.25rem)] py-[clamp(0.45rem,1.3dvh,1rem)] backdrop-blur-[2px] shadow-[0_8px_24px_rgba(0,0,0,0.9)]">
-              <p className="font-pixel text-[8px] sm:text-[9px] text-[#ffe600] flex items-center gap-2 mb-1 sm:mb-1.5">
+            <div className="max-w-3xl bg-[#06060b]/92 border-l-4 border-[#ffe600] px-3.5 py-2.5 sm:px-5 sm:py-4 backdrop-blur-[2px] shadow-[0_8px_24px_rgba(0,0,0,0.9)]">
+              <p className="font-pixel text-[9px] sm:text-[10px] text-[#ffe600] flex items-center gap-2 mb-1 sm:mb-1.5">
                 <Terminal className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ff1e38]" /> THE D³ MANIFESTO
               </p>
-              <p className="font-vt323 text-[clamp(0.95rem,min(4vw,2.6dvh),1.85rem)] text-white leading-tight sm:leading-snug">
+              <p className="font-vt323 text-lg sm:text-2xl lg:text-3xl text-white leading-snug">
                 Brought to life by the <strong className="text-[#00e5ff]">Technical Society</strong> and{" "}
                 <strong className="text-[#ff55a3]">The Automation and Robotics Society</strong> of{" "}
                 <strong className="text-[#ffe600]">IIIT Bhubaneswar</strong>, D³ is a four-day symphony of arcade
@@ -1051,20 +1051,20 @@ export function DonkeyKongWorld() {
                 },
               ].map((p) => (
                 <div key={p.step} className={`transition-transform ${p.lift}`}>
-                  <div className="bg-[#06060b]/92 backdrop-blur-[2px] p-[clamp(0.45rem,1.4dvh,1.25rem)] border-t-2 border-x border-[#ff55a3]/40 shadow-[0_8px_24px_rgba(0,0,0,0.9)]">
+                  <div className="bg-[#06060b]/92 backdrop-blur-[2px] p-3 sm:p-4 lg:p-5 border-t-2 border-x border-[#ff55a3]/40 shadow-[0_8px_24px_rgba(0,0,0,0.9)]">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-pixel text-[6.5px] sm:text-[8px] text-white/85">{p.tag}</span>
-                      <span className="font-pixel text-[9px] sm:text-xs" style={{ color: p.color }}>
+                      <span className="font-pixel text-[8px] sm:text-[9px] text-white/85">{p.tag}</span>
+                      <span className="font-pixel text-[10px] sm:text-xs" style={{ color: p.color }}>
                         {p.step}
                       </span>
                     </div>
                     <h2
-                      className="font-pixel text-[clamp(0.85rem,2.2dvh,1.25rem)] mb-1 drop-shadow-[2px_2px_0_#000]"
+                      className="font-pixel text-base sm:text-lg lg:text-xl mb-1 drop-shadow-[2px_2px_0_#000]"
                       style={{ color: p.color }}
                     >
                       {p.name}
                     </h2>
-                    <p className="font-vt323 text-[clamp(0.9rem,2.1dvh,1.65rem)] text-white leading-tight sm:leading-snug">{p.desc}</p>
+                    <p className="font-vt323 text-lg sm:text-xl lg:text-2xl text-white leading-tight sm:leading-snug">{p.desc}</p>
                   </div>
                   <div
                     className="h-1 sm:h-1.5 w-full"
@@ -1131,11 +1131,11 @@ export function DonkeyKongWorld() {
         >
           <div className="w-full max-w-5xl 2xl:max-w-6xl">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-[clamp(0.45rem,1.4dvh,1.5rem)]">
-              <div className="bg-[#06060b]/92 backdrop-blur-[2px] border-t-4 border-[#00e5ff] p-[clamp(0.5rem,1.4dvh,1.25rem)] shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
-                <p className="font-pixel text-[8px] sm:text-[9px] text-[#00e5ff] flex items-center gap-2 mb-[clamp(0.25rem,0.9dvh,0.75rem)]">
+              <div className="bg-[#06060b]/92 backdrop-blur-[2px] border-t-4 border-[#00e5ff] p-2.5 sm:p-5 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
+                <p className="font-pixel text-[9px] sm:text-[10px] text-[#00e5ff] flex items-center gap-2 mb-1.5 sm:mb-3">
                   <Cpu className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> 15m // ORGANIZING SOCIETIES
                 </p>
-                <div className="space-y-[clamp(0.25rem,0.9dvh,0.75rem)] font-vt323 text-[clamp(0.85rem,2.1dvh,1.65rem)] text-white leading-tight sm:leading-snug">
+                <div className="space-y-1.5 sm:space-y-3 font-vt323 text-lg sm:text-xl lg:text-2xl text-white leading-tight sm:leading-snug">
                   <div className="flex items-start gap-2 border-l-2 border-[#00e5ff] pl-2.5 sm:pl-3">
                     <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#00e5ff] shrink-0 mt-0.5 sm:mt-1" />
                     <span>
@@ -1153,13 +1153,13 @@ export function DonkeyKongWorld() {
                 </div>
               </div>
 
-              <div className="bg-[#06060b]/95 backdrop-blur-[2px] border border-white/10 border-t-4 border-t-[#ffe600] p-[clamp(0.5rem,1.4dvh,1.5rem)] shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
-                <p className="font-pixel text-[8px] sm:text-[10px] text-[#ffe600] flex items-center gap-2 mb-[clamp(0.25rem,1dvh,1rem)] tracking-wide">
+              <div className="bg-[#06060b]/95 backdrop-blur-[2px] border border-white/10 border-t-4 border-t-[#ffe600] p-2.5 sm:p-5 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
+                <p className="font-pixel text-[9px] sm:text-[10px] text-[#ffe600] flex items-center gap-2 mb-1.5 sm:mb-3 tracking-wide">
                   <Bed className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /> 16m // CAMPUS ACCOMMODATION
                 </p>
-                <div className="space-y-[clamp(0.2rem,0.8dvh,0.75rem)] font-vt323 text-[clamp(0.8rem,1.9dvh,1.45rem)] text-zinc-100 leading-tight sm:leading-snug">
+                <div className="space-y-1.5 sm:space-y-2.5 font-vt323 text-base sm:text-xl lg:text-2xl text-zinc-100 leading-tight sm:leading-snug">
                   {ACCOMMODATION_INFO.facilities.map((f, i) => (
-                    <div key={i} className="border-b border-[#00e5ff]/25 pb-[clamp(0.2rem,0.7dvh,0.6rem)] last:border-b-0 last:pb-0">
+                    <div key={i} className="border-b border-[#00e5ff]/25 pb-1 sm:pb-2 last:border-b-0 last:pb-0">
                       <strong className="text-[#ffe600] tracking-wide">{f.title}:</strong> {f.desc}
                     </div>
                   ))}
@@ -1176,19 +1176,19 @@ export function DonkeyKongWorld() {
         >
           <div className="w-full max-w-5xl 2xl:max-w-6xl">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-[clamp(0.4rem,1.3dvh,1.5rem)]">
-              <div className="bg-[#06060b]/95 backdrop-blur-[2px] border-2 border-[#ff55a3]/50 border-t-4 border-t-[#ff55a3] p-[clamp(0.45rem,1.3dvh,1.5rem)] shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
-                <p className="font-pixel text-[8px] sm:text-[10px] text-[#ffe600] mb-[clamp(0.25rem,0.9dvh,1rem)] tracking-wide flex items-center gap-2">
+              <div className="bg-[#06060b]/95 backdrop-blur-[2px] border-2 border-[#ff55a3]/50 border-t-4 border-t-[#ff55a3] p-2.5 sm:p-5 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
+                <p className="font-pixel text-[9px] sm:text-[10px] text-[#ffe600] mb-1.5 sm:mb-3 tracking-wide flex items-center gap-2">
                   <Train className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ff55a3] shrink-0" />
                   18m // HOW TO REACH IIIT BHUBANESWAR
                 </p>
-                <div className="space-y-[clamp(0.3rem,1dvh,0.85rem)]">
+                <div className="space-y-1.5 sm:space-y-3">
                   {ACCOMMODATION_INFO.travelModes.map((m, i) => (
                     <div
                       key={i}
-                      className="bg-white/[0.04] border border-white/10 border-l-4 border-l-[#ff55a3] p-[clamp(0.35rem,1dvh,0.85rem)]"
+                      className="bg-white/[0.04] border border-white/10 border-l-4 border-l-[#ff55a3] p-2 sm:p-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-1.5 mb-0.5 sm:mb-1">
-                        <span className="font-pixel text-[7.5px] sm:text-[10px] text-[#ffe600] flex items-center gap-1.5">
+                        <span className="font-pixel text-[8px] sm:text-[10px] text-[#ffe600] flex items-center gap-1.5">
                           {i === 0 ? (
                             <Train className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#ff55a3]" />
                           ) : (
@@ -1196,12 +1196,12 @@ export function DonkeyKongWorld() {
                           )}
                           {m.type}
                         </span>
-                        <span className="font-pixel text-[7px] sm:text-[9px] px-1.5 py-0.5 bg-[#ff55a3]/20 border border-[#ff55a3]/60 text-[#ff99c8]">
+                        <span className="font-pixel text-[8px] sm:text-[9px] px-1.5 py-0.5 bg-[#ff55a3]/20 border border-[#ff55a3]/60 text-[#ff99c8]">
                           {m.distance}
                         </span>
                       </div>
-                      <p className="font-pixel text-[9px] sm:text-sm text-white mb-0.5">{m.name}</p>
-                      <p className="font-vt323 text-[clamp(0.8rem,1.9dvh,1.4rem)] text-zinc-200 leading-tight sm:leading-snug">
+                      <p className="font-pixel text-[10px] sm:text-sm text-white mb-0.5">{m.name}</p>
+                      <p className="font-vt323 text-base sm:text-xl lg:text-2xl text-zinc-200 leading-tight sm:leading-snug">
                         {m.instructions}
                       </p>
                     </div>
@@ -1209,25 +1209,25 @@ export function DonkeyKongWorld() {
                 </div>
               </div>
 
-              <div className="bg-[#06060b]/95 backdrop-blur-[2px] border-2 border-[#00e5ff]/50 border-t-4 border-t-[#00e5ff] p-[clamp(0.45rem,1.3dvh,1.5rem)] shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
-                <p className="font-pixel text-[8px] sm:text-[10px] text-[#00e5ff] flex items-center gap-2 mb-[clamp(0.25rem,0.9dvh,1rem)] tracking-wide">
+              <div className="bg-[#06060b]/95 backdrop-blur-[2px] border-2 border-[#00e5ff]/50 border-t-4 border-t-[#00e5ff] p-2.5 sm:p-5 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
+                <p className="font-pixel text-[9px] sm:text-[10px] text-[#00e5ff] flex items-center gap-2 mb-1.5 sm:mb-3 tracking-wide">
                   <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /> 20m // QUICK FAQS
                 </p>
-                <div className="space-y-[clamp(0.25rem,0.9dvh,0.75rem)]">
+                <div className="space-y-1.5 sm:space-y-2.5">
                   {ACCOMMODATION_INFO.faqs.map((faq, i) => (
                     <div
                       key={i}
-                      className="bg-white/[0.04] border border-white/10 border-l-4 border-l-[#00e5ff] p-[clamp(0.3rem,0.9dvh,0.8rem)]"
+                      className="bg-white/[0.04] border border-white/10 border-l-4 border-l-[#00e5ff] p-2 sm:p-3"
                     >
                       <div className="flex items-start gap-1.5 sm:gap-2 mb-0.5">
-                        <span className="shrink-0 font-pixel text-[6.5px] sm:text-[8px] px-1.5 py-0.5 bg-[#00e5ff]/20 border border-[#00e5ff]/60 text-[#00e5ff]">
+                        <span className="shrink-0 font-pixel text-[8px] px-1.5 py-0.5 bg-[#00e5ff]/20 border border-[#00e5ff]/60 text-[#00e5ff]">
                           Q{i + 1}
                         </span>
-                        <p className="font-pixel text-[7.5px] sm:text-[10px] text-[#00e5ff] leading-snug sm:leading-relaxed">
+                        <p className="font-pixel text-[8.5px] sm:text-[10px] text-[#00e5ff] leading-snug sm:leading-relaxed">
                           {faq.q}
                         </p>
                       </div>
-                      <p className="font-vt323 text-[clamp(0.8rem,1.9dvh,1.4rem)] text-zinc-100 leading-tight sm:leading-snug pl-1">
+                      <p className="font-vt323 text-base sm:text-xl lg:text-2xl text-zinc-100 leading-tight sm:leading-snug pl-1">
                         {faq.a}
                       </p>
                     </div>
@@ -1352,11 +1352,11 @@ export function DonkeyKongWorld() {
       {/* Gallery Lightbox (Fits cleanly below top navbar on all screens) */}
       {lightboxImg && (
         <div
-          className="fixed inset-0 z-[95] bg-black/90 flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4 overflow-y-auto overscroll-contain"
+          className="fixed inset-0 z-[95] bg-black/90 flex items-start sm:items-center justify-center pt-18 sm:pt-20 pb-4 px-4 overflow-y-auto overscroll-contain"
           onClick={() => setLightboxImg(null)}
         >
           <div
-            className="relative max-w-3xl w-full max-h-[calc(100vh-5.5rem)] sm:max-h-[calc(100vh-6rem)] flex flex-col bg-[#09090d] border-4 border-[#ff55a3] p-3 overflow-hidden"
+            className="my-auto relative max-w-3xl w-full max-h-[calc(100dvh-5.5rem)] sm:max-h-[calc(100dvh-6rem)] flex flex-col bg-[#09090d] border-4 border-[#ff55a3] p-3 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-2 shrink-0">
@@ -1372,7 +1372,7 @@ export function DonkeyKongWorld() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="relative w-full h-[52vh] sm:h-[60vh] min-h-[200px] bg-black shrink-0">
+            <div className="relative w-full h-[clamp(160px,52dvh,540px)] bg-black shrink-0">
               <Image
                 src={lightboxImg.src}
                 alt={lightboxImg.title}

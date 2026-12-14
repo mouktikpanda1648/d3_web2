@@ -495,7 +495,7 @@ export function PartnerSelectWorld() {
         ))}
       </div>
 
-      <div className="max-w-6xl mx-auto relative z-10 space-y-10">
+      <div className="max-w-6xl mx-auto relative space-y-10">
         {/* MULTI-ARCADE LIGHT FRIENDSHIP MINI-GAME ARENA */}
         <section className="bg-white/95 border-4 border-slate-900 p-4 sm:p-6 shadow-[8px_8px_0_#0f172a] relative overflow-hidden">
           <div
@@ -751,7 +751,7 @@ export function PartnerSelectWorld() {
                     : "Co-Org";
                 return (
                   <div
-                    className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[1px] overflow-y-auto sm:overflow-visible sm:bg-transparent sm:backdrop-blur-none sm:pointer-events-none"
+                    className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center pt-18 sm:pt-4 p-4 bg-slate-950/45 backdrop-blur-[1px] overflow-y-auto sm:overflow-visible sm:bg-transparent sm:backdrop-blur-none sm:pointer-events-none"
                     onClick={() => setOpenedBubble(null)}
                   >
                     <motion.div
