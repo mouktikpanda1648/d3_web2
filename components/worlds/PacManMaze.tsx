@@ -407,38 +407,61 @@ export function PacManMaze() {
       r: number,
       color: string,
       lookX = 1,
-      lookY = 0
+      lookY = 0,
+      frightened = false
     ) => {
       ctx.save();
       ctx.fillStyle = color;
       ctx.beginPath();
       ctx.arc(gx, gy, r, Math.PI, 0);
       ctx.lineTo(gx + r, gy + r);
-      for (let i = 3; i >= 0; i--) {
-        const wx = gx + r - (i * 2 * r) / 3;
-        const wy = gy + r + (i % 2 === 0 ? 0 : -r * 0.28);
+      // Classic 3-bump Pac-Man ghost skirt
+      const bumps = 3;
+      const step = (2 * r) / (bumps * 2);
+      for (let i = bumps * 2 - 1; i >= 0; i--) {
+        const wx = gx - r + i * step;
+        const wy = gy + r + (i % 2 === 1 ? -r * 0.28 : 0);
         ctx.lineTo(wx, wy);
       }
       ctx.closePath();
       ctx.fill();
 
-      // Real ghost eyes (white sclera + dark blue pupils)
-      const eyeR = r * 0.24;
-      const pupilR = r * 0.12;
-      const ox = Math.sign(lookX) * r * 0.08;
-      const oy = Math.sign(lookY) * r * 0.06;
+      if (frightened) {
+        // Classic frightened Pac-Man ghost: small square eyes + zig-zag mouth
+        const faceColor = color === "#FFFFFF" ? "#FF0000" : "#FFFFFF";
+        ctx.fillStyle = faceColor;
+        ctx.fillRect(gx - r * 0.42, gy - r * 0.22, r * 0.22, r * 0.22);
+        ctx.fillRect(gx + r * 0.2, gy - r * 0.22, r * 0.22, r * 0.22);
 
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath();
-      ctx.arc(gx - r * 0.34, gy - r * 0.15, eyeR, 0, Math.PI * 2);
-      ctx.arc(gx + r * 0.34, gy - r * 0.15, eyeR, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.strokeStyle = faceColor;
+        ctx.lineWidth = Math.max(1.5, r * 0.09);
+        ctx.beginPath();
+        const my = gy + r * 0.25;
+        ctx.moveTo(gx - r * 0.55, my);
+        ctx.lineTo(gx - r * 0.3, my - r * 0.14);
+        ctx.lineTo(gx, my);
+        ctx.lineTo(gx + r * 0.3, my - r * 0.14);
+        ctx.lineTo(gx + r * 0.55, my);
+        ctx.stroke();
+      } else {
+        // Real Pac-Man ghost eyes (white sclera + dark blue pupils)
+        const eyeR = r * 0.26;
+        const pupilR = r * 0.13;
+        const ox = Math.sign(lookX) * r * 0.1;
+        const oy = Math.sign(lookY) * r * 0.08;
 
-      ctx.fillStyle = "#0B1B6B";
-      ctx.beginPath();
-      ctx.arc(gx - r * 0.34 + ox, gy - r * 0.15 + oy, pupilR, 0, Math.PI * 2);
-      ctx.arc(gx + r * 0.34 + ox, gy - r * 0.15 + oy, pupilR, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(gx - r * 0.34, gy - r * 0.14, eyeR, 0, Math.PI * 2);
+        ctx.arc(gx + r * 0.34, gy - r * 0.14, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#0B1B6B";
+        ctx.beginPath();
+        ctx.arc(gx - r * 0.34 + ox, gy - r * 0.14 + oy, pupilR, 0, Math.PI * 2);
+        ctx.arc(gx + r * 0.34 + ox, gy - r * 0.14 + oy, pupilR, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     };
 
@@ -526,12 +549,19 @@ export function PacManMaze() {
       const pacR = Math.min(64, Math.max(32, canvas.width * 0.055));
       const mouth = 0.15 + Math.abs(Math.sin(tickCount * 0.25)) * 0.55;
 
-      // Draw 3 scared ghosts ahead of Giant Pac-Man
-      const ghostColors = ["#1E40FF", "#00E5FF", "#FF007F"];
-      ghostColors.forEach((gc, idx) => {
+      // Draw 3 frightened ghosts ahead of Giant Pac-Man
+      [0, 1, 2].forEach((idx) => {
         const gx = pacX + pacR * 2.2 + idx * (pacR * 1.55);
         const gy = pacY + Math.sin(tickCount * 0.18 + idx) * 10;
-        drawGhost(gx, gy, pacR * 0.55, tickCount % 12 < 6 ? gc : "#FFFFFF");
+        drawGhost(
+          gx,
+          gy,
+          pacR * 0.55,
+          tickCount % 14 < 7 ? "#1919FF" : "#FFFFFF",
+          1,
+          0,
+          true
+        );
       });
 
       // Draw Giant Pac-Man

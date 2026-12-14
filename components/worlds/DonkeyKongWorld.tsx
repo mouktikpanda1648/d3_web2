@@ -947,7 +947,7 @@ export function DonkeyKongWorld() {
     const rotX = state.reducedMotion
       ? 0
       : Math.max(-18, Math.min(18, rel * 15));
-    const op = Math.max(0, Math.min(1, 1.1 - absRel * 1.6));
+    const op = absRel <= 0.65 ? 1 : Math.max(0, 1 - (absRel - 0.65) / 0.3);
     const active = absRel < 0.6;
     return {
       transform: `perspective(1000px) translate3d(0, ${ty}vh, 0) scale(${sc}) rotateX(${rotX}deg)`,
