@@ -813,7 +813,7 @@ export function PartnerSelectWorld() {
                       {p.id === "techsoc-iiitbh"
                         ? "Official Technical Society of IIIT Bhubaneswar, hosting Craft N Code '26, Code Kombat & CTF Arena."
                         : p.id === "ars-iiitbh"
-                          ? "Automation & Robotics Society of IIIT Bhubaneswar, powering Bot Bowl, Flytron & Robo Rash."
+                          ? "The Automation & Robotics Society of IIIT Bhubaneswar, powering Bot Bowl, Flytron & Robo Rash."
                           : p.description}
                     </p>
 

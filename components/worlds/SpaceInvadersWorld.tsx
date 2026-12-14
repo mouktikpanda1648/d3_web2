@@ -488,6 +488,22 @@ export function SpaceInvadersWorld() {
           onPointerCancel={() => {
             isDraggingRef.current = false;
           }}
+          onTouchStart={(e) => {
+            if (e.touches.length > 0) {
+              isDraggingRef.current = true;
+              setShipToClientX(e.touches[0].clientX);
+              fireShot();
+            }
+          }}
+          onTouchMove={(e) => {
+            if (e.touches.length > 0) {
+              isDraggingRef.current = true;
+              setShipToClientX(e.touches[0].clientX);
+            }
+          }}
+          onTouchEnd={() => {
+            isDraggingRef.current = false;
+          }}
           className="relative max-w-7xl mx-auto w-full flex-1 min-h-0 overflow-hidden border-2 border-[#00ff00]/60 border-b-4 border-b-[#00ff00] bg-black cursor-grab active:cursor-grabbing select-none touch-none"
         >
           {/* UNDERNEATH: Sponsor Showcase (Hidden under opaque black invader cells until cleared!) */}

@@ -1003,7 +1003,7 @@ export function DonkeyKongWorld() {
               </p>
               <p className="font-vt323 text-2xl lg:text-3xl text-white leading-snug">
                 Brought to life by the <strong className="text-[#00e5ff]">Technical Society</strong> and{" "}
-                <strong className="text-[#ff55a3]">Automation and Robotics Society</strong> of{" "}
+                <strong className="text-[#ff55a3]">The Automation and Robotics Society</strong> of{" "}
                 <strong className="text-[#ffe600]">IIIT Bhubaneswar</strong>, D³ is a four-day symphony of arcade
                 aesthetics and futuristic innovation crafted for dreamers, doers, and
                 disruptors.
@@ -1146,7 +1146,7 @@ export function DonkeyKongWorld() {
                   <div className="flex items-start gap-2.5 border-l-2 border-[#ff55a3] pl-3">
                     <ShieldCheck className="w-5 h-5 text-[#ff55a3] shrink-0 mt-1" />
                     <span>
-                      <strong className="text-[#ff55a3]">Automation &amp; Robotics Society (TARS)</strong> — Combat bots,
+                      <strong className="text-[#ff55a3]">The Automation &amp; Robotics Society (TARS)</strong> — Combat bots,
                       autonomous drones &amp; IoT showcases.
                     </span>
                   </div>
