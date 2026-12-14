@@ -776,7 +776,9 @@ export function PacManMaze() {
   const startGame = useCallback(() => {
     gameStartedRef.current = true;
     setGameStarted(true);
+    setUserPaused(false);
     if (gameRef.current) {
+      gameRef.current.paused = false;
       gameRef.current.state = "PLAYING";
     }
     playSfxRef.current("start");
@@ -2448,7 +2450,6 @@ export function PacManMaze() {
                   resetFullGame();
                   gameStartedRef.current = false;
                   setGameStarted(false);
-                  if (gameRef.current) gameRef.current.paused = true;
                 }}
                 className="px-[clamp(0.85rem,3vw,1.5rem)] py-[clamp(0.45rem,1.2dvh,0.75rem)] bg-[#12123b]/90 hover:bg-[#1e1e5a] text-[#00E5FF] border-[3px] border-[#00E5FF] font-pixel text-[clamp(8px,min(2.6vw,1.6dvh),13px)] shadow-[4px_4px_0_#000] cursor-pointer active:translate-y-0.5"
               >
