@@ -942,12 +942,12 @@ export function DonkeyKongWorld() {
   const getTierStyle = (idx: number): React.CSSProperties => {
     const rel = pos - idx;
     const absRel = Math.abs(rel);
-    const ty = state.reducedMotion ? (absRel < 0.5 ? 0 : 120) : rel * 105;
+    const ty = state.reducedMotion ? (absRel < 0.5 ? 0 : 140) : rel * 135;
     const sc = state.reducedMotion ? 1 : Math.max(0.84, 1 - absRel * 0.1);
     const rotX = state.reducedMotion
       ? 0
       : Math.max(-18, Math.min(18, rel * 15));
-    const op = Math.max(0, Math.min(1, 1.15 - absRel * 1.15));
+    const op = Math.max(0, Math.min(1, 1.1 - absRel * 1.6));
     const active = absRel < 0.6;
     return {
       transform: `perspective(1000px) translate3d(0, ${ty}vh, 0) scale(${sc}) rotateX(${rotX}deg)`,

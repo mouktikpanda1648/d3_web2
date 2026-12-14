@@ -370,20 +370,45 @@ export function PacManMaze() {
       isRibbon: Math.random() > 0.55,
     }));
 
-    const pellets = Array.from({ length: 16 }, () => ({
+    const pellets = Array.from({ length: 14 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 6,
-      vy: (Math.random() - 0.5) * 6,
-      r: 8 + Math.random() * 10,
+      vx: (Math.random() - 0.5) * 5,
+      vy: (Math.random() - 0.5) * 5,
+      r: 6 + Math.random() * 8,
+    }));
+
+    const realGhostColors = ["#FF0000", "#FFB8FF", "#00FFFF", "#FFB852"];
+    const roamingGhosts = Array.from({ length: 12 }, (_, i) => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() > 0.5 ? 1 : -1) * (1.8 + Math.random() * 2.5),
+      vy: (Math.random() > 0.5 ? 1 : -1) * (1.2 + Math.random() * 2.0),
+      r: 12 + Math.random() * 10,
+      color: realGhostColors[i % realGhostColors.length],
+    }));
+
+    const miniPacs = Array.from({ length: 8 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() > 0.5 ? 1 : -1) * (2.2 + Math.random() * 2.5),
+      vy: (Math.random() > 0.5 ? 1 : -1) * (1.5 + Math.random() * 2.0),
+      r: 10 + Math.random() * 8,
     }));
 
     // Giant Pac-Man & scared ghosts parade across the screen
     let pacX = -140;
-    const pacSpeed = Math.max(8, canvas.width / 85);
+    const pacSpeed = Math.max(7, canvas.width / 95);
     let tickCount = 0;
 
-    const drawGhost = (gx: number, gy: number, r: number, color: string) => {
+    const drawGhost = (
+      gx: number,
+      gy: number,
+      r: number,
+      color: string,
+      lookX = 1,
+      lookY = 0
+    ) => {
       ctx.save();
       ctx.fillStyle = color;
       ctx.beginPath();
@@ -397,11 +422,22 @@ export function PacManMaze() {
       ctx.closePath();
       ctx.fill();
 
-      // Scared eyes
+      // Real ghost eyes (white sclera + dark blue pupils)
+      const eyeR = r * 0.24;
+      const pupilR = r * 0.12;
+      const ox = Math.sign(lookX) * r * 0.08;
+      const oy = Math.sign(lookY) * r * 0.06;
+
       ctx.fillStyle = "#FFFFFF";
       ctx.beginPath();
-      ctx.arc(gx - r * 0.32, gy - r * 0.15, r * 0.2, 0, Math.PI * 2);
-      ctx.arc(gx + r * 0.32, gy - r * 0.15, r * 0.2, 0, Math.PI * 2);
+      ctx.arc(gx - r * 0.34, gy - r * 0.15, eyeR, 0, Math.PI * 2);
+      ctx.arc(gx + r * 0.34, gy - r * 0.15, eyeR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#0B1B6B";
+      ctx.beginPath();
+      ctx.arc(gx - r * 0.34 + ox, gy - r * 0.15 + oy, pupilR, 0, Math.PI * 2);
+      ctx.arc(gx + r * 0.34 + ox, gy - r * 0.15 + oy, pupilR, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     };
@@ -453,13 +489,41 @@ export function PacManMaze() {
         ctx.restore();
       }
 
-      // 2. Giant Pac-Man chasing scared ghosts across the top/bottom
+      // 1.5 Roaming real ghosts & mini Pac-Men everywhere
+      for (const rg of roamingGhosts) {
+        rg.x += rg.vx;
+        rg.y += rg.vy;
+        if (rg.x < rg.r || rg.x > canvas.width - rg.r) rg.vx *= -1;
+        if (rg.y < rg.r || rg.y > canvas.height - rg.r) rg.vy *= -1;
+        drawGhost(rg.x, rg.y, rg.r, rg.color, rg.vx, rg.vy);
+      }
+
+      for (const mp of miniPacs) {
+        mp.x += mp.vx;
+        mp.y += mp.vy;
+        if (mp.x < mp.r || mp.x > canvas.width - mp.r) mp.vx *= -1;
+        if (mp.y < mp.r || mp.y > canvas.height - mp.r) mp.vy *= -1;
+        const angle = Math.atan2(mp.vy, mp.vx);
+        const m = 0.2 + Math.abs(Math.sin(tickCount * 0.3)) * 0.45;
+        ctx.save();
+        ctx.translate(mp.x, mp.y);
+        ctx.rotate(angle);
+        ctx.fillStyle = "#FFD700";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, mp.r, m, Math.PI * 2 - m);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 2. Giant Pac-Man chasing scared ghosts across the top
       pacX += pacSpeed;
       if (pacX > canvas.width + 420) {
         pacX = -160;
       }
-      const pacY = canvas.height * 0.18;
-      const pacR = Math.min(72, Math.max(44, canvas.width * 0.06));
+      const pacY = canvas.height < 640 ? canvas.height * 0.1 : canvas.height * 0.16;
+      const pacR = Math.min(64, Math.max(32, canvas.width * 0.055));
       const mouth = 0.15 + Math.abs(Math.sin(tickCount * 0.25)) * 0.55;
 
       // Draw 3 scared ghosts ahead of Giant Pac-Man
@@ -2282,7 +2346,7 @@ export function PacManMaze() {
       {/* FULL-SCREEN CRAZY VICTORY CELEBRATION */}
       {showVictoryCelebration && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm overflow-hidden"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-sm overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-label="Pac-Man Victory Celebration"
@@ -2311,33 +2375,33 @@ export function PacManMaze() {
             }}
           />
 
-          <div className="relative z-10 w-full max-w-2xl px-4 text-center animate-bounce-once">
-            <div className="inline-flex items-center gap-2 border-2 border-[#00E5FF] bg-black/75 px-3.5 py-1.5 font-pixel text-[9px] sm:text-[11px] text-[#00E5FF] tracking-widest uppercase shadow-[0_0_20px_rgba(0,229,255,0.45)]">
-              <Trophy className="w-4 h-4 text-[#FFD700] animate-bounce" />
-              ACHIEVEMENT UNLOCKED: MAZE CHAMPION
+          <div className="relative z-10 my-auto w-full max-w-2xl px-3 sm:px-6 py-4 text-center flex flex-col items-center gap-3 sm:gap-4 animate-bounce-once">
+            <div className="inline-flex items-center gap-2 border-2 border-[#00E5FF] bg-black/80 px-3 py-1.5 font-pixel text-[8px] sm:text-[10px] text-[#00E5FF] tracking-widest uppercase shadow-[0_0_20px_rgba(0,229,255,0.45)]">
+              <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FFD700] animate-bounce shrink-0" />
+              <span>ACHIEVEMENT UNLOCKED: MAZE CHAMPION</span>
             </div>
 
-            <h2 className="mt-5 font-pixel text-3xl sm:text-5xl md:text-6xl text-[#FFD700] tracking-wider drop-shadow-[0_0_24px_rgba(255,215,0,0.9),5px_5px_0_#000] animate-pulse">
+            <h2 className="font-pixel text-2xl sm:text-5xl md:text-6xl text-[#FFD700] tracking-wider drop-shadow-[0_0_24px_rgba(255,215,0,0.9),4px_4px_0_#000] animate-pulse">
               MAZE CLEARED!
             </h2>
 
-            <p className="mt-5 font-vt323 text-2xl sm:text-4xl text-white leading-snug drop-shadow-[2px_2px_0_#000]">
+            <p className="font-vt323 text-xl sm:text-3xl md:text-4xl text-white leading-snug drop-shadow-[2px_2px_0_#000] max-w-xl">
               &ldquo;{victoryRoast}&rdquo;
             </p>
 
-            <p className="mt-2 font-vt323 text-xl sm:text-3xl text-[#00E5FF] drop-shadow-[2px_2px_0_#000]">
+            <p className="font-vt323 text-lg sm:text-2xl text-[#00E5FF] drop-shadow-[2px_2px_0_#000]">
               Now close the maze and come dominate D³ Fest for real.
             </p>
 
-            <div className="mt-5 inline-flex items-center gap-2 border-2 border-[#FFD700] bg-black/80 px-4 py-1.5 font-pixel text-xs sm:text-sm text-[#FFD700] shadow-[0_0_20px_rgba(255,215,0,0.5),3px_3px_0_#000]">
+            <div className="inline-flex items-center gap-2 border-2 border-[#FFD700] bg-black/85 px-4 py-1.5 font-pixel text-[10px] sm:text-sm text-[#FFD700] shadow-[0_0_20px_rgba(255,215,0,0.5),3px_3px_0_#000]">
               +25 COINS AWARDED
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               <button
                 type="button"
                 onClick={() => setShowVictoryCelebration(false)}
-                className="px-6 py-3 bg-[#FFD700] hover:bg-[#ffe84d] text-black border-[3px] border-black font-pixel text-[10px] sm:text-xs shadow-[4px_4px_0_#FF007F] cursor-pointer active:translate-y-0.5"
+                className="px-5 py-2.5 sm:px-6 sm:py-3 bg-[#FFD700] hover:bg-[#ffe84d] text-black border-[3px] border-black font-pixel text-[10px] sm:text-xs shadow-[4px_4px_0_#FF007F] cursor-pointer active:translate-y-0.5"
               >
                 KEEP PLAYING
               </button>
@@ -2347,7 +2411,7 @@ export function PacManMaze() {
                   setShowVictoryCelebration(false);
                   setMobileGameOpen(false);
                 }}
-                className="px-6 py-3 bg-[#12123b]/90 hover:bg-[#1e1e5a] text-[#00E5FF] border-[3px] border-[#00E5FF] font-pixel text-[10px] sm:text-xs shadow-[4px_4px_0_#000] cursor-pointer active:translate-y-0.5"
+                className="px-5 py-2.5 sm:px-6 sm:py-3 bg-[#12123b]/90 hover:bg-[#1e1e5a] text-[#00E5FF] border-[3px] border-[#00E5FF] font-pixel text-[10px] sm:text-xs shadow-[4px_4px_0_#000] cursor-pointer active:translate-y-0.5"
               >
                 BACK TO EVENTS
               </button>
