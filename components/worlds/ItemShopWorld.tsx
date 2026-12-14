@@ -741,7 +741,7 @@ export function ItemShopWorld() {
       {/* FULL INVENTORY CATALOG MODAL (Navbar-safe) */}
       {catalogOpen && (
         <div
-          className="fixed inset-0 z-[90] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center pt-18 sm:pt-20 pb-4 px-3 sm:px-6"
+          className="fixed inset-0 z-[90] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center pt-18 sm:pt-20 pb-4 px-3 sm:px-6 overflow-y-auto"
           onClick={() => setCatalogOpen(false)}
         >
           <div
@@ -828,7 +828,7 @@ export function ItemShopWorld() {
       {/* CHECKOUT COUNTER / BASKET MODAL (Navbar-safe) */}
       {checkoutOpen && (
         <div
-          className="fixed inset-0 z-[94] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4"
+          className="fixed inset-0 z-[94] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4 overflow-y-auto"
           onClick={() => setCheckoutOpen(false)}
         >
           <div
@@ -961,7 +961,7 @@ export function ItemShopWorld() {
       {/* INDIVIDUAL ITEM INSPECT MODAL (Navbar-safe) */}
       {selectedItem && (
         <div
-          className="fixed inset-0 z-[95] bg-slate-900/80 flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4"
+          className="fixed inset-0 z-[95] bg-slate-900/80 flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4 overflow-y-auto"
           onClick={() => setSelectedItem(null)}
         >
           <div

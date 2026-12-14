@@ -975,10 +975,10 @@ export function DonkeyKongWorld() {
 
         {/* TIER 0 (00m): BASE GIRDER — OPEN HERO & MANIFESTO */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 px-3 sm:px-8 will-change-transform"
+          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-4 px-3 sm:px-8 overflow-y-auto overflow-x-hidden will-change-transform"
           style={getTierStyle(0)}
         >
-          <div className="w-full max-w-5xl py-1 sm:py-2">
+          <div className="my-auto w-full max-w-5xl py-1 sm:py-2">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 sm:mb-4">
               <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 bg-[#06060b]/92 border-l-4 border-[#00e5ff] font-pixel text-[8px] sm:text-[9px] text-[#00e5ff] shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
                 <ArrowUp className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#ffe600] animate-bounce shrink-0" />
@@ -1014,10 +1014,10 @@ export function DonkeyKongWorld() {
 
         {/* TIER 1 (05m): STEPPED ASCENDING GIRDER PILLARS */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center pt-16 px-4 sm:px-8 will-change-transform"
+          className="absolute inset-0 z-20 flex items-center justify-center pt-16 pb-4 px-4 sm:px-8 overflow-y-auto overflow-x-hidden will-change-transform"
           style={getTierStyle(1)}
         >
-          <div className="w-full max-w-5xl py-2">
+          <div className="my-auto w-full max-w-5xl py-2">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#06060b]/92 border-l-4 border-[#ff55a3] font-pixel text-[9px] text-[#ff55a3] mb-6 shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
               <ArrowUp className="w-3.5 h-3.5 text-[#ffe600]" />
               <span>05m // ASCENDING GIRDER PILLARS ({altitudeMeters}m)</span>
@@ -1078,10 +1078,10 @@ export function DonkeyKongWorld() {
 
         {/* TIER 2 (10m): DYNAMIC HIGH-SCORE BENCHMARKS */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center pt-16 px-4 sm:px-8 will-change-transform"
+          className="absolute inset-0 z-20 flex items-center justify-center pt-16 pb-4 px-4 sm:px-8 overflow-y-auto overflow-x-hidden will-change-transform"
           style={getTierStyle(2)}
         >
-          <div className="w-full max-w-5xl py-2">
+          <div className="my-auto w-full max-w-5xl py-2">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
               <span className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#06060b]/92 border-l-4 border-[#ffe600] font-pixel text-[9px] text-[#ffe600] shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
                 <Trophy className="w-3.5 h-3.5" /> 10m // 2025 HIGH-SCORE BENCHMARKS
@@ -1126,10 +1126,10 @@ export function DonkeyKongWorld() {
 
         {/* TIER 3 (15m): ORGANIZING SOCIETIES & CAMPUS ACCOMMODATION */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center pt-16 px-4 sm:px-8 will-change-transform"
+          className="absolute inset-0 z-20 flex items-center justify-center pt-16 pb-4 px-4 sm:px-8 overflow-y-auto overflow-x-hidden will-change-transform"
           style={getTierStyle(3)}
         >
-          <div className="w-full max-w-5xl py-2">
+          <div className="my-auto w-full max-w-5xl py-2">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-[#06060b]/92 backdrop-blur-[2px] border-t-4 border-[#00e5ff] p-5 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
                 <p className="font-pixel text-[9px] text-[#00e5ff] flex items-center gap-2 mb-3">
@@ -1171,10 +1171,10 @@ export function DonkeyKongWorld() {
 
         {/* TIER 4 (18m): HOW TO REACH IIIT BHUBANESWAR & QUICK FAQS */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center pt-16 px-4 sm:px-8 will-change-transform"
+          className="absolute inset-0 z-20 flex items-center justify-center pt-16 pb-4 px-4 sm:px-8 overflow-y-auto overflow-x-hidden will-change-transform"
           style={getTierStyle(4)}
         >
-          <div className="w-full max-w-5xl py-2">
+          <div className="my-auto w-full max-w-5xl py-2">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-[#06060b]/95 backdrop-blur-[2px] border-2 border-[#ff55a3]/50 border-t-4 border-t-[#ff55a3] p-5 sm:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
                 <p className="font-pixel text-[10px] sm:text-[11px] text-[#ffe600] mb-4 tracking-wide flex items-center gap-2">
@@ -1240,10 +1240,10 @@ export function DonkeyKongWorld() {
 
         {/* TIER 5 (22m): CRT HIGHLIGHT REEL & ARCADE CARTRIDGE FILMSTRIP */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center pt-16 px-4 sm:px-8 will-change-transform"
+          className="absolute inset-0 z-20 flex items-center justify-center pt-16 pb-4 px-4 sm:px-8 overflow-y-auto overflow-x-hidden will-change-transform"
           style={getTierStyle(5)}
         >
-          <div className="w-full max-w-5xl py-1 sm:py-2">
+          <div className="my-auto w-full max-w-5xl py-1 sm:py-2">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-4">
               <span className="inline-flex items-center gap-2 px-3 py-1 sm:py-1.5 bg-[#06060b]/92 border-l-4 border-[#ff55a3] font-pixel text-[8px] sm:text-[9px] text-white shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
                 <Camera className="w-3.5 h-3.5 text-[#ffe600]" /> 22m // RETRO MEMORY HIGHLIGHTS
@@ -1322,7 +1322,7 @@ export function DonkeyKongWorld() {
 
         {/* TIER 6 (25m): SUMMIT STAGE CLEAR & EXIT LADDER TO MERCH */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center pt-16 px-4 sm:px-8 will-change-transform"
+          className="absolute inset-0 z-20 flex items-center justify-center pt-16 pb-4 px-4 sm:px-8 overflow-y-auto overflow-x-hidden will-change-transform"
           style={getTierStyle(6)}
         >
           <div className="flex flex-col items-center text-center">
@@ -1352,7 +1352,7 @@ export function DonkeyKongWorld() {
       {/* Gallery Lightbox (Fits cleanly below top navbar on all screens) */}
       {lightboxImg && (
         <div
-          className="fixed inset-0 z-[95] bg-black/90 flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4 overscroll-contain"
+          className="fixed inset-0 z-[95] bg-black/90 flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4 overflow-y-auto overscroll-contain"
           onClick={() => setLightboxImg(null)}
         >
           <div

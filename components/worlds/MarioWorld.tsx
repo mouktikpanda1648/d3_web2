@@ -1417,9 +1417,9 @@ export function MarioWorld() {
 
       {/* STAGE 0 OPENING HERO (Disappears immediately when Start Game clicked or scrolled past) */}
       {activeStage === 0 && (
-        <section className="fixed inset-x-0 top-16 bottom-16 z-20 px-4 flex items-center justify-center text-center pointer-events-none">
-          <div className="max-w-4xl mx-auto pointer-events-auto">
-            <div className="relative w-72 sm:w-[440px] md:w-[520px] h-24 sm:h-32 md:h-36 mx-auto mb-1.5 drop-shadow-[0_6px_0_rgba(0,0,0,0.7)]">
+        <section className="fixed inset-x-0 top-14 sm:top-16 bottom-14 sm:bottom-16 z-20 px-3 sm:px-6 flex items-center justify-center text-center pointer-events-none overflow-y-auto">
+          <div className="my-auto w-full max-w-5xl mx-auto pointer-events-auto flex flex-col items-center">
+            <div className="relative w-[clamp(220px,38vw,600px)] h-[clamp(78px,14vh,175px)] mx-auto mb-1.5 sm:mb-2 drop-shadow-[0_6px_0_rgba(0,0,0,0.7)]">
               <Image
                 src="/assets/logo.png"
                 alt="D³ FEST '26"
@@ -1429,72 +1429,63 @@ export function MarioWorld() {
               />
             </div>
 
-            <h1 className="font-mario text-base sm:text-2xl md:text-3xl text-[#ffe600] drop-shadow-[4px_4px_0_#000] mb-1.5">
+            <h1 className="font-mario text-[clamp(1rem,2.6vw,2.5rem)] text-[#ffe600] drop-shadow-[4px_4px_0_#000] mb-2 leading-tight">
               {FEST_CONFIG.motto}
             </h1>
 
-            <div className="inline-block bg-[#070b1e]/80 border-2 border-black px-3.5 py-1 mb-2.5 shadow-[4px_4px_0_#000]">
-              <p className="font-pixel text-[8px] sm:text-[11px] text-white">
-                {FEST_CONFIG.tagline} • {FEST_CONFIG.organization}
-              </p>
-              <p className="font-vt323 text-lg sm:text-2xl text-[#ffe600] leading-tight">
+            <div className="inline-block bg-[#070b1e]/85 border-2 border-black px-4 py-1 sm:py-1.5 mb-3 shadow-[4px_4px_0_#000]">
+              <p className="font-vt323 text-[clamp(1.1rem,2.2vw,1.9rem)] text-[#ffe600] leading-tight">
                 DATES: 4-7 FEB 2027 • {FEST_CONFIG.stats.days.toUpperCase()} NON-STOP
               </p>
             </div>
 
             {/* CRAZY ARCADE COUNTDOWN TO 4 FEB 2027 */}
-            <div className="mb-3 flex flex-col items-center">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mb-1.5 bg-black/85 border border-[#ff55a3] font-pixel text-[7px] sm:text-[9px] text-[#ff55a3] tracking-widest uppercase shadow-[2px_2px_0_#000]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80] animate-ping" />
-                T-MINUS // LAUNCHING 4 FEB 2027
-              </div>
-              <div className="flex items-center justify-center gap-1.5 sm:gap-2.5">
-                {[
-                  { label: "DAYS", value: countdown.days, accent: "#ffe600" },
-                  { label: "HRS", value: countdown.hours, accent: "#00e5ff" },
-                  { label: "MIN", value: countdown.mins, accent: "#ff55a3" },
-                  { label: "SEC", value: countdown.secs, accent: "#4ade80", pulse: true },
-                ].map((unit, idx) => (
-                  <React.Fragment key={unit.label}>
+            <div className="mb-3.5 sm:mb-4 flex items-center justify-center gap-1.5 sm:gap-2.5 2xl:gap-3.5">
+              {[
+                { label: "DAYS", value: countdown.days, accent: "#ffe600" },
+                { label: "HRS", value: countdown.hours, accent: "#00e5ff" },
+                { label: "MIN", value: countdown.mins, accent: "#ff55a3" },
+                { label: "SEC", value: countdown.secs, accent: "#4ade80", pulse: true },
+              ].map((unit, idx) => (
+                <React.Fragment key={unit.label}>
+                  <div
+                    className="relative min-w-[46px] sm:min-w-[64px] 2xl:min-w-[84px] bg-[#070b1e]/95 border-[3px] border-black px-2 py-1 sm:px-3 sm:py-1.5 2xl:px-4 2xl:py-2.5 shadow-[4px_4px_0_#000]"
+                    style={{ borderTopColor: unit.accent, borderTopWidth: "4px" }}
+                  >
                     <div
-                      className="relative min-w-[48px] sm:min-w-[64px] bg-[#070b1e]/95 border-[3px] border-black px-2 py-1 sm:px-3 sm:py-1.5 shadow-[4px_4px_0_#000]"
-                      style={{ borderTopColor: unit.accent, borderTopWidth: "4px" }}
+                      className={`font-pixel text-sm sm:text-xl md:text-2xl 2xl:text-3xl leading-none drop-shadow-[2px_2px_0_#000] ${
+                        unit.pulse ? "animate-pulse" : ""
+                      }`}
+                      style={{ color: unit.accent }}
                     >
-                      <div
-                        className={`font-pixel text-sm sm:text-xl md:text-2xl leading-none drop-shadow-[2px_2px_0_#000] ${
-                          unit.pulse ? "animate-pulse" : ""
-                        }`}
-                        style={{ color: unit.accent }}
-                      >
-                        {String(unit.value).padStart(2, "0")}
-                      </div>
-                      <div className="mt-1 font-pixel text-[6px] sm:text-[8px] text-zinc-300 tracking-wider">
-                        {unit.label}
-                      </div>
+                      {String(unit.value).padStart(2, "0")}
                     </div>
-                    {idx < 3 && (
-                      <span className="font-pixel text-xs sm:text-base text-[#ffe600] animate-pulse drop-shadow-[2px_2px_0_#000]">
-                        :
-                      </span>
-                    )}
-                  </React.Fragment>
-                ))}
-              </div>
+                    <div className="mt-1 font-pixel text-[6px] sm:text-[8px] 2xl:text-[10px] text-zinc-300 tracking-wider">
+                      {unit.label}
+                    </div>
+                  </div>
+                  {idx < 3 && (
+                    <span className="font-pixel text-xs sm:text-base 2xl:text-xl text-[#ffe600] animate-pulse drop-shadow-[2px_2px_0_#000]">
+                      :
+                    </span>
+                  )}
+                </React.Fragment>
+              ))}
             </div>
 
-            <div className="flex flex-col items-center gap-3">
-              <div className="flex flex-wrap items-center justify-center gap-4">
+            <div className="flex flex-col items-center gap-2.5 sm:gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
                 <Link
                   href="/events"
                   onClick={() => playSfx("blip")}
-                  className="px-6 py-2 rounded-full bg-[#ef4444] hover:bg-[#dc2626] text-white font-pixel text-[10px] sm:text-xs font-bold border-4 border-black shadow-[0_5px_0_#000]"
+                  className="px-5 sm:px-6 2xl:px-8 py-2 2xl:py-3 rounded-full bg-[#ef4444] hover:bg-[#dc2626] text-white font-pixel text-[9px] sm:text-xs 2xl:text-sm font-bold border-4 border-black shadow-[0_5px_0_#000]"
                 >
                   EXPLORE EVENTS
                 </Link>
                 <Link
                   href="/schedule"
                   onClick={() => playSfx("blip")}
-                  className="px-6 py-2 rounded-full bg-[#4ade80] hover:bg-[#22c55e] text-black font-pixel text-[10px] sm:text-xs font-bold border-4 border-black shadow-[0_5px_0_#000]"
+                  className="px-5 sm:px-6 2xl:px-8 py-2 2xl:py-3 rounded-full bg-[#4ade80] hover:bg-[#22c55e] text-black font-pixel text-[9px] sm:text-xs 2xl:text-sm font-bold border-4 border-black shadow-[0_5px_0_#000]"
                 >
                   FEST SCHEDULE
                 </Link>
@@ -1503,7 +1494,7 @@ export function MarioWorld() {
               <button
                 type="button"
                 onClick={startGameDirect}
-                className="px-10 py-2.5 rounded-full bg-[#facc15] hover:bg-[#fde047] text-black font-pixel text-xs sm:text-base font-bold border-4 border-black shadow-[0_6px_0_#000] cursor-pointer active:translate-y-0.5"
+                className="px-8 sm:px-10 2xl:px-12 py-2 sm:py-2.5 2xl:py-3.5 rounded-full bg-[#facc15] hover:bg-[#fde047] text-black font-pixel text-xs sm:text-base 2xl:text-lg font-bold border-4 border-black shadow-[0_6px_0_#000] cursor-pointer active:translate-y-0.5"
               >
                 Start Game
               </button>

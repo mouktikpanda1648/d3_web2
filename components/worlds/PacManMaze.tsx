@@ -1896,7 +1896,7 @@ export function PacManMaze() {
             <div
               className={
                 mobileGameOpen
-                  ? "fixed inset-0 z-[90] bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-3 touch-none overscroll-none xl:static xl:inset-auto xl:bg-transparent xl:backdrop-blur-none xl:p-0 xl:w-full"
+                  ? "fixed inset-0 z-[90] bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-3 overflow-y-auto touch-none overscroll-none xl:static xl:inset-auto xl:bg-transparent xl:backdrop-blur-none xl:p-0 xl:w-full xl:overflow-visible"
                   : "hidden xl:flex xl:flex-col xl:items-center w-full"
               }
             >
@@ -2070,7 +2070,7 @@ export function PacManMaze() {
           onClick={() => dismissPowerPopupAndResume()}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
-          className="fixed inset-0 z-[92] bg-black/85 backdrop-blur-md flex items-center justify-center pt-16 pb-3 px-3 sm:px-4 cursor-pointer"
+          className="fixed inset-0 z-[92] bg-black/85 backdrop-blur-md flex items-center justify-center pt-16 pb-3 px-3 sm:px-4 overflow-y-auto cursor-pointer"
         >
           <div
             className="w-full max-w-3xl bg-[#04061f] border-4 border-[#ffff00] p-3 sm:p-6 shadow-[0_0_70px_rgba(255,255,0,0.55),0_0_120px_rgba(255,0,127,0.35)] relative"
@@ -2153,7 +2153,7 @@ export function PacManMaze() {
       {/* Craft N Code State Qualifier Modal — Pac-Man Maze Theme (Respects top navbar) */}
       {craftEvent && (
         <div
-          className="fixed inset-0 z-[95] flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4 bg-black/90 backdrop-blur-md"
+          className="fixed inset-0 z-[95] flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4 bg-black/90 backdrop-blur-md overflow-y-auto"
           onClick={() => setCraftEvent(null)}
         >
           <div
@@ -2224,10 +2224,11 @@ export function PacManMaze() {
       {/* Event Info Modal — 1980 Pac-Man Arcade Theme */}
       {selectedEvent && (() => {
         const hype = EXAGGERATED_EVENT_LINES[selectedEvent.id];
-        const ghostColor = hype?.ghostColor ?? "#00ffff";
+        const ghostColor =
+          CATEGORY_GHOST_COLORS[selectedEvent.category] ?? hype?.ghostColor ?? "#00ffff";
         return (
           <div
-            className="fixed inset-0 z-[95] flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4 bg-black/88 backdrop-blur-md"
+            className="fixed inset-0 z-[95] flex items-center justify-center pt-18 sm:pt-20 pb-4 px-4 bg-black/88 backdrop-blur-md overflow-y-auto"
             onClick={() => setSelectedEvent(null)}
           >
             <div
@@ -2242,12 +2243,9 @@ export function PacManMaze() {
                   </div>
                   <div>
                     <span
-                      className="font-pixel text-[9px] block"
+                      className="font-pixel text-[10px] sm:text-xs block uppercase"
                       style={{ color: ghostColor }}
                     >
-                      1UP // {selectedEvent.level}
-                    </span>
-                    <span className="font-pixel text-[8px] text-[#00ffff]">
                       {selectedEvent.category}
                     </span>
                   </div>

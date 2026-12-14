@@ -751,7 +751,7 @@ export function PartnerSelectWorld() {
                     : "Co-Org";
                 return (
                   <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none sm:pointer-events-none"
+                    className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[1px] overflow-y-auto sm:overflow-visible sm:bg-transparent sm:backdrop-blur-none sm:pointer-events-none"
                     onClick={() => setOpenedBubble(null)}
                   >
                     <motion.div
