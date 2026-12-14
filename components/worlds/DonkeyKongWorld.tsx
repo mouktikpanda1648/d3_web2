@@ -975,33 +975,33 @@ export function DonkeyKongWorld() {
 
         {/* TIER 0 (00m): BASE GIRDER — OPEN HERO & MANIFESTO */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center pt-16 px-4 sm:px-8 will-change-transform"
+          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 px-3 sm:px-8 will-change-transform"
           style={getTierStyle(0)}
         >
-          <div className="w-full max-w-5xl py-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#06060b]/92 border-l-4 border-[#00e5ff] font-pixel text-[9px] text-[#00e5ff] shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
-                <ArrowUp className="w-3.5 h-3.5 text-[#ffe600] animate-bounce" />
+          <div className="w-full max-w-5xl py-1 sm:py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 sm:mb-4">
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 bg-[#06060b]/92 border-l-4 border-[#00e5ff] font-pixel text-[8px] sm:text-[9px] text-[#00e5ff] shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
+                <ArrowUp className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#ffe600] animate-bounce shrink-0" />
                 <span>00m // BASE GIRDER — SCROLL DOWN TO CLIMB UP ▲</span>
               </div>
               <CoinCollectible coinId="about-coin-1" amount={5} label="Hidden tower coin 1" />
             </div>
 
-            <div className="inline-block bg-[#06060b]/85 backdrop-blur-[2px] border-l-4 border-[#ff55a3] px-5 py-4 mb-4 shadow-[0_8px_28px_rgba(0,0,0,0.9)]">
-              <h1 className="font-pixel text-3xl sm:text-5xl md:text-6xl text-white tracking-tight mb-2 drop-shadow-[4px_4px_0_#000]">
+            <div className="inline-block max-w-full bg-[#06060b]/85 backdrop-blur-[2px] border-l-4 border-[#ff55a3] px-3.5 py-2.5 sm:px-5 sm:py-4 mb-2.5 sm:mb-4 shadow-[0_8px_28px_rgba(0,0,0,0.9)]">
+              <h1 className="font-pixel text-xl sm:text-5xl md:text-6xl text-white tracking-tight mb-1.5 sm:mb-2 drop-shadow-[4px_4px_0_#000] leading-tight">
                 DREAM. <span className="text-[#ff55a3]">DARE.</span>{" "}
                 <span className="text-[#ffe600]">DEVELOP.</span>
               </h1>
-              <p className="font-vt323 text-2xl sm:text-3xl text-[#00e5ff] drop-shadow-[2px_2px_0_#000]">
+              <p className="font-vt323 text-lg sm:text-3xl text-[#00e5ff] drop-shadow-[2px_2px_0_#000] leading-tight">
                 EAST INDIA&apos;S PREMIER TECHFEST AT IIIT BHUBANESWAR
               </p>
             </div>
 
-            <div className="max-w-3xl bg-[#06060b]/92 border-l-4 border-[#ffe600] pl-4 pr-5 py-4 backdrop-blur-[2px] shadow-[0_8px_24px_rgba(0,0,0,0.9)]">
-              <p className="font-pixel text-[9px] text-[#ffe600] flex items-center gap-2 mb-1.5">
-                <Terminal className="w-4 h-4 text-[#ff1e38]" /> THE D³ MANIFESTO
+            <div className="max-w-3xl bg-[#06060b]/92 border-l-4 border-[#ffe600] pl-3 pr-3.5 py-2.5 sm:pl-4 sm:pr-5 sm:py-4 backdrop-blur-[2px] shadow-[0_8px_24px_rgba(0,0,0,0.9)]">
+              <p className="font-pixel text-[8px] sm:text-[9px] text-[#ffe600] flex items-center gap-2 mb-1 sm:mb-1.5">
+                <Terminal className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ff1e38]" /> THE D³ MANIFESTO
               </p>
-              <p className="font-vt323 text-2xl lg:text-3xl text-white leading-snug">
+              <p className="font-vt323 text-lg sm:text-xl lg:text-3xl text-white leading-snug">
                 Brought to life by the <strong className="text-[#00e5ff]">Technical Society</strong> and{" "}
                 <strong className="text-[#ff55a3]">The Automation and Robotics Society</strong> of{" "}
                 <strong className="text-[#ffe600]">IIIT Bhubaneswar</strong>, D³ is a four-day symphony of arcade
