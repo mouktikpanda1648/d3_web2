@@ -1372,6 +1372,7 @@ export function MarioWorld() {
 
       if (worldLayerRef.current) {
         const pct = (gameRef.current.cameraX / viewW) * 100;
+        worldLayerRef.current.style.setProperty("--view-w", String(viewW));
         worldLayerRef.current.style.transform = `translate3d(-${pct}%, 0, 0)`;
       }
 

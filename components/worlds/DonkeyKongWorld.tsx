@@ -959,34 +959,40 @@ export function DonkeyKongWorld() {
   // Dynamic counter progress for Tier 2 (10m Benchmarks)
   const benchProgress = Math.max(0, Math.min(1, 1 - Math.abs(pos - 2) * 0.9));
 
-  // Auto-scale any tier whose natural height exceeds the viewport so nothing clips and zero scrollbars appear
+  // Measure any tier taller than the viewport so global scroll pans smoothly through it without shrinking fonts or adding card scrollbars
   const tierInnerRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const [tierScales, setTierScales] = useState<number[]>([1, 1, 1, 1, 1, 1, 1]);
+  const [tierOverflows, setTierOverflows] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
 
   useEffect(() => {
-    const recomputeScales = () => {
+    const recomputeOverflows = () => {
       const navH = window.innerWidth >= 640 ? 72 : 62;
-      const availH = Math.max(200, window.innerHeight - navH - 16);
+      const availH = Math.max(200, window.innerHeight - navH - 20);
       const next = [0, 1, 2, 3, 4, 5, 6].map((idx) => {
         const el = tierInnerRefs.current[idx];
-        if (!el) return 1;
-        const naturalH = el.scrollHeight;
-        if (naturalH <= availH || naturalH === 0) return 1;
-        return Math.max(0.45, Math.min(1, availH / naturalH));
+        if (!el) return 0;
+        return Math.max(0, Math.ceil(el.scrollHeight - availH));
       });
-      setTierScales((prev) =>
-        prev.every((v, i) => Math.abs(v - next[i]) < 0.01) ? prev : next
+      setTierOverflows((prev) =>
+        prev.every((v, i) => Math.abs(v - next[i]) < 2) ? prev : next
       );
     };
 
-    recomputeScales();
-    const raf = window.requestAnimationFrame(recomputeScales);
-    window.addEventListener("resize", recomputeScales);
+    recomputeOverflows();
+    const raf = window.requestAnimationFrame(recomputeOverflows);
+    window.addEventListener("resize", recomputeOverflows);
     return () => {
       window.cancelAnimationFrame(raf);
-      window.removeEventListener("resize", recomputeScales);
+      window.removeEventListener("resize", recomputeOverflows);
     };
   }, []);
+
+  const getTierPanStyle = (idx: number): React.CSSProperties | undefined => {
+    const overflow = tierOverflows[idx] ?? 0;
+    if (overflow <= 0) return undefined;
+    const rel = pos - idx;
+    const t = Math.max(0, Math.min(1, (rel + 0.35) / 0.7));
+    return { transform: `translate3d(0, ${-Math.round(t * overflow)}px, 0)` };
+  };
 
   return (
     <div className="relative h-[560vh] bg-transparent text-white">
@@ -1004,15 +1010,17 @@ export function DonkeyKongWorld() {
 
         {/* TIER 0 (00m): BASE GIRDER — OPEN HERO & MANIFESTO */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform"
+          className={`absolute inset-0 z-20 flex justify-center pt-16 sm:pt-20 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform ${
+            tierOverflows[0] > 0 ? "items-start" : "items-center"
+          }`}
           style={getTierStyle(0)}
         >
           <div
             ref={(el) => {
               tierInnerRefs.current[0] = el;
             }}
-            style={tierScales[0] < 1 ? { transform: `scale(${tierScales[0]})` } : undefined}
-            className="w-full max-w-5xl 2xl:max-w-6xl py-1 origin-center"
+            style={getTierPanStyle(0)}
+            className="w-full max-w-5xl 2xl:max-w-6xl py-1"
           >
             <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2 sm:mb-4">
               <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 bg-[#06060b]/92 border-l-4 border-[#00e5ff] font-pixel text-[8.5px] sm:text-[9px] text-[#00e5ff] shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
@@ -1049,15 +1057,17 @@ export function DonkeyKongWorld() {
 
         {/* TIER 1 (05m): STEPPED ASCENDING GIRDER PILLARS */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform"
+          className={`absolute inset-0 z-20 flex justify-center pt-16 sm:pt-20 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform ${
+            tierOverflows[1] > 0 ? "items-start" : "items-center"
+          }`}
           style={getTierStyle(1)}
         >
           <div
             ref={(el) => {
               tierInnerRefs.current[1] = el;
             }}
-            style={tierScales[1] < 1 ? { transform: `scale(${tierScales[1]})` } : undefined}
-            className="w-full max-w-5xl 2xl:max-w-6xl py-1 origin-center"
+            style={getTierPanStyle(1)}
+            className="w-full max-w-5xl 2xl:max-w-6xl py-1"
           >
             <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-[#06060b]/92 border-l-4 border-[#ff55a3] font-pixel text-[9px] sm:text-[10px] text-[#ff55a3] mb-2 sm:mb-5 shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
               <ArrowUp className="w-3.5 h-3.5 text-[#ffe600]" />
@@ -1119,15 +1129,17 @@ export function DonkeyKongWorld() {
 
         {/* TIER 2 (10m): DYNAMIC HIGH-SCORE BENCHMARKS */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform"
+          className={`absolute inset-0 z-20 flex justify-center pt-16 sm:pt-20 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform ${
+            tierOverflows[2] > 0 ? "items-start" : "items-center"
+          }`}
           style={getTierStyle(2)}
         >
           <div
             ref={(el) => {
               tierInnerRefs.current[2] = el;
             }}
-            style={tierScales[2] < 1 ? { transform: `scale(${tierScales[2]})` } : undefined}
-            className="w-full max-w-5xl 2xl:max-w-6xl py-1 origin-center"
+            style={getTierPanStyle(2)}
+            className="w-full max-w-5xl 2xl:max-w-6xl py-1"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-5">
               <span className="inline-flex items-center gap-2 px-3 py-1 bg-[#06060b]/92 border-l-4 border-[#ffe600] font-pixel text-[9px] sm:text-[10px] text-[#ffe600] shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
@@ -1173,15 +1185,17 @@ export function DonkeyKongWorld() {
 
         {/* TIER 3 (15m): ORGANIZING SOCIETIES & CAMPUS ACCOMMODATION */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform"
+          className={`absolute inset-0 z-20 flex justify-center pt-16 sm:pt-20 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform ${
+            tierOverflows[3] > 0 ? "items-start" : "items-center"
+          }`}
           style={getTierStyle(3)}
         >
           <div
             ref={(el) => {
               tierInnerRefs.current[3] = el;
             }}
-            style={tierScales[3] < 1 ? { transform: `scale(${tierScales[3]})` } : undefined}
-            className="w-full max-w-5xl 2xl:max-w-6xl py-1 origin-center"
+            style={getTierPanStyle(3)}
+            className="w-full max-w-5xl 2xl:max-w-6xl py-1"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-5 lg:gap-6">
               <div className="bg-[#06060b]/92 backdrop-blur-[2px] border-t-4 border-[#00e5ff] p-2.5 sm:p-4 lg:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
@@ -1224,15 +1238,17 @@ export function DonkeyKongWorld() {
 
         {/* TIER 4 (18m): HOW TO REACH IIIT BHUBANESWAR & QUICK FAQS */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform"
+          className={`absolute inset-0 z-20 flex justify-center pt-16 sm:pt-20 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform ${
+            tierOverflows[4] > 0 ? "items-start" : "items-center"
+          }`}
           style={getTierStyle(4)}
         >
           <div
             ref={(el) => {
               tierInnerRefs.current[4] = el;
             }}
-            style={tierScales[4] < 1 ? { transform: `scale(${tierScales[4]})` } : undefined}
-            className="w-full max-w-5xl 2xl:max-w-6xl py-1 origin-center"
+            style={getTierPanStyle(4)}
+            className="w-full max-w-5xl 2xl:max-w-6xl py-1"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-5 lg:gap-6">
               <div className="bg-[#06060b]/95 backdrop-blur-[2px] border-2 border-[#ff55a3]/50 border-t-4 border-t-[#ff55a3] p-2.5 sm:p-4 lg:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
@@ -1299,15 +1315,17 @@ export function DonkeyKongWorld() {
 
         {/* TIER 5 (22m): CRT HIGHLIGHT REEL & ARCADE CARTRIDGE FILMSTRIP */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform"
+          className={`absolute inset-0 z-20 flex justify-center pt-16 sm:pt-20 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform ${
+            tierOverflows[5] > 0 ? "items-start" : "items-center"
+          }`}
           style={getTierStyle(5)}
         >
           <div
             ref={(el) => {
               tierInnerRefs.current[5] = el;
             }}
-            style={tierScales[5] < 1 ? { transform: `scale(${tierScales[5]})` } : undefined}
-            className="w-full max-w-5xl 2xl:max-w-6xl py-1 origin-center"
+            style={getTierPanStyle(5)}
+            className="w-full max-w-5xl 2xl:max-w-6xl py-1"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 mb-[clamp(0.4rem,1.2dvh,1rem)]">
               <span className="inline-flex items-center gap-2 px-3 py-1 sm:py-1.5 bg-[#06060b]/92 border-l-4 border-[#ff55a3] font-pixel text-[8px] sm:text-[9px] text-white shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
