@@ -1948,7 +1948,7 @@ export function PacManMaze() {
                 onClick={() => {
                   if (powerPopupOpenRef.current) dismissPowerPopupAndResume();
                 }}
-                className={`relative w-full aspect-square xl:aspect-auto xl:h-[clamp(380px,62vh,560px)] max-h-[54dvh] xl:max-h-[62vh] bg-black border-2 border-[#1a1a40] rounded-lg overflow-hidden ${
+                className={`relative w-full aspect-square xl:aspect-auto xl:h-[clamp(260px,56dvh,560px)] max-h-[54dvh] xl:max-h-[58dvh] bg-black border-2 border-[#1a1a40] rounded-lg overflow-hidden ${
                   gameStarted ? "touch-none" : "touch-pan-y"
                 }`}
               >
@@ -1960,19 +1960,19 @@ export function PacManMaze() {
 
                 {/* START GAME OVERLAY (Game starts ONLY when user clicks START GAME) */}
                 {!gameStarted && (
-                  <div className="absolute inset-0 z-25 bg-black/80 backdrop-blur-[1px] flex flex-col items-center justify-center p-5 text-center">
-                    <p className="font-pac text-2xl sm:text-3xl text-[#ffff00] mb-2 drop-shadow-[0_0_12px_rgba(255,255,0,0.6)]">
+                  <div className="absolute inset-0 z-25 bg-black/80 backdrop-blur-[1px] flex flex-col items-center justify-center p-3 sm:p-5 text-center">
+                    <p className="font-pac text-lg sm:text-3xl text-[#ffff00] mb-1.5 sm:mb-2 drop-shadow-[0_0_12px_rgba(255,255,0,0.6)]">
                       D³ PAC-MAN
                     </p>
-                    <p className="font-vt323 text-xl sm:text-2xl text-[#ffb897] mb-5 max-w-xs">
+                    <p className="font-vt323 text-base sm:text-2xl text-[#ffb897] mb-3 sm:mb-5 max-w-xs leading-tight sm:leading-normal">
                       Eat the 8 Big Power Dots to unlock wild event spotlights! Watch out for Blinky, Pinky, Inky &amp; Clyde!
                     </p>
                     <button
                       type="button"
                       onClick={startGame}
-                      className="flex items-center gap-2 px-7 py-3.5 bg-[#ffff00] hover:bg-[#fde047] text-black font-pixel text-xs sm:text-sm font-bold border-4 border-white shadow-[0_0_25px_rgba(255,255,0,0.6)] cursor-pointer active:translate-y-0.5"
+                      className="flex items-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3.5 bg-[#ffff00] hover:bg-[#fde047] text-black font-pixel text-[10px] sm:text-sm font-bold border-4 border-white shadow-[0_0_25px_rgba(255,255,0,0.6)] cursor-pointer active:translate-y-0.5"
                     >
-                      <Play className="w-4 h-4 fill-black" />
+                      <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-black" />
                       START GAME
                     </button>
                   </div>
@@ -1997,7 +1997,7 @@ export function PacManMaze() {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
                   <button
                     type="button"
                     onClick={togglePause}
@@ -2292,11 +2292,11 @@ export function PacManMaze() {
 
               {/* Maze Telemetry Grid */}
               <div className="grid grid-cols-2 gap-2.5 bg-black p-3 border-2 border-[#2121ff] font-vt323 text-lg text-white mb-4">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
                   <Calendar className="w-4 h-4 text-[#00ffff] shrink-0" />
                   <span>{selectedEvent.date}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
                   <Clock className="w-4 h-4 text-[#ffff00] shrink-0" />
                   <span>{selectedEvent.time}</span>
                 </div>

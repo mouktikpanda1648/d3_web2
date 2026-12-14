@@ -212,9 +212,9 @@ export function ContactScreen() {
                 <a
                   key={email}
                   href={`mailto:${email}`}
-                  className="flex items-center gap-2 text-zinc-200 hover:text-[#00f0ff]"
+                  className="flex items-center gap-2 text-zinc-200 hover:text-[#00f0ff] break-all"
                 >
-                  <Mail className="w-4 h-4 text-[#00f0ff]" />
+                  <Mail className="w-4 h-4 text-[#00f0ff] shrink-0" />
                   <span>{email}</span>
                 </a>
               ))}

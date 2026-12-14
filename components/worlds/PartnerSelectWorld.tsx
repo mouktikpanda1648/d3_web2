@@ -516,7 +516,7 @@ export function PartnerSelectWorld() {
             </div>
 
             {/* Live Friendship Combo Meter */}
-            <div className="flex items-center gap-2 min-w-[200px] sm:min-w-[250px]">
+            <div className="flex items-center gap-2 min-w-[140px] flex-1 max-w-[260px]">
               <Zap
                 className={`w-4 h-4 shrink-0 ${
                   isOverdrive ? "text-pink-600 animate-spin" : "text-amber-500"
@@ -751,7 +751,7 @@ export function PartnerSelectWorld() {
                     : "Co-Org";
                 return (
                   <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[1px] overflow-y-auto sm:overflow-visible sm:bg-transparent sm:backdrop-blur-none sm:pointer-events-none"
+                    className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[1px] overflow-y-auto sm:overflow-visible sm:bg-transparent sm:backdrop-blur-none sm:pointer-events-none"
                     onClick={() => setOpenedBubble(null)}
                   >
                     <motion.div
@@ -766,7 +766,7 @@ export function PartnerSelectWorld() {
                           "--by": `${openedBubble.yPx}px`,
                         } as React.CSSProperties
                       }
-                      className="pointer-events-auto relative sm:fixed sm:left-[var(--bx)] sm:top-[var(--by)] sm:-translate-x-1/2 sm:-translate-y-1/2 z-[100] w-[min(92vw,330px)] rounded-none bg-white border-4 border-slate-900 p-3.5 sm:p-4 shadow-[0_18px_40px_rgba(15,23,42,0.45),6px_6px_0_#facc15]"
+                      className="my-auto sm:my-0 pointer-events-auto relative sm:fixed sm:left-[var(--bx)] sm:top-[var(--by)] sm:-translate-x-1/2 sm:-translate-y-1/2 z-[100] w-[min(92vw,330px)] rounded-none bg-white border-4 border-slate-900 p-3.5 sm:p-4 shadow-[0_18px_40px_rgba(15,23,42,0.45),6px_6px_0_#facc15]"
                     >
                     <button
                       type="button"

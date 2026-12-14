@@ -269,7 +269,7 @@ export function GlobalHUD() {
       {/* World Select & Quick Warp Dropdown */}
       {worldMenuOpen && (
         <div
-          className="border-t-2 border-b-4 border-[#00f0ff] bg-[#040212]/98 backdrop-blur-md p-3.5 sm:p-5 shadow-[0_24px_60px_rgba(0,0,0,0.9)] max-h-[82vh] overflow-y-auto"
+          className="border-t-2 border-b-4 border-[#00f0ff] bg-[#040212]/98 backdrop-blur-md p-3.5 sm:p-5 pb-5 shadow-[0_24px_60px_rgba(0,0,0,0.9)] max-h-[82dvh] overflow-y-auto"
           style={{
             backgroundImage:
               "repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 3px)",
@@ -304,7 +304,7 @@ export function GlobalHUD() {
               </a>
             </div>
 
-            <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5">
+            <div className="grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2.5 pb-1">
               {WORLDS.filter((w) => w.id !== "contact").map((w) => {
                 const active =
                   w.id === currentWorld.id &&
@@ -328,7 +328,7 @@ export function GlobalHUD() {
                       playSfx("blip");
                       setWorldMenuOpen(false);
                     }}
-                    className="group relative overflow-hidden px-3 sm:px-4 py-2 sm:py-2.5 rounded-full border-[3px] flex items-center justify-center gap-1.5 transition-all hover:-translate-y-0.5 active:translate-y-0.5"
+                    className="group relative overflow-hidden px-1.5 sm:px-3.5 py-2 sm:py-2.5 rounded-full border-[3px] flex items-center justify-center gap-1 transition-all hover:-translate-y-0.5 active:translate-y-0.5"
                     style={{
                       background: active
                         ? c
@@ -340,7 +340,7 @@ export function GlobalHUD() {
                     }}
                   >
                     <span
-                      className="font-pixel text-[9px] sm:text-[11px] font-bold tracking-wide truncate"
+                      className="font-pixel text-[7.5px] sm:text-[10px] lg:text-[11px] font-bold tracking-tight sm:tracking-wide text-center leading-none"
                       style={{ color: active ? "#000000" : c }}
                     >
                       {w.shortName}
@@ -350,7 +350,7 @@ export function GlobalHUD() {
               })}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 pb-1">
               {BONUS_PORTALS.map((portal) => {
                 const active = pathname.startsWith(portal.href);
                 const isSchedule = portal.id === "schedule";
