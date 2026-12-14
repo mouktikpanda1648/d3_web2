@@ -1176,25 +1176,32 @@ export function DonkeyKongWorld() {
         >
           <div className="w-full max-w-5xl py-2">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-[#06060b]/95 backdrop-blur-[2px] border border-white/10 border-t-4 border-t-[#ff55a3] p-5 sm:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
-                <p className="font-pixel text-[10px] sm:text-[11px] text-[#ffe600] mb-4 tracking-wide">
+              <div className="bg-[#06060b]/95 backdrop-blur-[2px] border-2 border-[#ff55a3]/50 border-t-4 border-t-[#ff55a3] p-5 sm:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
+                <p className="font-pixel text-[10px] sm:text-[11px] text-[#ffe600] mb-4 tracking-wide flex items-center gap-2">
+                  <Train className="w-4 h-4 text-[#ff55a3] shrink-0" />
                   18m // HOW TO REACH IIIT BHUBANESWAR
                 </p>
-                <div className="space-y-4">
+                <div className="space-y-3.5">
                   {ACCOMMODATION_INFO.travelModes.map((m, i) => (
-                    <div key={i} className="border-l-2 border-[#ff55a3] pl-3.5">
-                      <p className="font-pixel text-[9px] sm:text-[10px] text-[#ffe600] flex items-center gap-1.5 mb-1">
-                        {i === 0 ? (
-                          <Train className="w-4 h-4 shrink-0" />
-                        ) : (
-                          <Plane className="w-4 h-4 shrink-0" />
-                        )}
-                        <span>
-                          {m.type} — {m.distance}
+                    <div
+                      key={i}
+                      className="bg-white/[0.04] border border-white/10 border-l-4 border-l-[#ff55a3] p-3.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <span className="font-pixel text-[9px] sm:text-[10px] text-[#ffe600] flex items-center gap-1.5">
+                          {i === 0 ? (
+                            <Train className="w-3.5 h-3.5 text-[#ff55a3]" />
+                          ) : (
+                            <Plane className="w-3.5 h-3.5 text-[#00e5ff]" />
+                          )}
+                          {m.type}
                         </span>
-                      </p>
+                        <span className="font-pixel text-[8px] sm:text-[9px] px-2 py-0.5 bg-[#ff55a3]/20 border border-[#ff55a3]/60 text-[#ff99c8]">
+                          {m.distance}
+                        </span>
+                      </div>
                       <p className="font-pixel text-xs sm:text-sm text-white mb-1">{m.name}</p>
-                      <p className="font-vt323 text-xl lg:text-2xl text-zinc-100 leading-snug">
+                      <p className="font-vt323 text-xl lg:text-2xl text-zinc-200 leading-snug">
                         {m.instructions}
                       </p>
                     </div>
@@ -1202,15 +1209,27 @@ export function DonkeyKongWorld() {
                 </div>
               </div>
 
-              <div className="bg-[#06060b]/95 backdrop-blur-[2px] border border-white/10 border-t-4 border-t-[#00e5ff] p-5 sm:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
+              <div className="bg-[#06060b]/95 backdrop-blur-[2px] border-2 border-[#00e5ff]/50 border-t-4 border-t-[#00e5ff] p-5 sm:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
                 <p className="font-pixel text-[10px] sm:text-[11px] text-[#00e5ff] flex items-center gap-2 mb-4 tracking-wide">
                   <HelpCircle className="w-4 h-4 shrink-0" /> 20m // QUICK FAQS
                 </p>
                 <div className="space-y-3">
                   {ACCOMMODATION_INFO.faqs.map((faq, i) => (
-                    <div key={i} className="border-b border-[#ff55a3]/25 pb-2.5 last:border-b-0 last:pb-0">
-                      <p className="font-pixel text-[9px] sm:text-[10px] text-[#00e5ff] leading-relaxed mb-1">Q: {faq.q}</p>
-                      <p className="font-vt323 text-xl lg:text-2xl text-zinc-100 leading-snug">{faq.a}</p>
+                    <div
+                      key={i}
+                      className="bg-white/[0.04] border border-white/10 border-l-4 border-l-[#00e5ff] p-3.5"
+                    >
+                      <div className="flex items-start gap-2 mb-1">
+                        <span className="shrink-0 font-pixel text-[8px] px-1.5 py-0.5 bg-[#00e5ff]/20 border border-[#00e5ff]/60 text-[#00e5ff]">
+                          Q{i + 1}
+                        </span>
+                        <p className="font-pixel text-[9px] sm:text-[10px] text-[#00e5ff] leading-relaxed">
+                          {faq.q}
+                        </p>
+                      </div>
+                      <p className="font-vt323 text-xl lg:text-2xl text-zinc-100 leading-snug pl-1">
+                        {faq.a}
+                      </p>
                     </div>
                   ))}
                 </div>

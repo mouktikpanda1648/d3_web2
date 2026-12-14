@@ -324,21 +324,143 @@ export function PacManMaze() {
 
   const [showVictoryCelebration, setShowVictoryCelebration] = useState(false);
   const [victoryRoast, setVictoryRoast] = useState("");
+  const confettiCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const triggerVictoryCelebration = useCallback(() => {
     const roasts = [
-      "Congratulations. You have successfully wasted your time productively.",
-      "The ghosts are filing an FIR. Now come to D³ Fest and touch some real trophies.",
-      "Touch grass? Never heard of it. See you at the fest anyway.",
+      "Bro really ate every single dot. Touch grass? Never heard of it.",
+      "The ghosts just filed an FIR against you. Go win something real at D³ Fest.",
+      "Congrats, you officially wasted your time productively. Now pull up to D³ Fest!",
       "You ate the entire maze. Please seek help (and register for an event).",
       "Even Pac-Man needs a break. Apparently, you don't.",
-      "Your dedication to eating dots is concerning. Put that energy into D³ Fest!",
+      "Your dedication to eating dots is concerning. Bring that energy to the fest!",
     ];
     const pick = roasts[Math.floor(Math.random() * roasts.length)];
     setVictoryRoast(pick);
     setShowVictoryCelebration(true);
     collectCoin("pacman-level-clear", 25);
   }, [collectCoin]);
+
+  useEffect(() => {
+    if (!showVictoryCelebration) return;
+    const canvas = confettiCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let animId = 0;
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const colors = ["#FFD700", "#FF007F", "#00E5FF", "#00FF88", "#FF6B00", "#B967FF", "#FFFFFF"];
+    const pieces = Array.from({ length: 150 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * -canvas.height,
+      w: 8 + Math.random() * 12,
+      h: 5 + Math.random() * 10,
+      vx: (Math.random() - 0.5) * 4.5,
+      vy: 3.5 + Math.random() * 5.5,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.22,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      isRibbon: Math.random() > 0.6,
+    }));
+
+    // Giant Pac-Man & scared ghosts parade across the screen
+    let pacX = -140;
+    const pacSpeed = Math.max(8, canvas.width / 85);
+    let tickCount = 0;
+
+    const drawGhost = (gx: number, gy: number, r: number, color: string) => {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(gx, gy, r, Math.PI, 0);
+      ctx.lineTo(gx + r, gy + r);
+      for (let i = 3; i >= 0; i--) {
+        const wx = gx + r - (i * 2 * r) / 3;
+        const wy = gy + r + (i % 2 === 0 ? 0 : -r * 0.28);
+        ctx.lineTo(wx, wy);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // Scared eyes
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(gx - r * 0.32, gy - r * 0.15, r * 0.2, 0, Math.PI * 2);
+      ctx.arc(gx + r * 0.32, gy - r * 0.15, r * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const tick = () => {
+      tickCount += 1;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 1. Confetti & paper wrappers
+      for (const p of pieces) {
+        p.x += p.vx + Math.sin(p.y * 0.02) * 0.9;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (p.y > canvas.height + 30) {
+          p.y = -20;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if (p.isRibbon) {
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w * 1.7, p.h * 0.55);
+        } else {
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        }
+        ctx.restore();
+      }
+
+      // 2. Giant Pac-Man chasing scared ghosts across the top/bottom
+      pacX += pacSpeed;
+      if (pacX > canvas.width + 420) {
+        pacX = -160;
+      }
+      const pacY = canvas.height * 0.18;
+      const pacR = Math.min(72, Math.max(44, canvas.width * 0.06));
+      const mouth = 0.15 + Math.abs(Math.sin(tickCount * 0.25)) * 0.55;
+
+      // Draw 3 scared ghosts ahead of Giant Pac-Man
+      const ghostColors = ["#1E40FF", "#00E5FF", "#FF007F"];
+      ghostColors.forEach((gc, idx) => {
+        const gx = pacX + pacR * 2.2 + idx * (pacR * 1.55);
+        const gy = pacY + Math.sin(tickCount * 0.18 + idx) * 10;
+        drawGhost(gx, gy, pacR * 0.55, tickCount % 12 < 6 ? gc : "#FFFFFF");
+      });
+
+      // Draw Giant Pac-Man
+      ctx.save();
+      ctx.shadowColor = "#FFD700";
+      ctx.shadowBlur = 28;
+      ctx.fillStyle = "#FFD700";
+      ctx.beginPath();
+      ctx.moveTo(pacX, pacY);
+      ctx.arc(pacX, pacY, pacR, mouth, Math.PI * 2 - mouth);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      animId = requestAnimationFrame(tick);
+    };
+    animId = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", resize);
+    };
+  }, [showVictoryCelebration]);
   const [craftEvent, setCraftEvent] = useState<EventItem | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -2135,6 +2257,12 @@ export function PacManMaze() {
           aria-modal="true"
           aria-label="Pac-Man Victory Celebration"
         >
+          {/* Full-screen party confetti & paper wrappers canvas */}
+          <canvas
+            ref={confettiCanvasRef}
+            className="pointer-events-none fixed inset-0 z-0"
+          />
+
           {/* Animated neon radial glow */}
           <div
             className="pointer-events-none absolute inset-0 opacity-40 animate-pulse"
