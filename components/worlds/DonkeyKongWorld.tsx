@@ -593,7 +593,7 @@ interface RollingBarrel {
   blue: boolean;
 }
 
-const TOTAL_TIERS = 7;
+const TOTAL_TIERS = 8;
 
 export function DonkeyKongWorld() {
   const router = useRouter();
@@ -937,54 +937,18 @@ export function DonkeyKongWorld() {
   const featuredImg = GALLERY_IMAGES[featuredGalleryIdx] ?? GALLERY_IMAGES[0];
 
   // Reverse-Ascent Tier Transform:
-  // Measure any tier taller than the viewport so global scroll pans smoothly through it without shrinking fonts or adding card scrollbars
-  const tierInnerRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const [tierOverflows, setTierOverflows] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
-
-  useEffect(() => {
-    const recomputeOverflows = () => {
-      const navH = window.innerWidth >= 640 ? 80 : 64;
-      const availH = Math.max(200, window.innerHeight - navH - 28);
-      const next = [0, 1, 2, 3, 4, 5, 6].map((idx) => {
-        const el = tierInnerRefs.current[idx];
-        if (!el) return 0;
-        return Math.max(0, Math.ceil(el.scrollHeight - availH));
-      });
-      setTierOverflows((prev) =>
-        prev.every((v, i) => Math.abs(v - next[i]) < 2) ? prev : next
-      );
-    };
-
-    recomputeOverflows();
-    const raf = window.requestAnimationFrame(recomputeOverflows);
-    window.addEventListener("resize", recomputeOverflows);
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener("resize", recomputeOverflows);
-    };
-  }, []);
-
-  // Scrolling DOWN increases `pos`, so `(pos - idx)` goes from negative (above screen) -> 0 (center) -> positive (downward off bottom)!
-  // Everything moves DOWNWARD on screen as Mario climbs UPWARD — creating a mind-bending reverse-scroll climb!
+  // Reverse-Ascent Tier Transform:
+  // Cleanly separates every tier with zero overlap and zero card scrollbars.
   const getTierStyle = (idx: number): React.CSSProperties => {
-    const rawRel = pos - idx;
-    const hasOverflow = (tierOverflows[idx] ?? 0) > 0;
-    const rel =
-      hasOverflow && Math.abs(rawRel) <= 0.35
-        ? 0
-        : hasOverflow
-          ? rawRel > 0
-            ? rawRel - 0.35
-            : rawRel + 0.35
-          : rawRel;
+    const rel = pos - idx;
     const absRel = Math.abs(rel);
-    const ty = state.reducedMotion ? (absRel < 0.5 ? 0 : 140) : rel * 135;
-    const sc = state.reducedMotion ? 1 : Math.max(0.84, 1 - absRel * 0.1);
+    const ty = state.reducedMotion ? (absRel < 0.5 ? 0 : 145) : rel * 145;
+    const sc = state.reducedMotion ? 1 : Math.max(0.86, 1 - absRel * 0.08);
     const rotX = state.reducedMotion
       ? 0
-      : Math.max(-18, Math.min(18, rel * 15));
-    const op = absRel <= 0.65 ? 1 : Math.max(0, 1 - (absRel - 0.65) / 0.3);
-    const active = Math.abs(rawRel) < 0.65;
+      : Math.max(-16, Math.min(16, rel * 14));
+    const op = absRel <= 0.6 ? 1 : Math.max(0, 1 - (absRel - 0.6) / 0.25);
+    const active = absRel < 0.5;
     return {
       transform: `perspective(1000px) translate3d(0, ${ty}vh, 0) scale(${sc}) rotateX(${rotX}deg)`,
       opacity: op,
@@ -994,14 +958,6 @@ export function DonkeyKongWorld() {
 
   // Dynamic counter progress for Tier 2 (10m Benchmarks)
   const benchProgress = Math.max(0, Math.min(1, 1 - Math.abs(pos - 2) * 0.9));
-
-  const getTierPanStyle = (idx: number): React.CSSProperties | undefined => {
-    const overflow = tierOverflows[idx] ?? 0;
-    if (overflow <= 0) return undefined;
-    const rel = pos - idx;
-    const t = Math.max(0, Math.min(1, (rel + 0.35) / 0.7));
-    return { transform: `translate3d(0, ${-Math.round(t * (overflow + 24))}px, 0)` };
-  };
 
   return (
     <div className="relative h-[640vh] bg-transparent text-white">
@@ -1019,18 +975,10 @@ export function DonkeyKongWorld() {
 
         {/* TIER 0 (00m): BASE GIRDER — OPEN HERO & MANIFESTO */}
         <div
-          className={`absolute inset-0 z-20 flex justify-center pt-16 sm:pt-20 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform ${
-            tierOverflows[0] > 0 ? "items-start" : "items-center"
-          }`}
+          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-3 sm:px-8 overflow-hidden will-change-transform"
           style={getTierStyle(0)}
         >
-          <div
-            ref={(el) => {
-              tierInnerRefs.current[0] = el;
-            }}
-            style={getTierPanStyle(0)}
-            className="w-full max-w-5xl 2xl:max-w-6xl py-1"
-          >
+          <div className="w-full max-w-5xl 2xl:max-w-6xl py-1">
             <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2 sm:mb-4">
               <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 bg-[#06060b]/92 border-l-4 border-[#00e5ff] font-pixel text-[8.5px] sm:text-[9px] text-[#00e5ff] shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
                 <ArrowUp className="w-3.5 h-3.5 text-[#ffe600] animate-bounce shrink-0" />
@@ -1064,20 +1012,12 @@ export function DonkeyKongWorld() {
           </div>
         </div>
 
-        {/* TIER 1 (05m): STEPPED ASCENDING GIRDER PILLARS */}
+        {/* TIER 1 (04m): STEPPED ASCENDING GIRDER PILLARS */}
         <div
-          className={`absolute inset-0 z-20 flex justify-center pt-16 sm:pt-20 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform ${
-            tierOverflows[1] > 0 ? "items-start" : "items-center"
-          }`}
+          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-3 sm:px-8 overflow-hidden will-change-transform"
           style={getTierStyle(1)}
         >
-          <div
-            ref={(el) => {
-              tierInnerRefs.current[1] = el;
-            }}
-            style={getTierPanStyle(1)}
-            className="w-full max-w-5xl 2xl:max-w-6xl py-1"
-          >
+          <div className="w-full max-w-5xl 2xl:max-w-6xl py-1">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-[#06060b]/92 border-l-4 border-[#ff55a3] font-pixel text-[9px] sm:text-[10px] text-[#ff55a3] mb-2 sm:mb-5 shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
               <ArrowUp className="w-3.5 h-3.5 text-[#ffe600]" />
               <span>05m // ASCENDING GIRDER PILLARS ({altitudeMeters}m)</span>
@@ -1136,20 +1076,12 @@ export function DonkeyKongWorld() {
           </div>
         </div>
 
-        {/* TIER 2 (10m): DYNAMIC HIGH-SCORE BENCHMARKS */}
+        {/* TIER 2 (08m): DYNAMIC HIGH-SCORE BENCHMARKS */}
         <div
-          className={`absolute inset-0 z-20 flex justify-center pt-16 sm:pt-20 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform ${
-            tierOverflows[2] > 0 ? "items-start" : "items-center"
-          }`}
+          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-3 sm:px-8 overflow-hidden will-change-transform"
           style={getTierStyle(2)}
         >
-          <div
-            ref={(el) => {
-              tierInnerRefs.current[2] = el;
-            }}
-            style={getTierPanStyle(2)}
-            className="w-full max-w-5xl 2xl:max-w-6xl py-1"
-          >
+          <div className="w-full max-w-5xl 2xl:max-w-6xl py-1">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-5">
               <span className="inline-flex items-center gap-2 px-3 py-1 bg-[#06060b]/92 border-l-4 border-[#ffe600] font-pixel text-[9px] sm:text-[10px] text-[#ffe600] shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
                 <Trophy className="w-3.5 h-3.5" /> 10m // 2025 HIGH-SCORE BENCHMARKS
@@ -1192,20 +1124,12 @@ export function DonkeyKongWorld() {
           </div>
         </div>
 
-        {/* TIER 3 (15m): ORGANIZING SOCIETIES & CAMPUS ACCOMMODATION */}
+        {/* TIER 3 (12m): ORGANIZING SOCIETIES & CAMPUS ACCOMMODATION */}
         <div
-          className={`absolute inset-0 z-20 flex justify-center pt-16 sm:pt-20 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform ${
-            tierOverflows[3] > 0 ? "items-start" : "items-center"
-          }`}
+          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-3 sm:px-8 overflow-hidden will-change-transform"
           style={getTierStyle(3)}
         >
-          <div
-            ref={(el) => {
-              tierInnerRefs.current[3] = el;
-            }}
-            style={getTierPanStyle(3)}
-            className="w-full max-w-5xl 2xl:max-w-6xl py-1"
-          >
+          <div className="w-full max-w-5xl 2xl:max-w-6xl py-1">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-5 lg:gap-6">
               <div className="bg-[#06060b]/92 backdrop-blur-[2px] border-t-4 border-[#00e5ff] p-2.5 sm:p-4 lg:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
                 <p className="font-pixel text-[9px] sm:text-[10px] text-[#00e5ff] flex items-center gap-2 mb-1.5 sm:mb-3">
@@ -1245,97 +1169,87 @@ export function DonkeyKongWorld() {
           </div>
         </div>
 
-        {/* TIER 4 (18m): HOW TO REACH IIIT BHUBANESWAR & QUICK FAQS */}
+        {/* TIER 4 (16m): HOW TO REACH IIIT BHUBANESWAR */}
         <div
-          className={`absolute inset-0 z-20 flex justify-center pt-16 sm:pt-20 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform ${
-            tierOverflows[4] > 0 ? "items-start" : "items-center"
-          }`}
+          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-3 sm:px-8 overflow-hidden will-change-transform"
           style={getTierStyle(4)}
         >
-          <div
-            ref={(el) => {
-              tierInnerRefs.current[4] = el;
-            }}
-            style={getTierPanStyle(4)}
-            className="w-full max-w-5xl 2xl:max-w-6xl py-1"
-          >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-5 lg:gap-6">
-              <div className="bg-[#06060b]/95 backdrop-blur-[2px] border-2 border-[#ff55a3]/50 border-t-4 border-t-[#ff55a3] p-2.5 sm:p-4 lg:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
-                <p className="font-pixel text-[9px] sm:text-[11px] text-[#ffe600] mb-1.5 sm:mb-3 tracking-wide flex items-center gap-2">
-                  <Train className="w-4 h-4 text-[#ff55a3] shrink-0" />
-                  18m // HOW TO REACH IIIT BHUBANESWAR
-                </p>
-                <div className="space-y-1.5 sm:space-y-3">
-                  {ACCOMMODATION_INFO.travelModes.map((m, i) => (
-                    <div
-                      key={i}
-                      className="bg-white/[0.04] border border-white/10 border-l-4 border-l-[#ff55a3] p-2 sm:p-3"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-1.5 mb-0.5 sm:mb-1">
-                        <span className="font-pixel text-[9px] sm:text-[10px] text-[#ffe600] flex items-center gap-1.5">
-                          {i === 0 ? (
-                            <Train className="w-3.5 h-3.5 text-[#ff55a3]" />
-                          ) : (
-                            <Plane className="w-3.5 h-3.5 text-[#00e5ff]" />
-                          )}
-                          {m.type}
-                        </span>
-                        <span className="font-pixel text-[8px] sm:text-[9px] px-1.5 py-0.5 bg-[#ff55a3]/20 border border-[#ff55a3]/60 text-[#ff99c8]">
-                          {m.distance}
-                        </span>
-                      </div>
-                      <p className="font-pixel text-xs sm:text-sm text-white mb-0.5">{m.name}</p>
-                      <p className="font-vt323 text-lg sm:text-xl lg:text-2xl text-zinc-200 leading-tight sm:leading-snug">
-                        {m.instructions}
-                      </p>
+          <div className="w-full max-w-3xl py-1">
+            <div className="bg-[#06060b]/95 backdrop-blur-[2px] border-2 border-[#ff55a3]/50 border-t-4 border-t-[#ff55a3] p-4 sm:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
+              <p className="font-pixel text-[9px] sm:text-[11px] text-[#ffe600] mb-3 sm:mb-4 tracking-wide flex items-center gap-2">
+                <Train className="w-4 h-4 text-[#ff55a3] shrink-0" />
+                16m // HOW TO REACH IIIT BHUBANESWAR
+              </p>
+              <div className="space-y-3 sm:space-y-4">
+                {ACCOMMODATION_INFO.travelModes.map((m, i) => (
+                  <div
+                    key={i}
+                    className="bg-white/[0.04] border border-white/10 border-l-4 border-l-[#ff55a3] p-3 sm:p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                      <span className="font-pixel text-[9px] sm:text-[10px] text-[#ffe600] flex items-center gap-1.5">
+                        {i === 0 ? (
+                          <Train className="w-3.5 h-3.5 text-[#ff55a3]" />
+                        ) : (
+                          <Plane className="w-3.5 h-3.5 text-[#00e5ff]" />
+                        )}
+                        {m.type}
+                      </span>
+                      <span className="font-pixel text-[8px] sm:text-[9px] px-2 py-0.5 bg-[#ff55a3]/20 border border-[#ff55a3]/60 text-[#ff99c8]">
+                        {m.distance}
+                      </span>
                     </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="bg-[#06060b]/95 backdrop-blur-[2px] border-2 border-[#00e5ff]/50 border-t-4 border-t-[#00e5ff] p-2.5 sm:p-4 lg:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
-                <p className="font-pixel text-[9px] sm:text-[11px] text-[#00e5ff] flex items-center gap-2 mb-1.5 sm:mb-3 tracking-wide">
-                  <HelpCircle className="w-4 h-4 shrink-0" /> 20m // QUICK FAQS
-                </p>
-                <div className="space-y-1.5 sm:space-y-2.5">
-                  {ACCOMMODATION_INFO.faqs.map((faq, i) => (
-                    <div
-                      key={i}
-                      className="bg-white/[0.04] border border-white/10 border-l-4 border-l-[#00e5ff] p-2 sm:p-3"
-                    >
-                      <div className="flex items-start gap-1.5 sm:gap-2 mb-0.5">
-                        <span className="shrink-0 font-pixel text-[8px] px-1.5 py-0.5 bg-[#00e5ff]/20 border border-[#00e5ff]/60 text-[#00e5ff]">
-                          Q{i + 1}
-                        </span>
-                        <p className="font-pixel text-[9px] sm:text-[10px] text-[#00e5ff] leading-snug sm:leading-relaxed">
-                          {faq.q}
-                        </p>
-                      </div>
-                      <p className="font-vt323 text-lg sm:text-xl lg:text-2xl text-zinc-100 leading-tight sm:leading-snug pl-1">
-                        {faq.a}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+                    <p className="font-pixel text-xs sm:text-sm text-white mb-1">{m.name}</p>
+                    <p className="font-vt323 text-lg sm:text-xl lg:text-2xl text-zinc-200 leading-snug">
+                      {m.instructions}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
 
-        {/* TIER 5 (22m): CRT HIGHLIGHT REEL & ARCADE CARTRIDGE FILMSTRIP */}
+        {/* TIER 5 (20m): QUICK FAQS */}
         <div
-          className={`absolute inset-0 z-20 flex justify-center pt-16 sm:pt-20 pb-2 px-2.5 sm:px-8 overflow-hidden will-change-transform ${
-            tierOverflows[5] > 0 ? "items-start" : "items-center"
-          }`}
+          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-3 sm:px-8 overflow-hidden will-change-transform"
           style={getTierStyle(5)}
         >
-          <div
-            ref={(el) => {
-              tierInnerRefs.current[5] = el;
-            }}
-            style={getTierPanStyle(5)}
-            className="w-full max-w-5xl 2xl:max-w-6xl py-1"
-          >
+          <div className="w-full max-w-3xl py-1">
+            <div className="bg-[#06060b]/95 backdrop-blur-[2px] border-2 border-[#00e5ff]/50 border-t-4 border-t-[#00e5ff] p-4 sm:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
+              <p className="font-pixel text-[9px] sm:text-[11px] text-[#00e5ff] flex items-center gap-2 mb-3 sm:mb-4 tracking-wide">
+                <HelpCircle className="w-4 h-4 shrink-0" /> 20m // QUICK FAQS
+              </p>
+              <div className="space-y-2.5 sm:space-y-3.5">
+                {ACCOMMODATION_INFO.faqs.map((faq, i) => (
+                  <div
+                    key={i}
+                    className="bg-white/[0.04] border border-white/10 border-l-4 border-l-[#00e5ff] p-3 sm:p-4"
+                  >
+                    <div className="flex items-start gap-2 mb-1">
+                      <span className="shrink-0 font-pixel text-[8px] px-1.5 py-0.5 bg-[#00e5ff]/20 border border-[#00e5ff]/60 text-[#00e5ff]">
+                        Q{i + 1}
+                      </span>
+                      <p className="font-pixel text-[9px] sm:text-[10px] text-[#00e5ff] leading-relaxed">
+                        {faq.q}
+                      </p>
+                    </div>
+                    <p className="font-vt323 text-lg sm:text-xl lg:text-2xl text-zinc-100 leading-snug pl-1">
+                      {faq.a}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* TIER 6 (23m): CRT HIGHLIGHT REEL & ARCADE CARTRIDGE FILMSTRIP */}
+        <div
+          className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-3 sm:px-8 overflow-hidden will-change-transform"
+          style={getTierStyle(6)}
+        >
+          <div className="w-full max-w-5xl 2xl:max-w-6xl py-1">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-[clamp(0.4rem,1.2dvh,1rem)]">
               <span className="inline-flex items-center gap-2 px-3 py-1 sm:py-1.5 bg-[#06060b]/92 border-l-4 border-[#ff55a3] font-pixel text-[8px] sm:text-[9px] text-white shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
                 <Camera className="w-3.5 h-3.5 text-[#ffe600]" /> 22m // RETRO MEMORY HIGHLIGHTS
@@ -1412,10 +1326,10 @@ export function DonkeyKongWorld() {
           </div>
         </div>
 
-        {/* TIER 6 (25m): SUMMIT STAGE CLEAR & EXIT LADDER TO MERCH */}
+        {/* TIER 7 (25m): SUMMIT STAGE CLEAR & EXIT LADDER TO MERCH */}
         <div
           className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-3 sm:px-8 overflow-hidden will-change-transform"
-          style={getTierStyle(6)}
+          style={getTierStyle(7)}
         >
           <div className="flex flex-col items-center text-center p-3">
             <div className="px-4 py-1.5 bg-[#06060b]/92 border-2 border-[#00e5ff] font-pixel text-[10px] text-[#00e5ff] mb-4">
