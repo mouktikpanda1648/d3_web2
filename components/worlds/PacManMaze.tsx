@@ -1871,23 +1871,25 @@ export function PacManMaze() {
                       "repeating-linear-gradient(90deg, #ffff00 0px, #ffff00 14px, #ff007f 14px, #ff007f 28px, #00ffff 28px, #00ffff 42px)",
                   }}
                 />
-                <div className="flex items-center justify-between gap-3 pt-1">
-                  <div className="flex items-center gap-3 text-left">
-                    <svg viewBox="0 0 16 16" className="w-9 h-9 shrink-0 drop-shadow-[0_0_8px_rgba(255,255,0,0.8)]">
+                <div className="flex items-center justify-between gap-2 sm:gap-3 pt-1">
+                  <div className="flex items-center gap-2 sm:gap-3 text-left min-w-0">
+                    <svg viewBox="0 0 16 16" className="w-7 h-7 sm:w-9 sm:h-9 shrink-0 drop-shadow-[0_0_8px_rgba(255,255,0,0.8)]">
                       <path d="M8 8 L15 3 A8 8 0 1 0 15 13 Z" fill="#ffff00" />
                     </svg>
-                    <div>
-                      <p className="font-pac text-base sm:text-lg text-[#ffff00] tracking-wider leading-none whitespace-nowrap">
+                    <div className="min-w-0">
+                      <p className="font-pac text-sm sm:text-lg text-[#ffff00] tracking-wider leading-none whitespace-nowrap">
                         PLAY D³ PAC-MAN!
                       </p>
-                      <p className="font-pixel text-[7px] text-[#00ffff] mt-1.5 animate-pulse">
+                      <p className="font-pixel text-[6.5px] sm:text-[7px] text-[#00ffff] mt-1.5 animate-pulse">
                         EAT 8 POWER DOTS • TAP TO LAUNCH
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <MiniGhostBadge color="#ff0000" />
-                    <MiniGhostBadge color="#00ffff" />
+                    <span className="hidden min-[380px]:inline-flex">
+                      <MiniGhostBadge color="#00ffff" />
+                    </span>
                   </div>
                 </div>
               </button>
@@ -1896,12 +1898,12 @@ export function PacManMaze() {
             <div
               className={
                 mobileGameOpen
-                  ? "fixed inset-0 z-[90] bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-3 overflow-y-auto touch-none overscroll-none xl:static xl:inset-auto xl:bg-transparent xl:backdrop-blur-none xl:p-0 xl:w-full xl:overflow-visible"
+                  ? "fixed inset-0 z-[90] bg-black/95 backdrop-blur-md flex flex-col items-center p-3 overflow-y-auto touch-none overscroll-none xl:static xl:inset-auto xl:bg-transparent xl:backdrop-blur-none xl:p-0 xl:w-full xl:overflow-visible"
                   : "hidden xl:flex xl:flex-col xl:items-center w-full"
               }
             >
               {mobileGameOpen && (
-                <div className="xl:hidden w-full max-w-md flex items-center justify-between gap-2 mb-2 shrink-0">
+                <div className="xl:hidden w-full max-w-md flex items-center justify-between gap-2 mb-2 mt-auto shrink-0">
                   <span className="font-pixel text-[8px] text-[#00ffff]">
                     SWIPE ANYWHERE TO MOVE
                   </span>
@@ -1921,7 +1923,7 @@ export function PacManMaze() {
                 </div>
               )}
 
-              <div className="w-full max-w-md xl:max-w-none flex flex-col items-center gap-2 bg-black/90 border-4 border-[#2121ff] p-2.5 sm:p-4 rounded-xl shadow-[0_0_50px_rgba(33,33,255,0.45)]">
+              <div className="w-full max-w-md xl:max-w-none flex flex-col items-center gap-2 bg-black/90 border-4 border-[#2121ff] p-2.5 sm:p-4 rounded-xl shadow-[0_0_50px_rgba(33,33,255,0.45)] mb-auto xl:mb-0">
               {/* Top Arcade Scoreboard */}
               <div className="w-full flex items-center justify-between px-1 font-pixel text-[10px] sm:text-xs">
                 <div>
