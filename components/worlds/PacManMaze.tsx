@@ -2068,16 +2068,16 @@ export function PacManMaze() {
         </div>
       </div>
 
-      {/* CRAZY EXAGGERATED POWER-DOT SPOTLIGHT OVERLAY (Respects top navbar) */}
+      {/* CRAZY EXAGGERATED POWER-DOT SPOTLIGHT OVERLAY */}
       {powerPopupEvents && (
         <div
           onClick={() => dismissPowerPopupAndResume()}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
-          className="fixed inset-0 z-[112] bg-black/85 backdrop-blur-md flex items-start sm:items-center justify-center pt-16 pb-3 px-3 sm:px-4 overflow-y-auto cursor-pointer"
+          className="fixed inset-0 z-[112] bg-black/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 overflow-hidden cursor-pointer"
         >
           <div
-            className="my-auto w-full max-w-3xl bg-[#04061f] border-4 border-[#ffff00] p-3 sm:p-6 shadow-[0_0_70px_rgba(255,255,0,0.55),0_0_120px_rgba(255,0,127,0.35)] relative"
+            className="w-full max-w-3xl bg-[#04061f] border-4 border-[#ffff00] p-[clamp(0.5rem,1.8dvh,1.5rem)] shadow-[0_0_70px_rgba(255,255,0,0.55),0_0_120px_rgba(255,0,127,0.35)] relative overflow-hidden"
           >
             {/* Electric Diagonal Stripes Accent */}
             <div
@@ -2088,20 +2088,20 @@ export function PacManMaze() {
               }}
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2.5 sm:mb-4 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 mb-[clamp(0.35rem,1.4dvh,1rem)] pt-1">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-[#ffff00] animate-bounce" />
-                <span className="font-pac text-sm sm:text-2xl text-[#ffff00] drop-shadow-[0_0_10px_rgba(255,255,0,0.8)]">
+                <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-[#ffff00] animate-bounce shrink-0" />
+                <span className="font-pac text-[clamp(0.7rem,min(4vw,3dvh),1.5rem)] text-[#ffff00] drop-shadow-[0_0_10px_rgba(255,255,0,0.8)]">
                   POWER PELLET OVERDRIVE!!
                 </span>
               </div>
-              <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 bg-[#ff007f] text-white font-pixel text-[7px] sm:text-[8px] border border-white animate-pulse">
+              <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 bg-[#ff007f] text-white font-pixel text-[clamp(5.5px,min(2vw,1.2dvh),9px)] border border-white animate-pulse">
                 PAUSED // {powerPopupEvents.length} ARENAS
               </span>
             </div>
 
             <div
-              className={`grid grid-cols-1 gap-2.5 sm:gap-4 mb-2.5 sm:mb-5 ${
+              className={`grid grid-cols-1 gap-[clamp(0.3rem,1.2dvh,1rem)] mb-[clamp(0.35rem,1.4dvh,1.25rem)] ${
                 powerPopupEvents.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"
               }`}
             >
@@ -2111,33 +2111,33 @@ export function PacManMaze() {
                 return (
                   <div
                     key={ev.id}
-                    className="relative bg-black border-2 sm:border-4 p-2.5 sm:p-4 flex flex-col justify-between shadow-[4px_4px_0_#000] sm:shadow-[6px_6px_0_#000]"
+                    className="relative bg-black border-2 sm:border-4 p-[clamp(0.35rem,1.3dvh,1rem)] flex flex-col justify-between shadow-[4px_4px_0_#000] sm:shadow-[6px_6px_0_#000]"
                     style={{
                       borderColor: col,
                       transform: idx % 2 === 0 ? "rotate(-0.4deg)" : "rotate(0.4deg)",
                     }}
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-1 sm:mb-2">
+                      <div className="flex items-center justify-between gap-2 mb-[clamp(0.15rem,0.7dvh,0.5rem)]">
                         <span
-                          className="px-1.5 py-0.5 font-pixel text-[7px] sm:text-[8px] text-black font-bold"
+                          className="px-1.5 py-0.5 font-pixel text-[clamp(5.5px,min(2vw,1.2dvh),9px)] text-black font-bold"
                           style={{ backgroundColor: col }}
                         >
                           {ev.category}
                         </span>
                         <MiniGhostBadge color={col} />
                       </div>
-                      <h3 className="font-pixel text-[10px] sm:text-sm text-white mb-0.5 sm:mb-1.5">
+                      <h3 className="font-pixel text-[clamp(0.55rem,min(2.8vw,1.8dvh),0.95rem)] text-white mb-[clamp(0.15rem,0.5dvh,0.4rem)]">
                         {ev.title}
                       </h3>
                       <p
-                        className="font-pac text-xs sm:text-lg leading-snug mb-1 sm:mb-2"
+                        className="font-pac text-[clamp(0.6rem,min(3vw,2.1dvh),1.15rem)] leading-snug mb-[clamp(0.15rem,0.6dvh,0.5rem)]"
                         style={{ color: col }}
                       >
                         {hype?.line ?? ev.subtitle}
                       </p>
                     </div>
-                    <p className="font-vt323 text-base sm:text-xl text-zinc-100 leading-tight border-t border-white/15 pt-1 sm:pt-2 line-clamp-2 sm:line-clamp-none">
+                    <p className="font-vt323 text-[clamp(0.75rem,min(3.8vw,2.4dvh),1.3rem)] text-zinc-100 leading-tight border-t border-white/15 pt-[clamp(0.2rem,0.7dvh,0.5rem)] line-clamp-2 sm:line-clamp-none">
                       {hype?.shortDesc ?? ev.description}
                     </p>
                   </div>
@@ -2145,8 +2145,8 @@ export function PacManMaze() {
               })}
             </div>
 
-            <div className="text-center bg-[#0b1033] border-2 border-[#39ff14] py-1.5 sm:py-2.5 px-3">
-              <p className="font-pixel text-[7px] sm:text-[10px] text-[#39ff14] animate-pulse">
+            <div className="text-center bg-[#0b1033] border-2 border-[#39ff14] py-[clamp(0.25rem,0.9dvh,0.6rem)] px-3">
+              <p className="font-pixel text-[clamp(5.5px,min(2.2vw,1.3dvh),10px)] text-[#39ff14] animate-pulse">
                 ▶ TAP / PRESS ANY KEY TO RESUME!
               </p>
             </div>
@@ -2154,25 +2154,25 @@ export function PacManMaze() {
         </div>
       )}
 
-      {/* Craft N Code State Qualifier Modal — Pac-Man Maze Theme (Respects top navbar) */}
+      {/* Craft N Code State Qualifier Modal — Pac-Man Maze Theme */}
       {craftEvent && (
         <div
-          className="fixed inset-0 z-[115] flex items-start sm:items-center justify-center pt-18 sm:pt-20 pb-4 px-4 bg-black/90 backdrop-blur-md overflow-y-auto"
+          className="fixed inset-0 z-[115] flex items-center justify-center p-2.5 sm:p-5 bg-black/90 backdrop-blur-md overflow-hidden"
           onClick={() => setCraftEvent(null)}
         >
           <div
-            className="my-auto w-full max-w-xl bg-[#020312] border-4 border-[#2121ff] p-5 sm:p-6 max-h-[calc(100dvh-5.5rem)] sm:max-h-[calc(100dvh-6rem)] overflow-y-auto shadow-[0_0_55px_rgba(33,33,255,0.55),inset_0_0_24px_rgba(33,33,255,0.2)] relative"
+            className="w-full max-w-xl bg-[#020312] border-4 border-[#2121ff] p-[clamp(0.65rem,2dvh,1.5rem)] shadow-[0_0_55px_rgba(33,33,255,0.55),inset_0_0_24px_rgba(33,33,255,0.2)] relative overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Pac-Man Pellet Strip */}
-            <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-[#2121ff]">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-2 pb-[clamp(0.35rem,1.2dvh,0.75rem)] mb-[clamp(0.45rem,1.4dvh,1rem)] border-b-2 border-[#2121ff]">
+              <div className="flex items-center gap-2 min-w-0">
                 <MiniGhostBadge color="#00ffff" />
-                <div>
-                  <p className="font-pac text-base sm:text-lg text-[#ffff00] tracking-wider">
+                <div className="min-w-0">
+                  <p className="font-pac text-[clamp(0.75rem,min(4vw,2.6dvh),1.25rem)] text-[#ffff00] tracking-wider leading-tight">
                     WARP TUNNEL SELECT
                   </p>
-                  <p className="font-pixel text-[8px] text-[#00ffff]">
+                  <p className="font-pixel text-[clamp(5.5px,min(2vw,1.2dvh),9px)] text-[#00ffff]">
                     CRAFT N CODE &apos;26 {"//"} STATE QUALIFIERS
                   </p>
                 </div>
@@ -2180,21 +2180,21 @@ export function PacManMaze() {
               <button
                 type="button"
                 onClick={() => setCraftEvent(null)}
-                className="p-1.5 bg-black border-2 border-[#ff0000] hover:bg-[#ff0000]/20 text-[#ff0000] cursor-pointer"
+                className="p-1.5 bg-black border-2 border-[#ff0000] hover:bg-[#ff0000]/20 text-[#ff0000] cursor-pointer shrink-0"
                 aria-label="Close qualifier modal"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex items-center gap-2 mb-4 bg-black border border-[#2121ff]/70 px-3 py-2">
+            <div className="flex items-center gap-2 mb-[clamp(0.45rem,1.4dvh,1rem)] bg-black border border-[#2121ff]/70 px-3 py-[clamp(0.25rem,0.9dvh,0.5rem)]">
               <span className="w-2.5 h-2.5 rounded-full bg-[#ffff00] animate-ping shrink-0" />
-              <p className="font-vt323 text-xl text-[#ffb897]">
+              <p className="font-vt323 text-[clamp(0.85rem,min(4vw,2.6dvh),1.35rem)] text-[#ffb897] leading-tight">
                 READY! Choose your regional Unstop qualifier maze:
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-[clamp(0.35rem,1.1dvh,0.65rem)]">
               {craftEvent.stateRounds?.map((sr, idx) => {
                 const ghostCols = ["#ff0000", "#ffb8ff", "#00ffff", "#ffb852"];
                 const col = ghostCols[idx % ghostCols.length];
@@ -2205,7 +2205,7 @@ export function PacManMaze() {
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => playSfx("coin")}
-                    className="group p-3 bg-black border-2 border-[#2121ff] hover:border-[#ffff00] flex items-center justify-between font-pixel text-[9px] text-white shadow-[0_0_12px_rgba(33,33,255,0.25)] transition-colors"
+                    className="group p-[clamp(0.4rem,1.2dvh,0.75rem)] bg-black border-2 border-[#2121ff] hover:border-[#ffff00] flex items-center justify-between font-pixel text-[clamp(7px,min(2.4vw,1.5dvh),10px)] text-white shadow-[0_0_12px_rgba(33,33,255,0.25)] transition-colors"
                   >
                     <span className="flex items-center gap-2">
                       <span
@@ -2232,29 +2232,29 @@ export function PacManMaze() {
           CATEGORY_GHOST_COLORS[selectedEvent.category] ?? hype?.ghostColor ?? "#00ffff";
         return (
           <div
-            className="fixed inset-0 z-[115] flex items-start sm:items-center justify-center pt-18 sm:pt-20 pb-4 px-4 bg-black/88 backdrop-blur-md overflow-y-auto"
+            className="fixed inset-0 z-[115] flex items-center justify-center p-2.5 sm:p-5 bg-black/88 backdrop-blur-md overflow-hidden"
             onClick={() => setSelectedEvent(null)}
           >
             <div
-              className="my-auto w-full max-w-xl bg-[#020312] border-4 border-[#2121ff] p-5 sm:p-6 max-h-[calc(100dvh-5.5rem)] sm:max-h-[calc(100dvh-6rem)] overflow-y-auto shadow-[0_0_60px_rgba(33,33,255,0.6),inset_0_0_26px_rgba(33,33,255,0.22)] relative"
+              className="w-full max-w-xl bg-[#020312] border-4 border-[#2121ff] p-[clamp(0.6rem,2dvh,1.5rem)] shadow-[0_0_60px_rgba(33,33,255,0.6),inset_0_0_26px_rgba(33,33,255,0.22)] relative overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Pac-Man Maze Header Bar */}
-              <div className="flex items-center justify-between border-b-2 border-[#2121ff] pb-3 mb-4">
-                <div className="flex items-center gap-2.5">
-                  <div className={state.reducedMotion ? "" : "animate-bounce"}>
+              <div className="flex items-center justify-between border-b-2 border-[#2121ff] pb-[clamp(0.35rem,1.2dvh,0.75rem)] mb-[clamp(0.4rem,1.4dvh,1rem)]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className={state.reducedMotion ? "" : "animate-bounce shrink-0"}>
                     <MiniGhostBadge color={ghostColor} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span
-                      className="font-pixel text-[10px] sm:text-xs block uppercase"
+                      className="font-pixel text-[clamp(7px,min(2.6vw,1.6dvh),12px)] block uppercase truncate"
                       style={{ color: ghostColor }}
                     >
                       {selectedEvent.category}
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 shrink-0">
                   <div className="hidden sm:flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897]" />
                     <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897]" />
@@ -2272,37 +2272,37 @@ export function PacManMaze() {
               </div>
 
               {/* Event Title & Exaggerated Hype Banner */}
-              <h3 className="font-pac text-xl sm:text-2xl text-[#ffff00] mb-1 drop-shadow-[0_0_10px_rgba(255,255,0,0.45)]">
+              <h3 className="font-pac text-[clamp(0.95rem,min(5vw,3.4dvh),1.75rem)] text-[#ffff00] mb-1 drop-shadow-[0_0_10px_rgba(255,255,0,0.45)] leading-tight">
                 {selectedEvent.title}
               </h3>
-              <p className="font-pixel text-[9px] text-[#ffb8ff] mb-3">
+              <p className="font-pixel text-[clamp(6.5px,min(2.2vw,1.3dvh),10px)] text-[#ffb8ff] mb-[clamp(0.35rem,1.2dvh,0.75rem)]">
                 {selectedEvent.subtitle}
               </p>
 
               {hype && (
                 <div
-                  className="mb-3 px-3 py-2 bg-black border-2 font-pixel text-[9px] tracking-wide"
+                  className="mb-[clamp(0.35rem,1.2dvh,0.75rem)] px-[clamp(0.5rem,1.5vw,0.75rem)] py-[clamp(0.25rem,0.9dvh,0.5rem)] bg-black border-2 font-pixel text-[clamp(6px,min(2.2vw,1.3dvh),9.5px)] tracking-wide"
                   style={{ borderColor: ghostColor, color: ghostColor }}
                 >
                   ★ {hype.line}
                 </div>
               )}
 
-              <p className="font-vt323 text-xl text-[#ffb897] leading-snug mb-4 bg-black/70 border border-[#2121ff]/60 p-3">
+              <p className="font-vt323 text-[clamp(0.85rem,min(4.2vw,2.7dvh),1.35rem)] text-[#ffb897] leading-snug mb-[clamp(0.4rem,1.3dvh,1rem)] bg-black/70 border border-[#2121ff]/60 p-[clamp(0.4rem,1.2dvh,0.75rem)]">
                 {selectedEvent.description}
               </p>
 
               {/* Maze Telemetry Grid */}
-              <div className="grid grid-cols-2 gap-2.5 bg-black p-3 border-2 border-[#2121ff] font-vt323 text-lg text-white mb-4">
-                <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-[clamp(0.35rem,1dvh,0.65rem)] bg-black p-[clamp(0.4rem,1.2dvh,0.75rem)] border-2 border-[#2121ff] font-vt323 text-[clamp(0.85rem,min(4vw,2.5dvh),1.2rem)] text-white mb-[clamp(0.4rem,1.3dvh,1rem)]">
+                <div className="flex items-center justify-start gap-2">
                   <Calendar className="w-4 h-4 text-[#00ffff] shrink-0" />
                   <span>{selectedEvent.date}</span>
                 </div>
-                <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+                <div className="flex items-center justify-start gap-2">
                   <Clock className="w-4 h-4 text-[#ffff00] shrink-0" />
                   <span>{selectedEvent.time}</span>
                 </div>
-                <div className="flex items-center gap-2 col-span-2 border-t border-[#2121ff]/40 pt-2">
+                <div className="flex items-center justify-start gap-2 sm:col-span-2 border-t border-[#2121ff]/40 pt-1.5">
                   <MapPin className="w-4 h-4 text-[#ffb852] shrink-0" />
                   <span>{selectedEvent.venue}</span>
                 </div>
@@ -2310,11 +2310,11 @@ export function PacManMaze() {
 
               {/* What Awaits Pellet List */}
               {selectedEvent.whatAwaits.length > 0 && (
-                <div className="mb-4">
-                  <p className="font-pixel text-[8px] text-[#00ffff] mb-2">
+                <div className="mb-[clamp(0.35rem,1.2dvh,1rem)]">
+                  <p className="font-pixel text-[clamp(6px,min(2vw,1.2dvh),9px)] text-[#00ffff] mb-[clamp(0.2rem,0.8dvh,0.5rem)]">
                     BONUS FRUITS &amp; POWER-UPS:
                   </p>
-                  <ul className="space-y-1.5 font-vt323 text-xl text-zinc-100">
+                  <ul className="space-y-[clamp(0.15rem,0.6dvh,0.4rem)] font-vt323 text-[clamp(0.8rem,min(4vw,2.5dvh),1.25rem)] text-zinc-100 leading-tight">
                     {selectedEvent.whatAwaits.map((w) => (
                       <li key={w} className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-[#ffff00] shrink-0" />
@@ -2326,7 +2326,7 @@ export function PacManMaze() {
               )}
 
               {/* Back-and-forth Pac-Man Chomp Divider */}
-              <div className="relative h-5 mb-4 bg-black border-y border-[#2121ff]/60 overflow-hidden flex items-center justify-around px-3">
+              <div className="relative h-4 sm:h-5 mb-[clamp(0.4rem,1.2dvh,1rem)] bg-black border-y border-[#2121ff]/60 overflow-hidden flex items-center justify-around px-3">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897]/70" />
                 <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897]/70" />
                 <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897]/70" />
@@ -2350,13 +2350,13 @@ export function PacManMaze() {
                   <button
                     type="button"
                     onClick={() => handleCtaClick(selectedEvent)}
-                    className="flex-1 py-2.5 bg-[#ffff00] hover:bg-[#fde047] text-black font-pixel text-[9px] font-bold border-2 border-white shadow-[0_0_16px_rgba(255,255,0,0.45)] cursor-pointer"
+                    className="flex-1 px-3 py-[clamp(0.4rem,1.2dvh,0.65rem)] bg-[#ffff00] hover:bg-[#fde047] text-black font-pixel text-[clamp(7px,min(2.3vw,1.4dvh),10px)] font-bold border-2 border-white shadow-[0_0_16px_rgba(255,255,0,0.45)] cursor-pointer"
                   >
                     INSERT COIN // REGISTER ON UNSTOP
                   </button>
                 ) : (
-                  <span className="flex-1 py-2.5 bg-black text-[#ffb897] font-pixel text-[9px] border-2 border-[#2121ff] text-center flex items-center justify-center gap-1.5">
-                    <Lock className="w-3 h-3 text-[#ff0000]" /> REGISTRATION OPENING SOON
+                  <span className="flex-1 px-3 py-[clamp(0.4rem,1.2dvh,0.65rem)] bg-black text-[#ffb897] font-pixel text-[clamp(7px,min(2.3vw,1.4dvh),10px)] border-2 border-[#2121ff] text-center flex items-center justify-center gap-1.5">
+                    <Lock className="w-3 h-3 text-[#ff0000] shrink-0" /> REGISTRATION OPENING SOON
                   </span>
                 )}
                 {selectedEvent.rulebookLink && (
@@ -2364,9 +2364,9 @@ export function PacManMaze() {
                     href={selectedEvent.rulebookLink}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-3.5 py-2.5 bg-black border-2 border-[#00ffff] hover:bg-[#00ffff]/15 text-[#00ffff] font-pixel text-[9px] flex items-center gap-1.5"
+                    className="px-3.5 py-[clamp(0.4rem,1.2dvh,0.65rem)] bg-black border-2 border-[#00ffff] hover:bg-[#00ffff]/15 text-[#00ffff] font-pixel text-[clamp(7px,min(2.3vw,1.4dvh),10px)] flex items-center gap-1.5"
                   >
-                    <BookOpen className="w-3.5 h-3.5" /> RULEBOOK
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" /> RULEBOOK
                   </a>
                 )}
               </div>
@@ -2378,7 +2378,7 @@ export function PacManMaze() {
       {/* FULL-SCREEN CRAZY VICTORY CELEBRATION */}
       {showVictoryCelebration && (
         <div
-          className="fixed inset-0 z-[120] flex items-start sm:items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-sm overflow-y-auto"
+          className="fixed inset-0 z-[120] flex items-center justify-center p-2.5 sm:p-6 bg-black/90 backdrop-blur-sm overflow-hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Pac-Man Victory Celebration"
@@ -2407,36 +2407,36 @@ export function PacManMaze() {
             }}
           />
 
-          <div className="relative z-10 my-auto w-full max-w-2xl px-3 sm:px-6 py-4 text-center flex flex-col items-center gap-3 sm:gap-4 animate-bounce-once">
-            <div className="inline-flex items-center gap-2 border-2 border-[#00E5FF] bg-black/80 px-3 py-1.5 font-pixel text-[8px] sm:text-[10px] text-[#00E5FF] tracking-widest uppercase shadow-[0_0_20px_rgba(0,229,255,0.45)]">
+          <div className="relative z-10 w-full max-w-2xl px-2.5 sm:px-6 py-2 text-center flex flex-col items-center gap-[clamp(0.45rem,1.6dvh,1.1rem)] animate-bounce-once">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 border-2 border-[#00E5FF] bg-black/80 px-[clamp(0.5rem,2vw,0.9rem)] py-[clamp(0.25rem,0.8dvh,0.4rem)] font-pixel text-[clamp(6px,min(2.2vw,1.4dvh),11px)] text-[#00E5FF] tracking-widest uppercase shadow-[0_0_20px_rgba(0,229,255,0.45)]">
               <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FFD700] animate-bounce shrink-0" />
               <span>ACHIEVEMENT UNLOCKED: MAZE CHAMPION</span>
             </div>
 
-            <h2 className="font-pixel text-2xl sm:text-5xl md:text-6xl text-[#FFD700] tracking-wider drop-shadow-[0_0_24px_rgba(255,215,0,0.9),4px_4px_0_#000] animate-pulse">
+            <h2 className="font-pixel text-[clamp(1.1rem,min(7.5vw,6dvh),3.75rem)] text-[#FFD700] tracking-wider drop-shadow-[0_0_24px_rgba(255,215,0,0.9),4px_4px_0_#000] animate-pulse leading-tight">
               MAZE CLEARED!
             </h2>
 
-            <p className="font-vt323 text-xl sm:text-3xl md:text-4xl text-white leading-snug drop-shadow-[2px_2px_0_#000] max-w-xl">
+            <p className="font-vt323 text-[clamp(0.95rem,min(5vw,3.8dvh),2.25rem)] text-white leading-tight sm:leading-snug drop-shadow-[2px_2px_0_#000] max-w-xl">
               &ldquo;{victoryRoast}&rdquo;
             </p>
 
-            <p className="font-vt323 text-lg sm:text-2xl text-[#00E5FF] drop-shadow-[2px_2px_0_#000]">
+            <p className="font-vt323 text-[clamp(0.85rem,min(4.2vw,3dvh),1.65rem)] text-[#00E5FF] drop-shadow-[2px_2px_0_#000] leading-tight">
               Now close the maze and come dominate D³ Fest for real.
             </p>
 
-            <div className="inline-flex items-center gap-2 border-2 border-[#FFD700] bg-black/85 px-4 py-1.5 font-pixel text-[10px] sm:text-sm text-[#FFD700] shadow-[0_0_20px_rgba(255,215,0,0.5),3px_3px_0_#000]">
+            <div className="inline-flex items-center gap-2 border-2 border-[#FFD700] bg-black/85 px-[clamp(0.65rem,2vw,1rem)] py-[clamp(0.25rem,0.8dvh,0.4rem)] font-pixel text-[clamp(7.5px,min(2.6vw,1.7dvh),14px)] text-[#FFD700] shadow-[0_0_20px_rgba(255,215,0,0.5),3px_3px_0_#000]">
               +25 COINS AWARDED
             </div>
 
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-[clamp(0.5rem,2vw,1rem)] pb-1">
               <button
                 type="button"
                 onClick={() => {
                   setShowVictoryCelebration(false);
                   resetFullGame();
                 }}
-                className="px-5 py-2.5 sm:px-6 sm:py-3 bg-[#FFD700] hover:bg-[#ffe84d] text-black border-[3px] border-black font-pixel text-[10px] sm:text-xs shadow-[4px_4px_0_#FF007F] cursor-pointer active:translate-y-0.5"
+                className="px-[clamp(0.85rem,3vw,1.5rem)] py-[clamp(0.45rem,1.2dvh,0.75rem)] bg-[#FFD700] hover:bg-[#ffe84d] text-black border-[3px] border-black font-pixel text-[clamp(8px,min(2.6vw,1.6dvh),13px)] shadow-[4px_4px_0_#FF007F] cursor-pointer active:translate-y-0.5"
               >
                 PLAY AGAIN
               </button>
@@ -2450,7 +2450,7 @@ export function PacManMaze() {
                   setGameStarted(false);
                   if (gameRef.current) gameRef.current.paused = true;
                 }}
-                className="px-5 py-2.5 sm:px-6 sm:py-3 bg-[#12123b]/90 hover:bg-[#1e1e5a] text-[#00E5FF] border-[3px] border-[#00E5FF] font-pixel text-[10px] sm:text-xs shadow-[4px_4px_0_#000] cursor-pointer active:translate-y-0.5"
+                className="px-[clamp(0.85rem,3vw,1.5rem)] py-[clamp(0.45rem,1.2dvh,0.75rem)] bg-[#12123b]/90 hover:bg-[#1e1e5a] text-[#00E5FF] border-[3px] border-[#00E5FF] font-pixel text-[clamp(8px,min(2.6vw,1.6dvh),13px)] shadow-[4px_4px_0_#000] cursor-pointer active:translate-y-0.5"
               >
                 GO TO EVENTS
               </button>
