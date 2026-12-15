@@ -1183,45 +1183,30 @@ export function DonkeyKongWorld() {
           </div>
         </div>
 
-        {/* TIER 3 (12m): ORGANIZING SOCIETIES & CAMPUS ACCOMMODATION */}
+        {/* TIER 3 (12m): ORGANIZING SOCIETIES */}
         <div
           className="absolute inset-0 z-20 flex items-center justify-center pt-14 sm:pt-16 pb-2 px-3 sm:px-8 overflow-hidden will-change-transform"
           style={getTierStyle(3)}
         >
-          <div className="w-full max-w-5xl 2xl:max-w-6xl py-1">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-5 lg:gap-6">
-              <div className="bg-[#06060b]/92 backdrop-blur-[2px] border-t-4 border-[#00e5ff] p-2.5 sm:p-4 lg:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
-                <p className="font-pixel text-[9px] sm:text-[10px] text-[#00e5ff] flex items-center gap-2 mb-1.5 sm:mb-3">
-                  <Cpu className="w-4 h-4" /> 15m // ORGANIZING SOCIETIES
-                </p>
-                <div className="space-y-1.5 sm:space-y-3 font-vt323 text-lg sm:text-xl lg:text-2xl text-white leading-tight sm:leading-snug">
-                  <div className="flex items-start gap-2 border-l-2 border-[#00e5ff] pl-2.5 sm:pl-3">
-                    <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#00e5ff] shrink-0 mt-0.5 sm:mt-1" />
-                    <span>
-                      <strong className="text-[#00e5ff]">Technical Society (TechSoc)</strong> — Software hackathons,
-                      competitive programming &amp; web3 tracks.
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-2 border-l-2 border-[#ff55a3] pl-2.5 sm:pl-3">
-                    <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#ff55a3] shrink-0 mt-0.5 sm:mt-1" />
-                    <span>
-                      <strong className="text-[#ff55a3]">The Automation &amp; Robotics Society (TARS)</strong> — Combat bots,
-                      autonomous drones &amp; IoT showcases.
-                    </span>
-                  </div>
+          <div className="w-full max-w-3xl py-1">
+            <div className="bg-[#06060b]/92 backdrop-blur-[2px] border-t-4 border-[#00e5ff] p-3.5 sm:p-5 lg:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
+              <p className="font-pixel text-[9px] sm:text-[10px] text-[#00e5ff] flex items-center gap-2 mb-2 sm:mb-3">
+                <Cpu className="w-4 h-4" /> 15m // ORGANIZING SOCIETIES
+              </p>
+              <div className="space-y-2 sm:space-y-3 font-vt323 text-lg sm:text-xl lg:text-2xl text-white leading-tight sm:leading-snug">
+                <div className="flex items-start gap-2 border-l-2 border-[#00e5ff] pl-2.5 sm:pl-3">
+                  <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#00e5ff] shrink-0 mt-0.5 sm:mt-1" />
+                  <span>
+                    <strong className="text-[#00e5ff]">Technical Society (TechSoc)</strong> — Software hackathons,
+                    competitive programming &amp; web3 tracks.
+                  </span>
                 </div>
-              </div>
-
-              <div className="bg-[#06060b]/95 backdrop-blur-[2px] border border-white/10 border-t-4 border-t-[#ffe600] p-2.5 sm:p-4 lg:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
-                <p className="font-pixel text-[9px] sm:text-[10px] text-[#ffe600] flex items-center gap-2 mb-1.5 sm:mb-3 tracking-wide">
-                  <Bed className="w-4 h-4 shrink-0" /> 16m // CAMPUS ACCOMMODATION
-                </p>
-                <div className="space-y-1 sm:space-y-2.5 font-vt323 text-base sm:text-xl lg:text-2xl text-zinc-100 leading-tight sm:leading-snug">
-                  {ACCOMMODATION_INFO.facilities.map((f, i) => (
-                    <div key={i} className="border-b border-[#00e5ff]/25 pb-1 sm:pb-2 last:border-b-0 last:pb-0">
-                      <strong className="text-[#ffe600] tracking-wide">{f.title}:</strong> {f.desc}
-                    </div>
-                  ))}
+                <div className="flex items-start gap-2 border-l-2 border-[#ff55a3] pl-2.5 sm:pl-3">
+                  <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#ff55a3] shrink-0 mt-0.5 sm:mt-1" />
+                  <span>
+                    <strong className="text-[#ff55a3]">The Automation &amp; Robotics Society (TARS)</strong> — Combat bots,
+                    autonomous drones &amp; IoT showcases.
+                  </span>
                 </div>
               </div>
             </div>

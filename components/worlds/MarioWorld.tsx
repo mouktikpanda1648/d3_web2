@@ -1658,7 +1658,7 @@ export function MarioWorld() {
 
       {/* Bottom Controls */}
       <div className="fixed bottom-3 sm:bottom-4 left-3 right-3 sm:left-4 sm:right-4 z-40 flex items-center justify-between gap-2 pb-1 pointer-events-none">
-        <div className="flex items-center gap-1.5 pointer-events-auto">
+        <div className="hidden sm:flex items-center gap-1.5 pointer-events-auto">
           <button
             type="button"
             onClick={() => driveScrollBy(-360)}
@@ -1675,6 +1675,9 @@ export function MarioWorld() {
           >
             <ArrowRight className="w-4 h-4" />
           </button>
+        </div>
+        <div className="flex sm:hidden items-center px-2 py-1 bg-black/75 border border-white/30 text-[10px] font-mono font-bold tracking-wider text-white/85 uppercase pointer-events-none">
+          SCROLL TO MOVE
         </div>
 
         <button
