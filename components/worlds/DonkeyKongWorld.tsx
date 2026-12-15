@@ -634,14 +634,6 @@ export function DonkeyKongWorld() {
   }, []);
 
   useEffect(() => {
-    if (state.reducedMotion) return;
-    const t = window.setInterval(() => {
-      setFeaturedGalleryIdx((i) => (i + 1) % GALLERY_IMAGES.length);
-    }, 3500);
-    return () => window.clearInterval(t);
-  }, [state.reducedMotion]);
-
-  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
@@ -969,10 +961,8 @@ export function DonkeyKongWorld() {
     const idx =
       ((rawIdx % GALLERY_IMAGES.length) + GALLERY_IMAGES.length) %
       GALLERY_IMAGES.length;
-    if (idx !== lastSyncedGalleryIdxRef.current) {
-      lastSyncedGalleryIdxRef.current = idx;
-      setFeaturedGalleryIdx(idx);
-    }
+    lastSyncedGalleryIdxRef.current = idx;
+    setFeaturedGalleryIdx((prev) => (prev === idx ? prev : idx));
   }, []);
 
   useEffect(() => {
