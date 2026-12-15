@@ -948,7 +948,8 @@ export function DonkeyKongWorld() {
     return () => window.clearInterval(id);
   }, [state.reducedMotion, lightboxImg]);
 
-  // Single-row endless marquee for Tier 6 on compact/mobile screens (synced 1:1 with slideshow order)
+  // Single-row endless marquee for Tier 6 on compact/mobile screens (synced 1:1 with central photo)
+  const galleryViewportRef = useRef<HTMLDivElement | null>(null);
   const galleryTrackRef = useRef<HTMLDivElement | null>(null);
   const galleryOffsetRef = useRef(0);
   const galleryTouchXRef = useRef<number | null>(null);
@@ -958,11 +959,13 @@ export function DonkeyKongWorld() {
 
   const syncSlideshowToMarquee = useCallback(() => {
     const el = galleryTrackRef.current;
-    if (!el || el.scrollWidth === 0) return;
+    const vp = galleryViewportRef.current;
+    if (!el || !vp || el.scrollWidth === 0 || vp.clientWidth === 0) return;
     const half = el.scrollWidth / 2;
     const cardStep = half / GALLERY_IMAGES.length;
     if (cardStep <= 0) return;
-    const rawIdx = Math.floor((-galleryOffsetRef.current + cardStep * 0.35) / cardStep);
+    const centerX = -galleryOffsetRef.current + vp.clientWidth / 2;
+    const rawIdx = Math.floor(centerX / cardStep);
     const idx =
       ((rawIdx % GALLERY_IMAGES.length) + GALLERY_IMAGES.length) %
       GALLERY_IMAGES.length;
@@ -1394,6 +1397,7 @@ export function DonkeyKongWorld() {
 
               {/* Compact / Mobile (< lg): 1-row endless bidirectional swipable marquee strip */}
               <div
+                ref={galleryViewportRef}
                 className="lg:hidden w-full overflow-hidden py-1.5 touch-pan-y select-none cursor-grab active:cursor-grabbing"
                 onTouchStart={(e) => {
                   galleryPausedRef.current = true;
