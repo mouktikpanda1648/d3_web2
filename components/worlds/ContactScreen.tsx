@@ -73,7 +73,7 @@ export function ContactScreen() {
 
     if (!serviceId || !templateId || !publicKey) {
       setSubmitError(
-        "EmailJS is not configured yet. Please add the EmailJS keys in .env.local."
+        "Service temporarily unavailable — we are working to fix it. Please reach out via email or phone above."
       );
       return;
     }
