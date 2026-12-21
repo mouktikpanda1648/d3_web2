@@ -1769,7 +1769,7 @@ export function PacManMaze() {
       bottomEvents.map((ev, idx) => (
         <div
           key={ev.id}
-          className="w-full sm:basis-[calc(50%-0.375rem)] sm:max-w-[calc(50%-0.375rem)] md:basis-[calc(33.333%-0.5rem)] md:max-w-[360px] lg:basis-[calc(25%-0.5625rem)] lg:max-w-[380px] grow flex"
+          className="w-full sm:w-auto sm:basis-[calc(50%-0.375rem)] sm:max-w-[calc(50%-0.375rem)] md:basis-[calc(33.333%-0.5rem)] md:max-w-[360px] lg:basis-[calc(25%-0.5625rem)] lg:max-w-[400px] grow flex"
         >
           <div className="w-full flex [&>*]:w-full">
             {renderPacManCard(ev, idx + 8)}
@@ -1777,6 +1777,20 @@ export function PacManMaze() {
         </div>
       )),
     [bottomEvents, renderPacManCard]
+  );
+  const allCompactCards = useMemo(
+    () =>
+      filteredEvents.map((ev, idx) => (
+        <div
+          key={ev.id}
+          className="w-full sm:w-auto sm:basis-[calc(50%-0.375rem)] sm:max-w-[calc(50%-0.375rem)] md:basis-[calc(33.333%-0.5rem)] md:max-w-[360px] lg:basis-[calc(25%-0.5625rem)] lg:max-w-[380px] grow flex"
+        >
+          <div className="w-full flex [&>*]:w-full">
+            {renderPacManCard(ev, idx)}
+          </div>
+        </div>
+      )),
+    [filteredEvents, renderPacManCard]
   );
 
   return (
@@ -1879,24 +1893,17 @@ export function PacManMaze() {
         </div>
 
         <div className="flex flex-col">
-          {/* ONE ROW OF EVENTS DIRECTLY ABOVE THE GAME (Below game on mobile) */}
+          {/* ONE ROW OF EVENTS DIRECTLY ABOVE THE GAME (Desktop xl+ only) */}
           {topRowEvents.length > 0 && (
-            <div className="order-2 xl:order-1 flex flex-wrap justify-center gap-3 mb-6">
-              {topRowCards.map((card, i) => (
-                <div
-                  key={topRowEvents[i].id}
-                  className="w-full sm:basis-[calc(50%-0.375rem)] sm:max-w-[calc(50%-0.375rem)] md:basis-[calc(33.333%-0.5rem)] md:max-w-[360px] lg:basis-[calc(25%-0.5625rem)] lg:max-w-[380px] grow flex [&>*]:w-full"
-                >
-                  {card}
-                </div>
-              ))}
+            <div className="hidden xl:grid xl:grid-cols-4 gap-3 mb-6">
+              {topRowCards}
             </div>
           )}
 
-          {/* MIDDLE ROW: LEFT EVENTS (2) + CENTERED PAC-MAN (HEIGHT OF 2 CARDS) + RIGHT EVENTS (2) */}
-          <div className="order-1 xl:order-2 grid grid-cols-1 xl:grid-cols-12 gap-4 items-center mb-6">
-          {/* Left Column (2 Events) */}
-          <div className="xl:col-span-3 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-3 order-2 xl:order-1">
+          {/* MIDDLE ROW: LEFT EVENTS (2) + CENTERED PAC-MAN + RIGHT EVENTS (2) */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-center mb-6">
+          {/* Left Column (2 Events, Desktop xl+ only) */}
+          <div className="hidden xl:grid xl:col-span-3 xl:grid-cols-1 gap-3 xl:order-1">
             {leftCards}
           </div>
 
@@ -2074,16 +2081,23 @@ export function PacManMaze() {
             </div>
           </div>
 
-          {/* Right Column (2 Events) */}
-          <div className="xl:col-span-3 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-3 order-3">
+          {/* Right Column (2 Events, Desktop xl+ only) */}
+          <div className="hidden xl:grid xl:col-span-3 xl:grid-cols-1 gap-3 xl:order-3">
             {rightCards}
           </div>
         </div>
         </div>
 
-        {/* BOTTOM EVENTS: RESPONSIVE 4/3/2/1 COLUMNS WITH CENTERED, SLIGHTLY WIDER LEFTOVER ROWS */}
+        {/* COMPACT (< xl): ALL EVENTS IN UNIFIED RESPONSIVE 1/2/3/4-COLUMN CENTERED FLEX GRID */}
+        {filteredEvents.length > 0 && (
+          <div className="xl:hidden flex flex-wrap justify-center gap-3 mb-10">
+            {allCompactCards}
+          </div>
+        )}
+
+        {/* DESKTOP (xl+): BOTTOM EVENTS IN 4 + 4 + 2 CENTERED (WIDER LEFTOVER 2) */}
         {bottomEvents.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-3 mb-10">
+          <div className="hidden xl:flex flex-wrap justify-center gap-3 mb-10">
             {bottomCards}
           </div>
         )}
