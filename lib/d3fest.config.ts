@@ -13,6 +13,7 @@ export interface EventItem {
   date: string; // Default: "TBA"
   time: string; // Default: "TBA"
   venue: string; // Default: "TBA"
+  prize?: string; // Default: "TBA"
   unstopLink?: string; // Optional Unstop URL; if missing/empty => "COMING SOON"
   stateRounds?: StateRound[]; // Specific to Craft N Code multi-state hackathon
   whatAwaits: string[];
@@ -55,9 +56,10 @@ export const FEST_CONFIG = {
       subtitle: "NATIONAL HACKATHON",
       category: "Tech events",
       description: "Gear up for the ultimate National level Hackathon! 24-hour non-stop hackathon inviting brilliant minds nationwide to build creative solutions and solve real-world challenges.",
-      date: "TBA",
+      date: "5-6 Feb 2027",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
+      prize: "₹50,000",
       teamFormat: "2 - 4 Members",
       rulebookLink: "https://drive.google.com/file/d/1iyiSNVeNCb1sEuLReG3oIY8hC8bFBZ0u/view",
       stateRounds: [
@@ -94,9 +96,10 @@ export const FEST_CONFIG = {
       subtitle: "1V1 CODING BATTLE",
       category: "Tech events",
       description: "ICPC-inspired programming tournament where coders face off in intense algorithmic challenges. Real-time elimination format testing coding speed, precision, and edge-case handling.",
-      date: "TBA",
+      date: "7 Feb 2027",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
+      prize: "₹30,000",
       teamFormat: "Teams / Solo",
       unstopLink: "https://unstop.com/hackathons/code-kombat-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhubane-1848744",
       rulebookLink: "https://drive.google.com/file/d/1iyiSNVeNCb1sEuLReG3oIY8hC8bFBZ0u/view",
@@ -117,7 +120,7 @@ export const FEST_CONFIG = {
       description: "Curated exhibition where local startups, research labs, and student innovators showcase cutting-edge technology products and live prototypes to a nationwide audience.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
       teamFormat: "1 - 5 Members (Startups / Teams)",
       unstopLink: "",
       rulebookLink: "https://drive.google.com/file/d/1iyiSNVeNCb1sEuLReG3oIY8hC8bFBZ0u/view",
@@ -136,9 +139,10 @@ export const FEST_CONFIG = {
       subtitle: "CYBERSEC DEFENSE BATTLE",
       category: "Tech events",
       description: "Demonstrate cybersecurity expertise in defending digital assets and combating national security threats, financial fraud, vulnerability exploitation, and cyberattacks.",
-      date: "TBA",
+      date: "5-7 Feb 2027",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
+      prize: "₹15,000",
       teamFormat: "1 - 3 Members",
       unstopLink: "https://unstop.com/hackathons/ctf-arena-international-institute-of-information-technology-iiit-bhubaneswar-1742226",
       whatAwaits: [
@@ -158,7 +162,7 @@ export const FEST_CONFIG = {
       description: "Transform complex problem statements into intuitive, accessible, and aesthetically compelling UI/UX solutions emphasizing usability, accessibility, and design thinking.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
       teamFormat: "1 - 2 Members",
       unstopLink: "",
       whatAwaits: [
@@ -176,9 +180,10 @@ export const FEST_CONFIG = {
       subtitle: "NATIONAL QUANT FINANCE CHALLENGE",
       category: "Tech events",
       description: "National quantitative finance competition where teams apply mathematical modeling, statistics, and low-latency coding to price assets, manage risk, and build automated trading strategies.",
-      date: "TBA",
+      date: "7 Feb 2027",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
+      prize: "₹15,000",
       teamFormat: "1 - 3 Members",
       unstopLink: "https://unstop.com/hackathons/quantfest-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhubanesw-1868952",
       whatAwaits: [
@@ -198,9 +203,10 @@ export const FEST_CONFIG = {
       subtitle: "ROBOSOCCER CHAMPIONSHIP",
       category: "Robotics (Tars) events",
       description: "Adrenaline-charged RoboSoccer challenge where teams operate custom bots to dribble, pass, and score on a mini soccer field. Agility and engineering decide the victor.",
-      date: "TBA",
+      date: "6 Feb 2027",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
+      prize: "₹15,000",
       teamFormat: "2 - 4 Members",
       unstopLink: "https://unstop.com/competitions/botbowl-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhubanesw-1868685",
       whatAwaits: [
@@ -218,9 +224,10 @@ export const FEST_CONFIG = {
       subtitle: "HIGH-SPEED DRONE RACING",
       category: "Robotics (Tars) events",
       description: "Navigate high-speed aerial obstacle courses where surgical precision meets throttle control. Dominate the skies in thrilling competitive heats.",
-      date: "TBA",
+      date: "6 Feb 2027",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
+      prize: "₹20,000",
       teamFormat: "1 - 3 Pilots",
       unstopLink: "https://unstop.com/competitions/flytron-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhubanesw-1868990",
       whatAwaits: [
@@ -238,9 +245,10 @@ export const FEST_CONFIG = {
       subtitle: "ALL-TERRAIN ENDURANCE RUSH",
       category: "Robotics (Tars) events",
       description: "Navigate mobile robots through rugged multi-surface tracks featuring gravel, sand, turf, and steep slopes with maximum stability and record time.",
-      date: "TBA",
+      date: "5 Feb 2027",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
+      prize: "₹15,000",
       teamFormat: "2 - 4 Members",
       unstopLink: "https://unstop.com/competitions/robo-rash-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhubane-1868840",
       whatAwaits: [
@@ -260,7 +268,7 @@ export const FEST_CONFIG = {
       description: "Deploy robotic explorers into simulated disaster zones to traverse rubble, detect metallic hazards, locate hidden resources, and identify signs of human life.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
       teamFormat: "2 - 4 Members",
       unstopLink: "",
       whatAwaits: [
@@ -278,9 +286,10 @@ export const FEST_CONFIG = {
       subtitle: "HARDWARE & PROTOTYPE SPRINT",
       category: "Robotics (Tars) events",
       description: "A race against time to turn bold ideas into working solutions. Brainstorm, design, prototype, and present working electronics, software, or automation systems.",
-      date: "TBA",
+      date: "6-7 Feb 2027",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
+      prize: "₹25,000",
       teamFormat: "2 - 5 Members",
       unstopLink: "https://unstop.com/competitions/buildathon-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhuban-1867885",
       whatAwaits: [
@@ -300,7 +309,7 @@ export const FEST_CONFIG = {
       description: "An immersive zone where technology comes alive. Explore interactive demos, live robotics showcases, and hands-on automation experiences built by The Automation & Robotics Society.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
       teamFormat: "Open to All",
       unstopLink: "",
       whatAwaits: [
@@ -322,7 +331,7 @@ export const FEST_CONFIG = {
       description: "Engage in hands-on learning with top industry experts covering Artificial Intelligence (AI), Blockchain, Web3, Augmented Reality (AR), and Virtual Reality (VR).",
       date: "TBA",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
       teamFormat: "Solo",
       unstopLink: "",
       whatAwaits: [
@@ -342,7 +351,7 @@ export const FEST_CONFIG = {
       description: "Leading industry visionaries and tech innovators dive into the latest breakthrough trends, sparking new ideas, expanding horizons, and shaping the future.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
       teamFormat: "Open to All",
       unstopLink: "",
       whatAwaits: [
@@ -362,7 +371,7 @@ export const FEST_CONFIG = {
       description: "Comprehensive hands-on workshop presented by The Automation and Robotics Society on Embedded Systems, IoT, RPA, Computer Vision, and Autonomous Navigation.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
       teamFormat: "Solo / Duo",
       unstopLink: "",
       whatAwaits: [
@@ -384,7 +393,7 @@ export const FEST_CONFIG = {
       description: "The official inauguration ceremony of D³ Fest 2026, unveiling 4 days of arcade engineering, special keynote announcements, and festivities.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
       teamFormat: "All Delegates",
       unstopLink: "",
       whatAwaits: [
@@ -404,7 +413,7 @@ export const FEST_CONFIG = {
       description: "An inspiring retro retrospective and community celebration honoring tech evolution, student projects, and the timeless 80s arcade culture.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
       teamFormat: "All Attendees",
       unstopLink: "",
       whatAwaits: [
@@ -424,7 +433,7 @@ export const FEST_CONFIG = {
       description: "Summing up the fest with the announcement of the Grand Surprise, awards gala for tournament champions, and the official closing celebration.",
       date: "TBA",
       time: "TBA",
-      venue: "TBA",
+      venue: "IIIT BBSR",
       teamFormat: "All Participants",
       unstopLink: "",
       whatAwaits: [

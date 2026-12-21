@@ -2153,7 +2153,7 @@ export function PacManMaze() {
       {/* Craft N Code State Qualifier Modal — Pac-Man Maze Theme */}
       {craftEvent && (
         <div
-          className="fixed inset-0 z-[115] flex justify-center p-2.5 sm:p-5 bg-black/90 backdrop-blur-md overflow-y-auto overflow-x-hidden"
+          className="fixed inset-0 z-[125] flex justify-center p-2.5 sm:p-5 bg-black/90 backdrop-blur-md overflow-y-auto overflow-x-hidden"
           onClick={() => setCraftEvent(null)}
         >
           <div
@@ -2288,19 +2288,19 @@ export function PacManMaze() {
                 {selectedEvent.description}
               </p>
 
-              {/* Maze Telemetry Grid */}
+              {/* Maze Telemetry Grid: Venue & Date on first line, Prize centered on second line */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-[clamp(0.35rem,1dvh,0.65rem)] bg-black p-[clamp(0.4rem,1.2dvh,0.75rem)] border-2 border-[#2121ff] font-vt323 text-[clamp(0.85rem,min(4vw,2.5dvh),1.2rem)] text-white mb-[clamp(0.4rem,1.3dvh,1rem)]">
+                <div className="flex items-center justify-start gap-2">
+                  <MapPin className="w-4 h-4 text-[#ffb852] shrink-0" />
+                  <span>{selectedEvent.venue}</span>
+                </div>
                 <div className="flex items-center justify-start gap-2">
                   <Calendar className="w-4 h-4 text-[#00ffff] shrink-0" />
                   <span>{selectedEvent.date}</span>
                 </div>
-                <div className="flex items-center justify-start gap-2">
-                  <Clock className="w-4 h-4 text-[#ffff00] shrink-0" />
-                  <span>{selectedEvent.time}</span>
-                </div>
-                <div className="flex items-center justify-start gap-2 sm:col-span-2 border-t border-[#2121ff]/40 pt-1.5">
-                  <MapPin className="w-4 h-4 text-[#ffb852] shrink-0" />
-                  <span>{selectedEvent.venue}</span>
+                <div className="flex items-center justify-center gap-2 sm:col-span-2 border-t border-[#2121ff]/40 pt-1.5 text-center">
+                  <Trophy className="w-4 h-4 text-[#ffff00] shrink-0" />
+                  <span>Prize: {selectedEvent.prize || "TBA"}</span>
                 </div>
               </div>
 
