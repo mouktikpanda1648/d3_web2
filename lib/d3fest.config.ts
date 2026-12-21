@@ -76,7 +76,8 @@ export const FEST_CONFIG = {
         { state: "Rajasthan", link: "https://unstop.com/hackathons/craft-n-code-rajasthan-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-i-1730314" },
         { state: "Karnataka", link: "https://unstop.com/hackathons/craft-n-code-karnataka-international-institute-of-information-technology-iiit-bhubaneswar-1745762" },
         { state: "Uttar Pradesh", link: "https://unstop.com/hackathons/craft-n-code-up-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhu-1730325" },
-        { state: "Maharashtra", link: "https://unstop.com/hackathons/craft-n-code-maharashtra-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-1747120" }
+        { state: "Maharashtra", link: "https://unstop.com/hackathons/craft-n-code-maharashtra-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-1747120" },
+        { state: "IIT-M BS", link: "https://unstop.com/hackathons/craft-n-code-iit-m-bs-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-ii-1868505" }
       ],
       whatAwaits: [
         "24 Hours Non-Stop Coding",
@@ -168,11 +169,31 @@ export const FEST_CONFIG = {
       ],
       bannerBadge: "DESIGN SPRINT!"
     },
+    {
+      id: "quantfest",
+      level: "LEVEL 06",
+      title: "QUANTFEST",
+      subtitle: "NATIONAL QUANT FINANCE CHALLENGE",
+      category: "Tech events",
+      description: "National quantitative finance competition where teams apply mathematical modeling, statistics, and low-latency coding to price assets, manage risk, and build automated trading strategies.",
+      date: "TBA",
+      time: "TBA",
+      venue: "TBA",
+      teamFormat: "1 - 3 Members",
+      unstopLink: "https://unstop.com/hackathons/quantfest-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhubanesw-1868952",
+      whatAwaits: [
+        "48-Hour OHLCV Backtesting Round",
+        "6-Hour Live Market Trading Finale",
+        "Sharpe, Alpha & Drawdown Scoring",
+        "₹15,000 Cash Prize Pool"
+      ],
+      bannerBadge: "ALGO TRADING ARENA!"
+    },
 
     // ----------------- ROBOTICS EVENTS (TARS) -----------------
     {
       id: "bot-bowl",
-      level: "LEVEL 06",
+      level: "LEVEL 07",
       title: "BOT BOWL",
       subtitle: "ROBOSOCCER CHAMPIONSHIP",
       category: "Robotics (Tars) events",
@@ -181,7 +202,7 @@ export const FEST_CONFIG = {
       time: "TBA",
       venue: "TBA",
       teamFormat: "2 - 4 Members",
-      unstopLink: "",
+      unstopLink: "https://unstop.com/competitions/botbowl-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhubanesw-1868685",
       whatAwaits: [
         "Fast-Paced Soccer Duels",
         "Tactical Bot Maneuvers",
@@ -192,7 +213,7 @@ export const FEST_CONFIG = {
     },
     {
       id: "flytron",
-      level: "LEVEL 07",
+      level: "LEVEL 08",
       title: "FLYTRON",
       subtitle: "HIGH-SPEED DRONE RACING",
       category: "Robotics (Tars) events",
@@ -201,7 +222,7 @@ export const FEST_CONFIG = {
       time: "TBA",
       venue: "TBA",
       teamFormat: "1 - 3 Pilots",
-      unstopLink: "",
+      unstopLink: "https://unstop.com/competitions/flytron-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhubanesw-1868990",
       whatAwaits: [
         "Acrobatic Air Gates",
         "Precision Throttle Control",
@@ -212,7 +233,7 @@ export const FEST_CONFIG = {
     },
     {
       id: "robo-rash",
-      level: "LEVEL 08",
+      level: "LEVEL 09",
       title: "ROBO RASH",
       subtitle: "ALL-TERRAIN ENDURANCE RUSH",
       category: "Robotics (Tars) events",
@@ -221,7 +242,7 @@ export const FEST_CONFIG = {
       time: "TBA",
       venue: "TBA",
       teamFormat: "2 - 4 Members",
-      unstopLink: "",
+      unstopLink: "https://unstop.com/competitions/robo-rash-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhubane-1868840",
       whatAwaits: [
         "Multi-Surface Terrain Tracks",
         "Steep Incline Challenges",
@@ -232,7 +253,7 @@ export const FEST_CONFIG = {
     },
     {
       id: "ground-zero",
-      level: "LEVEL 09",
+      level: "LEVEL 10",
       title: "GROUND ZERO",
       subtitle: "DISASTER DETECTION QUEST",
       category: "Robotics (Tars) events",
@@ -252,7 +273,7 @@ export const FEST_CONFIG = {
     },
     {
       id: "buildathon",
-      level: "LEVEL 10",
+      level: "LEVEL 11",
       title: "BUILDATHON",
       subtitle: "HARDWARE & PROTOTYPE SPRINT",
       category: "Robotics (Tars) events",
@@ -261,7 +282,7 @@ export const FEST_CONFIG = {
       time: "TBA",
       venue: "TBA",
       teamFormat: "2 - 5 Members",
-      unstopLink: "",
+      unstopLink: "https://unstop.com/competitions/buildathon-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhuban-1867885",
       whatAwaits: [
         "12-Hour Hardware Sprint",
         "Rapid Circuit Prototyping",
@@ -272,7 +293,7 @@ export const FEST_CONFIG = {
     },
     {
       id: "experience-center",
-      level: "LEVEL 11",
+      level: "LEVEL 12",
       title: "EXPERIENCE CENTER",
       subtitle: "STEP IN. EXPERIENCE THE FUTURE.",
       category: "Robotics (Tars) events",
@@ -294,7 +315,7 @@ export const FEST_CONFIG = {
     // ----------------- WORKSHOPS & TALKS -----------------
     {
       id: "workshop-exe",
-      level: "LEVEL 12",
+      level: "LEVEL 13",
       title: "WORKSHOP.EXE",
       subtitle: "MASTERCLASS IN FUTURE TECH",
       category: "Workshops & Tech Talk",
@@ -314,7 +335,7 @@ export const FEST_CONFIG = {
     },
     {
       id: "dev-dialogue",
-      level: "LEVEL 13",
+      level: "LEVEL 14",
       title: "DEV DIALOGUE",
       subtitle: "INSPIRATIONAL TECH TALK",
       category: "Workshops & Tech Talk",
@@ -334,7 +355,7 @@ export const FEST_CONFIG = {
     },
     {
       id: "mechlab-io",
-      level: "LEVEL 14",
+      level: "LEVEL 15",
       title: "MECHLAB.IO",
       subtitle: "EMBEDDED & AUTONOMOUS SYSTEMS",
       category: "Workshops & Tech Talk",
@@ -356,7 +377,7 @@ export const FEST_CONFIG = {
     // ----------------- CEREMONIES -----------------
     {
       id: "welcoming-ceremony",
-      level: "LEVEL 15",
+      level: "LEVEL 16",
       title: "WELCOMING CEREMONY",
       subtitle: "GRAND INAUGURATION",
       category: "Ceremonies",
@@ -376,7 +397,7 @@ export const FEST_CONFIG = {
     },
     {
       id: "bits-of-past",
-      level: "LEVEL 16",
+      level: "LEVEL 17",
       title: "BITS OF PAST",
       subtitle: "RETRO COMMUNITY CELEBRATION",
       category: "Ceremonies",
@@ -396,7 +417,7 @@ export const FEST_CONFIG = {
     },
     {
       id: "closing-ceremony",
-      level: "LEVEL 17",
+      level: "LEVEL 18",
       title: "CLOSING CEREMONY",
       subtitle: "AWARDS GALA & GRAND SURPRISE",
       category: "Ceremonies",

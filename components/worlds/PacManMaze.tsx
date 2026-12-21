@@ -1155,13 +1155,15 @@ export function PacManMaze() {
               }
             });
 
-            // PAUSE GAME & SHOW 2 EXAGGERATED EVENTS (AND 3 ON THE 8TH DOT TO COVER ALL 17)!
+            // PAUSE GAME & SHOW EXAGGERATED EVENTS ACROSS ALL 8 POWER DOTS TO COVER ALL 18 EVENTS!
             const batchIdx = powerBatchRef.current % 8;
             powerBatchRef.current += 1;
             const pair =
-              batchIdx < 7
+              batchIdx < 6
                 ? FEST_CONFIG.events.slice(batchIdx * 2, batchIdx * 2 + 2)
-                : FEST_CONFIG.events.slice(14, 17);
+                : batchIdx === 6
+                  ? FEST_CONFIG.events.slice(12, 15)
+                  : FEST_CONFIG.events.slice(15);
             powerPopupOpenRef.current = true;
             setPowerPopupEvents(pair);
           } else {
@@ -1773,7 +1775,7 @@ export function PacManMaze() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search all 17 events..."
+              placeholder="Search all 18 events..."
               className="w-full bg-black/90 border-2 border-[#2121ff] focus:border-[#ffff00] pl-8 pr-3 py-1.5 text-white font-vt323 text-lg outline-none"
             />
           </div>
