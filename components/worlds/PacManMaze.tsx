@@ -1990,7 +1990,7 @@ export function PacManMaze() {
                 onClick={() => {
                   if (powerPopupOpenRef.current) dismissPowerPopupAndResume();
                 }}
-                className={`relative w-[min(100%,420px,calc(100dvh-11.5rem))] xl:w-full aspect-square xl:aspect-auto xl:h-[clamp(220px,38dvh,340px)] bg-black border-2 border-[#1a1a40] rounded-lg overflow-hidden ${
+                className={`relative w-[min(100%,420px,calc(100dvh-11.5rem))] xl:w-full aspect-square xl:aspect-auto xl:h-[clamp(260px,56dvh,560px)] bg-black border-2 border-[#1a1a40] rounded-lg overflow-hidden ${
                   gameStarted ? "touch-none" : "touch-pan-y"
                 }`}
               >
@@ -2086,7 +2086,7 @@ export function PacManMaze() {
           </div>
         )}
         {bottomRowLast.length > 0 && (
-          <div className="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-10">
             {bottomRowLastCards}
           </div>
         )}
