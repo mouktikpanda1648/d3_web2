@@ -1652,6 +1652,20 @@ export function PacManMaze() {
           <p className="font-vt323 text-lg text-[#ffb897] leading-tight mb-2 line-clamp-2">
             {hype?.shortDesc ?? ev.description}
           </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 bg-black/80 border border-[#2121ff]/50 px-2 py-1 font-vt323 text-base text-white mb-1.5">
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-[#ffb852] shrink-0" />
+              <span>{ev.venue}</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5 text-[#00ffff] shrink-0" />
+              <span>{ev.date}</span>
+            </span>
+            <span className="inline-flex items-center gap-1 text-[#ffff00]">
+              <Trophy className="w-3.5 h-3.5 shrink-0" />
+              <span>{ev.prize || "TBA"}</span>
+            </span>
+          </div>
         </div>
 
         {/* Continuous Pac-Man Chomp Track */}
@@ -2288,18 +2302,18 @@ export function PacManMaze() {
                 {selectedEvent.description}
               </p>
 
-              {/* Maze Telemetry Grid: Venue & Date on first line, Prize centered on second line */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-[clamp(0.35rem,1dvh,0.65rem)] bg-black p-[clamp(0.4rem,1.2dvh,0.75rem)] border-2 border-[#2121ff] font-vt323 text-[clamp(0.85rem,min(4vw,2.5dvh),1.2rem)] text-white mb-[clamp(0.4rem,1.3dvh,1rem)]">
-                <div className="flex items-center justify-start gap-2">
+              {/* Maze Telemetry Grid: Venue, Date & Prize in one line */}
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 bg-black p-[clamp(0.45rem,1.3dvh,0.8rem)] border-2 border-[#2121ff] font-vt323 text-[clamp(1rem,min(4.4vw,2.8dvh),1.4rem)] text-white mb-[clamp(0.4rem,1.3dvh,1rem)]">
+                <div className="flex items-center gap-1.5">
                   <MapPin className="w-4 h-4 text-[#ffb852] shrink-0" />
                   <span>{selectedEvent.venue}</span>
                 </div>
-                <div className="flex items-center justify-start gap-2">
+                <div className="flex items-center gap-1.5">
                   <Calendar className="w-4 h-4 text-[#00ffff] shrink-0" />
                   <span>{selectedEvent.date}</span>
                 </div>
-                <div className="flex items-center justify-center gap-2 sm:col-span-2 border-t border-[#2121ff]/40 pt-1.5 text-center">
-                  <Trophy className="w-4 h-4 text-[#ffff00] shrink-0" />
+                <div className="flex items-center gap-1.5 text-[#ffff00]">
+                  <Trophy className="w-4 h-4 shrink-0" />
                   <span>Prize: {selectedEvent.prize || "TBA"}</span>
                 </div>
               </div>
