@@ -1760,16 +1760,21 @@ export function PacManMaze() {
     () => rightEvents.map((ev, idx) => renderPacManCard(ev, idx + 6)),
     [rightEvents, renderPacManCard]
   );
-  const bottomCards = useMemo(
+  const bottomFullCards = useMemo(
     () =>
-      bottomEvents.map((ev, idx) => (
+      bottomEvents
+        .slice(0, 8)
+        .map((ev, idx) => renderPacManCard(ev, idx + 8)),
+    [bottomEvents, renderPacManCard]
+  );
+  const bottomLastCards = useMemo(
+    () =>
+      bottomEvents.slice(8).map((ev, idx) => (
         <div
           key={ev.id}
-          className="min-w-0 w-full sm:w-auto sm:basis-[calc((100%-16px)/2)] sm:max-w-[calc((100%-12px)/2)] md:basis-[calc((100%-28px)/3)] md:max-w-[360px] lg:basis-[calc((100%-40px)/4)] lg:max-w-[420px] grow flex"
+          className="w-[min(420px,36%)] min-w-0 flex [&>*]:w-full [&>*]:min-w-0"
         >
-          <div className="min-w-0 w-full flex [&>*]:w-full [&>*]:min-w-0">
-            {renderPacManCard(ev, idx + 8)}
-          </div>
+          {renderPacManCard(ev, idx + 16)}
         </div>
       )),
     [bottomEvents, renderPacManCard]
@@ -2091,10 +2096,15 @@ export function PacManMaze() {
           </div>
         )}
 
-        {/* DESKTOP (xl+): BOTTOM EVENTS IN 4 + 4 + 2 CENTERED (WIDER LEFTOVER 2) */}
-        {bottomEvents.length > 0 && (
-          <div className="hidden xl:flex flex-wrap justify-center gap-3 mb-10">
-            {bottomCards}
+        {/* DESKTOP (xl+): BOTTOM EVENTS IN GUARANTEED 4 + 4 + 2 CENTERED (SLIGHTLY WIDER 2) */}
+        {bottomFullCards.length > 0 && (
+          <div className="hidden xl:grid xl:grid-cols-4 gap-3 mb-3">
+            {bottomFullCards}
+          </div>
+        )}
+        {bottomLastCards.length > 0 && (
+          <div className="hidden xl:flex xl:justify-center gap-3 mb-10">
+            {bottomLastCards}
           </div>
         )}
 
