@@ -1604,13 +1604,11 @@ export function PacManMaze() {
   }, [searchQuery, selectedCategory, onlySaved, state.savedEventIds]);
 
   // Layout around the centered Pac-Man cabinet:
-  // Top Row (4 events) -> Middle Left (2) + Center Game (height of 2 cards) + Middle Right (2) -> Bottom Rows (4 + 4 + 2)
+  // Top Row (4 events) -> Middle Left (2) + Center Game + Middle Right (2) -> Bottom Flex Grid (10 events: 4/3/2/1 per row, leftover centered & slightly wider)
   const topRowEvents = filteredEvents.slice(0, 4);
   const leftEvents = filteredEvents.slice(4, 6);
   const rightEvents = filteredEvents.slice(6, 8);
-  const bottomRow4 = filteredEvents.slice(8, 12);
-  const bottomRow3 = filteredEvents.slice(12, 16);
-  const bottomRowLast = filteredEvents.slice(16);
+  const bottomEvents = filteredEvents.slice(8);
 
   const renderPacManCard = useCallback(
     (ev: EventItem, idx: number) => {
@@ -1766,17 +1764,19 @@ export function PacManMaze() {
     () => rightEvents.map((ev, idx) => renderPacManCard(ev, idx + 6)),
     [rightEvents, renderPacManCard]
   );
-  const bottomRow4Cards = useMemo(
-    () => bottomRow4.map((ev, idx) => renderPacManCard(ev, idx + 8)),
-    [bottomRow4, renderPacManCard]
-  );
-  const bottomRow3Cards = useMemo(
-    () => bottomRow3.map((ev, idx) => renderPacManCard(ev, idx + 12)),
-    [bottomRow3, renderPacManCard]
-  );
-  const bottomRowLastCards = useMemo(
-    () => bottomRowLast.map((ev, idx) => renderPacManCard(ev, idx + 16)),
-    [bottomRowLast, renderPacManCard]
+  const bottomCards = useMemo(
+    () =>
+      bottomEvents.map((ev, idx) => (
+        <div
+          key={ev.id}
+          className="w-full sm:basis-[calc(50%-0.375rem)] sm:max-w-[calc(50%-0.375rem)] md:basis-[calc(33.333%-0.5rem)] md:max-w-[360px] lg:basis-[calc(25%-0.5625rem)] lg:max-w-[380px] grow flex"
+        >
+          <div className="w-full flex [&>*]:w-full">
+            {renderPacManCard(ev, idx + 8)}
+          </div>
+        </div>
+      )),
+    [bottomEvents, renderPacManCard]
   );
 
   return (
@@ -1881,8 +1881,15 @@ export function PacManMaze() {
         <div className="flex flex-col">
           {/* ONE ROW OF EVENTS DIRECTLY ABOVE THE GAME (Below game on mobile) */}
           {topRowEvents.length > 0 && (
-            <div className="order-2 xl:order-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-              {topRowCards}
+            <div className="order-2 xl:order-1 flex flex-wrap justify-center gap-3 mb-6">
+              {topRowCards.map((card, i) => (
+                <div
+                  key={topRowEvents[i].id}
+                  className="w-full sm:basis-[calc(50%-0.375rem)] sm:max-w-[calc(50%-0.375rem)] md:basis-[calc(33.333%-0.5rem)] md:max-w-[360px] lg:basis-[calc(25%-0.5625rem)] lg:max-w-[380px] grow flex [&>*]:w-full"
+                >
+                  {card}
+                </div>
+              ))}
             </div>
           )}
 
@@ -2074,20 +2081,10 @@ export function PacManMaze() {
         </div>
         </div>
 
-        {/* BOTTOM EVENTS: 4 + 4 + 2 CENTERED */}
-        {bottomRow4.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
-            {bottomRow4Cards}
-          </div>
-        )}
-        {bottomRow3.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
-            {bottomRow3Cards}
-          </div>
-        )}
-        {bottomRowLast.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-10">
-            {bottomRowLastCards}
+        {/* BOTTOM EVENTS: RESPONSIVE 4/3/2/1 COLUMNS WITH CENTERED, SLIGHTLY WIDER LEFTOVER ROWS */}
+        {bottomEvents.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-3 mb-10">
+            {bottomCards}
           </div>
         )}
 
