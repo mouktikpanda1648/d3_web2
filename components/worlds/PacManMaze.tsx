@@ -1620,8 +1620,8 @@ export function PacManMaze() {
         {/* Classic Pac-Man Header + Animated Ghost */}
         <div>
           <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#2121ff]/50">
-            <div className="flex items-center gap-1.5">
-              <div className={state.reducedMotion ? "" : "animate-bounce"}>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <div className={state.reducedMotion ? "" : "animate-bounce shrink-0"}>
                 <MiniGhostBadge color={accent} />
               </div>
               <span
@@ -1631,23 +1631,23 @@ export function PacManMaze() {
                 {ev.category.toUpperCase()}
               </span>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              {(ev.unstopLink || ev.stateRounds?.length) && ev.teamFormat && (
-                <span className="px-1.5 py-0.5 bg-black/90 border border-[#00ffff]/50 font-vt323 text-sm leading-none text-[#00ffff] whitespace-nowrap">
-                  {ev.teamFormat}
-                </span>
-              )}
-              <div className="flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897] animate-pulse" />
-                <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897] animate-pulse" />
-                <span className="w-2 h-2 rounded-full bg-[#ffff00] animate-ping" />
-              </div>
+            <div className="flex items-center gap-1 shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897] animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897] animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-[#ffff00] animate-ping" />
             </div>
           </div>
 
-          <h3 className="font-pixel text-[10px] sm:text-xs text-[#ffff00] mb-1 leading-snug">
-            {ev.title}
-          </h3>
+          <div className="flex items-start justify-between gap-2 mb-1">
+            <h3 className="font-pixel text-[10px] sm:text-xs text-[#ffff00] leading-snug min-w-0">
+              {ev.title}
+            </h3>
+            {(ev.unstopLink || ev.stateRounds?.length) && ev.teamFormat && (
+              <span className="px-1.5 py-0.5 bg-black/90 border border-[#00ffff]/50 font-vt323 text-sm leading-none text-[#00ffff] whitespace-nowrap shrink-0">
+                {ev.teamFormat}
+              </span>
+            )}
+          </div>
           <p className="font-pixel text-[7px] text-[#00ffff] mb-1.5">
             {ev.subtitle}
           </p>
@@ -2017,19 +2017,19 @@ export function PacManMaze() {
 
                 {/* START GAME OVERLAY (Game starts ONLY when user clicks START GAME) */}
                 {!gameStarted && (
-                  <div className="absolute inset-0 z-25 bg-black/80 backdrop-blur-[1px] flex flex-col items-center justify-center p-4 sm:p-5 text-center">
-                    <p className="font-pac text-xl sm:text-3xl text-[#ffff00] mb-2 drop-shadow-[0_0_12px_rgba(255,255,0,0.6)]">
+                  <div className="absolute inset-0 z-25 bg-black/80 backdrop-blur-[1px] flex flex-col items-center justify-center p-[clamp(0.5rem,2dvh,1.25rem)] text-center overflow-hidden">
+                    <p className="font-pac text-[clamp(1rem,min(5vw,4dvh),1.875rem)] text-[#ffff00] mb-[clamp(0.25rem,1dvh,0.5rem)] leading-tight drop-shadow-[0_0_12px_rgba(255,255,0,0.6)]">
                       D³ PAC-MAN
                     </p>
-                    <p className="font-vt323 text-lg sm:text-2xl text-[#ffb897] mb-4 sm:mb-5 max-w-xs leading-snug">
+                    <p className="font-vt323 text-[clamp(0.85rem,min(3.8vw,2.6dvh),1.4rem)] text-[#ffb897] mb-[clamp(0.5rem,1.8dvh,1.25rem)] max-w-xs leading-snug">
                       Eat the 9 Big Power Dots to unlock wild event spotlights! Watch out for Blinky, Pinky, Inky &amp; Clyde!
                     </p>
                     <button
                       type="button"
                       onClick={startGame}
-                      className="flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 bg-[#ffff00] hover:bg-[#fde047] text-black font-pixel text-xs sm:text-sm font-bold border-4 border-white shadow-[0_0_25px_rgba(255,255,0,0.6)] cursor-pointer active:translate-y-0.5"
+                      className="flex items-center gap-2 px-[clamp(0.9rem,3vw,1.75rem)] py-[clamp(0.45rem,1.4dvh,0.875rem)] bg-[#ffff00] hover:bg-[#fde047] text-black font-pixel text-[clamp(9px,min(2.5vw,1.8dvh),14px)] font-bold border-4 border-white shadow-[0_0_25px_rgba(255,255,0,0.6)] cursor-pointer active:translate-y-0.5"
                     >
-                      <Play className="w-4 h-4 fill-black" />
+                      <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-black shrink-0" />
                       START GAME
                     </button>
                   </div>
