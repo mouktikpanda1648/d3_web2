@@ -1765,9 +1765,9 @@ export function PacManMaze() {
       bottomEvents.map((ev, idx) => (
         <div
           key={ev.id}
-          className="w-full sm:w-auto sm:basis-[calc(50%-0.5rem)] sm:max-w-[calc(50%-0.375rem)] md:basis-[calc(33.333%-0.67rem)] md:max-w-[360px] lg:basis-[calc(25%-0.75rem)] lg:max-w-[420px] grow flex"
+          className="min-w-0 w-full sm:w-auto sm:basis-[calc((100%-16px)/2)] sm:max-w-[calc((100%-12px)/2)] md:basis-[calc((100%-28px)/3)] md:max-w-[360px] lg:basis-[calc((100%-40px)/4)] lg:max-w-[420px] grow flex"
         >
-          <div className="w-full flex [&>*]:w-full">
+          <div className="min-w-0 w-full flex [&>*]:w-full [&>*]:min-w-0">
             {renderPacManCard(ev, idx + 8)}
           </div>
         </div>
@@ -1779,9 +1779,9 @@ export function PacManMaze() {
       filteredEvents.map((ev, idx) => (
         <div
           key={ev.id}
-          className="w-full sm:w-auto sm:basis-[calc(50%-0.5rem)] sm:max-w-[calc(50%-0.375rem)] md:basis-[calc(33.333%-0.67rem)] md:max-w-[360px] lg:basis-[calc(25%-0.75rem)] lg:max-w-[400px] grow flex"
+          className="min-w-0 w-full sm:w-auto sm:basis-[calc((100%-16px)/2)] sm:max-w-[calc((100%-12px)/2)] md:basis-[calc((100%-28px)/3)] md:max-w-[360px] lg:basis-[calc((100%-40px)/4)] lg:max-w-[400px] grow flex"
         >
-          <div className="w-full flex [&>*]:w-full">
+          <div className="min-w-0 w-full flex [&>*]:w-full [&>*]:min-w-0">
             {renderPacManCard(ev, idx)}
           </div>
         </div>
