@@ -233,6 +233,7 @@ function buildPacMazeGrid(): {
     (p: { r: number; c: number }) => p.r <= 6 && p.c >= 7 && p.c <= 13,
     (p: { r: number; c: number }) => p.r <= 6 && p.c >= 14,
     (p: { r: number; c: number }) => p.r >= 7 && p.r <= 13 && p.c <= 7,
+    (p: { r: number; c: number }) => p.r >= 7 && p.r <= 13 && p.c >= 8 && p.c <= 12,
     (p: { r: number; c: number }) => p.r >= 7 && p.r <= 13 && p.c >= 13,
     (p: { r: number; c: number }) => p.r >= 14 && p.c <= 6,
     (p: { r: number; c: number }) => p.r >= 14 && p.c >= 7 && p.c <= 13,
@@ -253,13 +254,13 @@ function buildPacMazeGrid(): {
     }
   }
 
-  if (chosenBigDots.length < 8) {
+  if (chosenBigDots.length < 9) {
     const remaining = pelletCandidates.filter(
       (cand) =>
         !chosenBigDots.some((ch) => ch.r === cand.r && ch.c === cand.c)
     );
     for (const cand of remaining) {
-      if (chosenBigDots.length >= 8) break;
+      if (chosenBigDots.length >= 9) break;
       chosenBigDots.push(cand);
     }
   }
@@ -303,7 +304,7 @@ export function PacManMaze() {
 
   const [hudScore, setHudScore] = useState(0);
   const [hudHighScore, setHudHighScore] = useState(10000);
-  const [hudBigDots, setHudBigDots] = useState(8);
+  const [hudBigDots, setHudBigDots] = useState(9);
   const [hudLives, setHudLives] = useState(3);
   const [hudLevel, setHudLevel] = useState(1);
   const [mobileGameOpen, setMobileGameOpen] = useState(false);
@@ -1155,15 +1156,10 @@ export function PacManMaze() {
               }
             });
 
-            // PAUSE GAME & SHOW EXAGGERATED EVENTS ACROSS ALL 8 POWER DOTS TO COVER ALL 18 EVENTS!
-            const batchIdx = powerBatchRef.current % 8;
+            // PAUSE GAME & SHOW 2 EXAGGERATED EVENTS PER POWER DOT ACROSS ALL 9 DOTS (18 EVENTS)!
+            const batchIdx = powerBatchRef.current % 9;
             powerBatchRef.current += 1;
-            const pair =
-              batchIdx < 6
-                ? FEST_CONFIG.events.slice(batchIdx * 2, batchIdx * 2 + 2)
-                : batchIdx === 6
-                  ? FEST_CONFIG.events.slice(12, 15)
-                  : FEST_CONFIG.events.slice(15);
+            const pair = FEST_CONFIG.events.slice(batchIdx * 2, batchIdx * 2 + 2);
             powerPopupOpenRef.current = true;
             setPowerPopupEvents(pair);
           } else {
@@ -1769,7 +1765,7 @@ export function PacManMaze() {
       bottomEvents.map((ev, idx) => (
         <div
           key={ev.id}
-          className="w-full sm:w-auto sm:basis-[calc(50%-0.375rem)] sm:max-w-[calc(50%-0.375rem)] md:basis-[calc(33.333%-0.5rem)] md:max-w-[360px] lg:basis-[calc(25%-0.5625rem)] lg:max-w-[400px] grow flex"
+          className="w-full sm:w-auto sm:basis-[calc(50%-0.5rem)] sm:max-w-[calc(50%-0.375rem)] md:basis-[calc(33.333%-0.67rem)] md:max-w-[360px] lg:basis-[calc(25%-0.75rem)] lg:max-w-[420px] grow flex"
         >
           <div className="w-full flex [&>*]:w-full">
             {renderPacManCard(ev, idx + 8)}
@@ -1783,7 +1779,7 @@ export function PacManMaze() {
       filteredEvents.map((ev, idx) => (
         <div
           key={ev.id}
-          className="w-full sm:w-auto sm:basis-[calc(50%-0.375rem)] sm:max-w-[calc(50%-0.375rem)] md:basis-[calc(33.333%-0.5rem)] md:max-w-[360px] lg:basis-[calc(25%-0.5625rem)] lg:max-w-[380px] grow flex"
+          className="w-full sm:w-auto sm:basis-[calc(50%-0.5rem)] sm:max-w-[calc(50%-0.375rem)] md:basis-[calc(33.333%-0.67rem)] md:max-w-[360px] lg:basis-[calc(25%-0.75rem)] lg:max-w-[400px] grow flex"
         >
           <div className="w-full flex [&>*]:w-full">
             {renderPacManCard(ev, idx)}
@@ -1818,7 +1814,7 @@ export function PacManMaze() {
             D³ FEST EVENTS
           </h1>
           <p className="font-vt323 text-xl text-[#ffb897] mb-3">
-            Eat the <span className="text-[#ffff00]">8 Blinking Big Dots</span> inside the <span className="text-[#00ffff]">D3 FEST</span> maze to pause &amp; reveal exaggerated 2-event spotlights!
+            Eat the <span className="text-[#ffff00]">9 Blinking Big Dots</span> inside the <span className="text-[#00ffff]">D3 FEST</span> maze to pause &amp; reveal exaggerated 2-event spotlights!
           </p>
           <div className="relative w-full max-w-xs mx-auto">
             <Search className="w-3.5 h-3.5 text-[#ffff00] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1936,7 +1932,7 @@ export function PacManMaze() {
                         PLAY D³ PAC-MAN!
                       </p>
                       <p className="font-pixel text-[8px] sm:text-[8.5px] text-[#00ffff] mt-1.5 animate-pulse">
-                        EAT 8 POWER DOTS • TAP TO LAUNCH
+                        EAT 9 POWER DOTS • TAP TO LAUNCH
                       </p>
                     </div>
                   </div>
@@ -1992,7 +1988,7 @@ export function PacManMaze() {
                 </div>
                 <div className="text-right">
                   <p className="text-[#00ffff]">BIG DOTS</p>
-                  <p className="text-[#ffb897]">{hudBigDots}/8</p>
+                  <p className="text-[#ffb897]">{hudBigDots}/9</p>
                 </div>
               </div>
 
@@ -2004,7 +2000,7 @@ export function PacManMaze() {
                 onClick={() => {
                   if (powerPopupOpenRef.current) dismissPowerPopupAndResume();
                 }}
-                className={`relative w-[min(100%,420px,calc(100dvh-11.5rem))] xl:w-full aspect-square xl:aspect-auto xl:h-[clamp(260px,56dvh,560px)] bg-black border-2 border-[#1a1a40] rounded-lg overflow-hidden ${
+                className={`relative w-[min(100%,420px,calc(100dvh-11.5rem))] xl:w-[min(100%,540px,58dvh)] aspect-square bg-black border-2 border-[#1a1a40] rounded-lg overflow-hidden ${
                   gameStarted ? "touch-none" : "touch-pan-y"
                 }`}
               >
@@ -2021,7 +2017,7 @@ export function PacManMaze() {
                       D³ PAC-MAN
                     </p>
                     <p className="font-vt323 text-lg sm:text-2xl text-[#ffb897] mb-4 sm:mb-5 max-w-xs leading-snug">
-                      Eat the 8 Big Power Dots to unlock wild event spotlights! Watch out for Blinky, Pinky, Inky &amp; Clyde!
+                      Eat the 9 Big Power Dots to unlock wild event spotlights! Watch out for Blinky, Pinky, Inky &amp; Clyde!
                     </p>
                     <button
                       type="button"
@@ -2123,7 +2119,7 @@ export function PacManMaze() {
           className="fixed inset-0 z-[112] bg-black/85 backdrop-blur-md flex justify-center p-2.5 sm:p-5 overflow-y-auto overflow-x-hidden cursor-pointer"
         >
           <div
-            className="my-auto w-full max-w-3xl bg-[#04061f] border-4 border-[#ffff00] p-[clamp(0.5rem,1.8dvh,1.5rem)] shadow-[0_0_70px_rgba(255,255,0,0.55),0_0_120px_rgba(255,0,127,0.35)] relative overflow-hidden"
+            className="my-auto w-full max-w-4xl bg-[#04061f] border-4 border-[#ffff00] p-[clamp(0.75rem,2.4dvh,2rem)] shadow-[0_0_70px_rgba(255,255,0,0.55),0_0_120px_rgba(255,0,127,0.35)] relative overflow-hidden"
           >
             {/* Electric Diagonal Stripes Accent */}
             <div
@@ -2157,7 +2153,7 @@ export function PacManMaze() {
                 return (
                   <div
                     key={ev.id}
-                    className="relative bg-black border-2 sm:border-4 p-[clamp(0.35rem,1.3dvh,1rem)] flex flex-col justify-between shadow-[4px_4px_0_#000] sm:shadow-[6px_6px_0_#000]"
+                    className="relative bg-black border-2 sm:border-4 p-[clamp(0.5rem,1.6dvh,1.25rem)] flex flex-col justify-between shadow-[4px_4px_0_#000] sm:shadow-[6px_6px_0_#000]"
                     style={{
                       borderColor: col,
                       transform: idx % 2 === 0 ? "rotate(-0.4deg)" : "rotate(0.4deg)",
@@ -2173,17 +2169,17 @@ export function PacManMaze() {
                         </span>
                         <MiniGhostBadge color={col} />
                       </div>
-                      <h3 className="font-pixel text-[clamp(0.55rem,min(2.8vw,1.8dvh),0.95rem)] text-white mb-[clamp(0.15rem,0.5dvh,0.4rem)]">
+                      <h3 className="font-pixel text-[clamp(0.65rem,min(3.2vw,2.1dvh),1.1rem)] text-white mb-[clamp(0.2rem,0.6dvh,0.45rem)]">
                         {ev.title}
                       </h3>
                       <p
-                        className="font-pac text-[clamp(0.6rem,min(3vw,2.1dvh),1.15rem)] leading-snug mb-[clamp(0.15rem,0.6dvh,0.5rem)]"
+                        className="font-pac text-[clamp(0.7rem,min(3.4vw,2.4dvh),1.3rem)] leading-snug mb-[clamp(0.2rem,0.7dvh,0.55rem)]"
                         style={{ color: col }}
                       >
                         {hype?.line ?? ev.subtitle}
                       </p>
                     </div>
-                    <p className="font-vt323 text-[clamp(0.75rem,min(3.8vw,2.4dvh),1.3rem)] text-zinc-100 leading-tight border-t border-white/15 pt-[clamp(0.2rem,0.7dvh,0.5rem)] line-clamp-2 sm:line-clamp-none">
+                    <p className="font-vt323 text-[clamp(0.85rem,min(4.2vw,2.7dvh),1.45rem)] text-zinc-100 leading-tight border-t border-white/15 pt-[clamp(0.25rem,0.8dvh,0.55rem)] line-clamp-2 sm:line-clamp-none">
                       {hype?.shortDesc ?? ev.description}
                     </p>
                   </div>
