@@ -1604,7 +1604,7 @@ export function PacManMaze() {
   }, [searchQuery, selectedCategory, onlySaved, state.savedEventIds]);
 
   // Layout around the centered Pac-Man cabinet:
-  // Top Row (4 events) -> Middle Left (3) + Center Game + Middle Right (3) -> Bottom Row (4) + Centered Final Row (3)
+  // Top Row (4 events) -> Middle Left (3) + Center Game + Middle Right (3) -> Bottom Row (4) + Final Row (4)
   const topRowEvents = filteredEvents.slice(0, 4);
   const leftEvents = filteredEvents.slice(4, 7);
   const rightEvents = filteredEvents.slice(7, 10);
@@ -2040,14 +2040,14 @@ export function PacManMaze() {
         </div>
         </div>
 
-        {/* BOTTOM EVENTS: 4-CARD ROW + CENTER-ALIGNED FINAL 3 CARDS */}
+        {/* BOTTOM EVENTS: 4-CARD ROW + FINAL 4-CARD ROW (2x2 ON SMALL/TABLET, 4 ON LAPTOP+) */}
         {bottomRow4.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
             {bottomRow4Cards}
           </div>
         )}
         {bottomRow3.length > 0 && (
-          <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-10">
             {bottomRow3Cards}
           </div>
         )}
