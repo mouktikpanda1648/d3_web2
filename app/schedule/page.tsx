@@ -12,7 +12,6 @@ import {
   MapPin,
   Sparkles,
   ArrowRight,
-  Trophy,
 } from "lucide-react";
 
 interface ScheduleSlot {
@@ -113,9 +112,6 @@ export default function SchedulePage() {
                         <span className="px-2 py-0.5 bg-black border border-[#00f0ff]/40 text-[#00f0ff] font-pixel text-[8px]">
                           {event.category}
                         </span>
-                        <span className="font-pixel text-[8px] text-zinc-400">
-                          {event.level}
-                        </span>
                       </div>
                       <h2 className="font-pixel text-sm sm:text-base text-white">
                         {event.title}
@@ -130,11 +126,7 @@ export default function SchedulePage() {
                         </span>
                         <span className="flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5 text-[#ffe600]" />
-                          Team: {event.teamFormat || "Open"}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Trophy className="w-3.5 h-3.5 text-[#ffe600]" />
-                          Prize: {event.prize || "TBA"}
+                          {event.time || "TBA"}
                         </span>
                       </div>
                     </div>

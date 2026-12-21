@@ -1604,12 +1604,13 @@ export function PacManMaze() {
   }, [searchQuery, selectedCategory, onlySaved, state.savedEventIds]);
 
   // Layout around the centered Pac-Man cabinet:
-  // Top Row (4 events) -> Middle Left (3) + Center Game + Middle Right (3) -> Bottom Row (4) + Final Row (4)
+  // Top Row (4 events) -> Middle Left (2) + Center Game (height of 2 cards) + Middle Right (2) -> Bottom Rows (4 + 4 + 2)
   const topRowEvents = filteredEvents.slice(0, 4);
-  const leftEvents = filteredEvents.slice(4, 7);
-  const rightEvents = filteredEvents.slice(7, 10);
-  const bottomRow4 = filteredEvents.slice(10, 14);
-  const bottomRow3 = filteredEvents.slice(14);
+  const leftEvents = filteredEvents.slice(4, 6);
+  const rightEvents = filteredEvents.slice(6, 8);
+  const bottomRow4 = filteredEvents.slice(8, 12);
+  const bottomRow3 = filteredEvents.slice(12, 16);
+  const bottomRowLast = filteredEvents.slice(16);
 
   const renderPacManCard = useCallback(
     (ev: EventItem, idx: number) => {
@@ -1636,10 +1637,17 @@ export function PacManMaze() {
                 {ev.category.toUpperCase()}
               </span>
             </div>
-            <div className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897] animate-pulse" />
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897] animate-pulse" />
-              <span className="w-2 h-2 rounded-full bg-[#ffff00] animate-ping" />
+            <div className="flex items-center gap-2 shrink-0">
+              {(ev.unstopLink || ev.stateRounds?.length) && ev.teamFormat && (
+                <span className="px-1.5 py-0.5 bg-black/90 border border-[#00ffff]/50 font-vt323 text-sm leading-none text-[#00ffff] whitespace-nowrap">
+                  {ev.teamFormat}
+                </span>
+              )}
+              <div className="flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897] animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897] animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-[#ffff00] animate-ping" />
+              </div>
             </div>
           </div>
 
@@ -1652,18 +1660,29 @@ export function PacManMaze() {
           <p className="font-vt323 text-lg text-[#ffb897] leading-tight mb-2 line-clamp-2">
             {hype?.shortDesc ?? ev.description}
           </p>
-          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 bg-black/80 border border-[#2121ff]/50 px-2 py-1 font-vt323 text-base text-white mb-1.5">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-vt323 text-base text-white mb-1.5">
             <span className="inline-flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 text-[#ffb852] shrink-0" />
               <span>{ev.venue}</span>
             </span>
+            <span className="text-[#2121ff] select-none">|</span>
+            {ev.category === "Workshops & Tech Talk" ||
+            ev.category === "Ceremonies" ||
+            ev.id === "experience-center" ? (
+              <span className="inline-flex items-center gap-1 text-[#ffff00]">
+                <Clock className="w-3.5 h-3.5 shrink-0" />
+                <span>{ev.time || "TBA"}</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-[#ffff00]">
+                <Trophy className="w-3.5 h-3.5 shrink-0" />
+                <span>{ev.prize || "TBA"}</span>
+              </span>
+            )}
+            <span className="text-[#2121ff] select-none">|</span>
             <span className="inline-flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5 text-[#00ffff] shrink-0" />
               <span>{ev.date}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 text-[#ffff00]">
-              <Trophy className="w-3.5 h-3.5 shrink-0" />
-              <span>{ev.prize || "TBA"}</span>
             </span>
           </div>
         </div>
@@ -1744,16 +1763,20 @@ export function PacManMaze() {
     [leftEvents, renderPacManCard]
   );
   const rightCards = useMemo(
-    () => rightEvents.map((ev, idx) => renderPacManCard(ev, idx + 7)),
+    () => rightEvents.map((ev, idx) => renderPacManCard(ev, idx + 6)),
     [rightEvents, renderPacManCard]
   );
   const bottomRow4Cards = useMemo(
-    () => bottomRow4.map((ev, idx) => renderPacManCard(ev, idx + 10)),
+    () => bottomRow4.map((ev, idx) => renderPacManCard(ev, idx + 8)),
     [bottomRow4, renderPacManCard]
   );
   const bottomRow3Cards = useMemo(
-    () => bottomRow3.map((ev, idx) => renderPacManCard(ev, idx + 14)),
+    () => bottomRow3.map((ev, idx) => renderPacManCard(ev, idx + 12)),
     [bottomRow3, renderPacManCard]
+  );
+  const bottomRowLastCards = useMemo(
+    () => bottomRowLast.map((ev, idx) => renderPacManCard(ev, idx + 16)),
+    [bottomRowLast, renderPacManCard]
   );
 
   return (
@@ -1863,10 +1886,10 @@ export function PacManMaze() {
             </div>
           )}
 
-          {/* MIDDLE ROW: LEFT EVENTS + STRETCHED CENTERED 1980 PAC-MAN D3 GAME + RIGHT EVENTS */}
+          {/* MIDDLE ROW: LEFT EVENTS (2) + CENTERED PAC-MAN (HEIGHT OF 2 CARDS) + RIGHT EVENTS (2) */}
           <div className="order-1 xl:order-2 grid grid-cols-1 xl:grid-cols-12 gap-4 items-center mb-6">
-          {/* Left Column (3 Events) */}
-          <div className="xl:col-span-3 grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-1 gap-3 order-2 xl:order-1">
+          {/* Left Column (2 Events) */}
+          <div className="xl:col-span-3 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-3 order-2 xl:order-1">
             {leftCards}
           </div>
 
@@ -1967,7 +1990,7 @@ export function PacManMaze() {
                 onClick={() => {
                   if (powerPopupOpenRef.current) dismissPowerPopupAndResume();
                 }}
-                className={`relative w-[min(100%,420px,calc(100dvh-11.5rem))] xl:w-full aspect-square xl:aspect-auto xl:h-[clamp(260px,56dvh,560px)] bg-black border-2 border-[#1a1a40] rounded-lg overflow-hidden ${
+                className={`relative w-[min(100%,420px,calc(100dvh-11.5rem))] xl:w-full aspect-square xl:aspect-auto xl:h-[clamp(220px,38dvh,340px)] bg-black border-2 border-[#1a1a40] rounded-lg overflow-hidden ${
                   gameStarted ? "touch-none" : "touch-pan-y"
                 }`}
               >
@@ -2011,9 +2034,6 @@ export function PacManMaze() {
                       </svg>
                     ))}
                   </div>
-                  <span className="font-pixel text-[8px] text-[#ffb852]">
-                    🍒 LVL {hudLevel}
-                  </span>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
@@ -2047,22 +2067,27 @@ export function PacManMaze() {
             </div>
           </div>
 
-          {/* Right Column (3 Events) */}
-          <div className="xl:col-span-3 grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-1 gap-3 order-3">
+          {/* Right Column (2 Events) */}
+          <div className="xl:col-span-3 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-3 order-3">
             {rightCards}
           </div>
         </div>
         </div>
 
-        {/* BOTTOM EVENTS: 4-CARD ROW + FINAL 4-CARD ROW (2x2 ON SMALL/TABLET, 4 ON LAPTOP+) */}
+        {/* BOTTOM EVENTS: 4 + 4 + 2 CENTERED */}
         {bottomRow4.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
             {bottomRow4Cards}
           </div>
         )}
         {bottomRow3.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
             {bottomRow3Cards}
+          </div>
+        )}
+        {bottomRowLast.length > 0 && (
+          <div className="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
+            {bottomRowLastCards}
           </div>
         )}
 
@@ -2265,6 +2290,12 @@ export function PacManMaze() {
                   </div>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
+                  {(selectedEvent.unstopLink || selectedEvent.stateRounds?.length) &&
+                    selectedEvent.teamFormat && (
+                      <span className="px-2 py-0.5 bg-black border border-[#00ffff]/60 font-vt323 text-base sm:text-lg leading-none text-[#00ffff] whitespace-nowrap">
+                        {selectedEvent.teamFormat}
+                      </span>
+                    )}
                   <div className="hidden sm:flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897]" />
                     <span className="w-1.5 h-1.5 rounded-full bg-[#ffb897]" />
@@ -2302,19 +2333,30 @@ export function PacManMaze() {
                 {selectedEvent.description}
               </p>
 
-              {/* Maze Telemetry Grid: Venue, Date & Prize in one line */}
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 bg-black p-[clamp(0.45rem,1.3dvh,0.8rem)] border-2 border-[#2121ff] font-vt323 text-[clamp(1rem,min(4.4vw,2.8dvh),1.4rem)] text-white mb-[clamp(0.4rem,1.3dvh,1rem)]">
+              {/* Maze Telemetry Grid: Venue | Prize (or Time for non-competitions) | Date in one line */}
+              <div className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5 bg-black p-[clamp(0.45rem,1.3dvh,0.8rem)] border-2 border-[#2121ff] font-vt323 text-[clamp(1rem,min(4.4vw,2.8dvh),1.4rem)] text-white mb-[clamp(0.4rem,1.3dvh,1rem)]">
                 <div className="flex items-center gap-1.5">
                   <MapPin className="w-4 h-4 text-[#ffb852] shrink-0" />
                   <span>{selectedEvent.venue}</span>
                 </div>
+                <span className="text-[#2121ff] select-none">|</span>
+                {selectedEvent.category === "Workshops & Tech Talk" ||
+                selectedEvent.category === "Ceremonies" ||
+                selectedEvent.id === "experience-center" ? (
+                  <div className="flex items-center gap-1.5 text-[#ffff00]">
+                    <Clock className="w-4 h-4 shrink-0" />
+                    <span>Time: {selectedEvent.time || "TBA"}</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1.5 text-[#ffff00]">
+                    <Trophy className="w-4 h-4 shrink-0" />
+                    <span>Prize: {selectedEvent.prize || "TBA"}</span>
+                  </div>
+                )}
+                <span className="text-[#2121ff] select-none">|</span>
                 <div className="flex items-center gap-1.5">
                   <Calendar className="w-4 h-4 text-[#00ffff] shrink-0" />
                   <span>{selectedEvent.date}</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-[#ffff00]">
-                  <Trophy className="w-4 h-4 shrink-0" />
-                  <span>Prize: {selectedEvent.prize || "TBA"}</span>
                 </div>
               </div>
 

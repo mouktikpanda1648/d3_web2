@@ -100,7 +100,7 @@ export const FEST_CONFIG = {
       time: "TBA",
       venue: "IIIT BBSR",
       prize: "₹30,000",
-      teamFormat: "Teams / Solo",
+      teamFormat: "3 Members",
       unstopLink: "https://unstop.com/hackathons/code-kombat-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhubane-1848744",
       rulebookLink: "https://drive.google.com/file/d/1iyiSNVeNCb1sEuLReG3oIY8hC8bFBZ0u/view",
       whatAwaits: [
@@ -143,7 +143,7 @@ export const FEST_CONFIG = {
       time: "TBA",
       venue: "IIIT BBSR",
       prize: "₹15,000",
-      teamFormat: "1 - 3 Members",
+      teamFormat: "2 - 3 Members",
       unstopLink: "https://unstop.com/hackathons/ctf-arena-international-institute-of-information-technology-iiit-bhubaneswar-1742226",
       whatAwaits: [
         "Reverse Engineering & Exploits",
@@ -228,7 +228,7 @@ export const FEST_CONFIG = {
       time: "TBA",
       venue: "IIIT BBSR",
       prize: "₹20,000",
-      teamFormat: "1 - 3 Pilots",
+      teamFormat: "2 - 4 Members",
       unstopLink: "https://unstop.com/competitions/flytron-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhubanesw-1868990",
       whatAwaits: [
         "Acrobatic Air Gates",
@@ -290,7 +290,7 @@ export const FEST_CONFIG = {
       time: "TBA",
       venue: "IIIT BBSR",
       prize: "₹25,000",
-      teamFormat: "2 - 5 Members",
+      teamFormat: "3 - 4 Members",
       unstopLink: "https://unstop.com/competitions/buildathon-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhuban-1867885",
       whatAwaits: [
         "12-Hour Hardware Sprint",
