@@ -563,8 +563,8 @@
       scene.fog = new THREE.Fog('#0895ea', 300, 760);
 
       const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 1400);
-      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
       renderer.setSize(window.innerWidth, window.innerHeight);
       viewport.insertBefore(renderer.domElement, viewport.firstChild);
 
@@ -772,18 +772,18 @@
       }
 
       const roadMesh = new THREE.Mesh(
-        buildRibbonGeometry(-HALF_ROAD, HALF_ROAD, 0.04, 420),
+        buildRibbonGeometry(-HALF_ROAD, HALF_ROAD, 0.04, 200),
         new THREE.MeshBasicMaterial({ map: createRoadTexture() })
       );
       scene.add(roadMesh);
 
       const curbMat = new THREE.MeshBasicMaterial({ map: createCurbTexture() });
       scene.add(new THREE.Mesh(
-        buildRibbonGeometry(-HALF_ROAD - CURB_WIDTH, -HALF_ROAD, 0.05, 420),
+        buildRibbonGeometry(-HALF_ROAD - CURB_WIDTH, -HALF_ROAD, 0.05, 200),
         curbMat
       ));
       scene.add(new THREE.Mesh(
-        buildRibbonGeometry(HALF_ROAD, HALF_ROAD + CURB_WIDTH, 0.05, 420),
+        buildRibbonGeometry(HALF_ROAD, HALF_ROAD + CURB_WIDTH, 0.05, 200),
         curbMat
       ));
 
@@ -1262,7 +1262,7 @@
           renderer.setSize(480, 360, false);
           renderer.domElement.classList.add('retro-lowres');
         } else {
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
           renderer.setSize(w, h, true);
           renderer.domElement.classList.remove('retro-lowres');
         }
@@ -1456,17 +1456,20 @@
 
         const virtualSpeed = Math.min(MAX_SPEED, Math.abs(du) * TRACK_LENGTH * 4.5);
 
-        // Update checkpoint beacons when passed
+        // Update checkpoint beacons only when passed state changes
         for (let i = 0; i < CHECKPOINTS.length; i++) {
           const cp = CHECKPOINTS[i];
-          const passed = smoothU >= cp.u;
-          const col = passed ? 0x00ff66 : cp.color;
-          if (cp.strip && cp.strip.material) cp.strip.material.color.setHex(col);
-          for (let j = 0; j < cp.pylons.length; j++) {
-            const beacon = cp.pylons[j];
-            if (beacon && beacon.material) {
-              beacon.material.color.setHex(col);
-              beacon.material.emissive.setHex(col);
+          const passedNow = smoothU >= cp.u;
+          if (passedNow !== cp.passed) {
+            cp.passed = passedNow;
+            const col = passedNow ? 0x00ff66 : cp.color;
+            if (cp.strip && cp.strip.material) cp.strip.material.color.setHex(col);
+            for (let j = 0; j < cp.pylons.length; j++) {
+              const beacon = cp.pylons[j];
+              if (beacon && beacon.material) {
+                beacon.material.color.setHex(col);
+                beacon.material.emissive.setHex(col);
+              }
             }
           }
         }
