@@ -142,7 +142,6 @@ export function PolePositionScheduleWorld() {
   const bannerTimerRef = useRef<number | null>(null);
 
   const [visibleCpIdx, setVisibleCpIdx] = useState<number | null>(null);
-  const [crtOn, setCrtOn] = useState(false);
   const [bannerText, setBannerText] = useState<string | null>(null);
 
   const eventMap = useMemo(() => {
@@ -266,14 +265,6 @@ export function PolePositionScheduleWorld() {
     };
   }, [playSfx, sendToGame, triggerBanner]);
 
-  const toggleCrt = useCallback(() => {
-    setCrtOn((prev) => {
-      const next = !prev;
-      sendToGame({ type: "CRT_TOGGLE", on: next });
-      return next;
-    });
-  }, [sendToGame]);
-
   const jumpToCheckpoint = useCallback((idx: number) => {
     const cp = CHECKPOINTS[idx];
     const maxScroll = Math.max(
@@ -316,7 +307,6 @@ export function PolePositionScheduleWorld() {
           className="w-full h-full border-0 pointer-events-none block"
           onLoad={() => {
             sendToGame({ type: "RACE_PROGRESS", u: scrollPctRef.current * MAX_TRACK_U });
-            sendToGame({ type: "CRT_TOGGLE", on: crtOn });
           }}
         />
 
@@ -525,17 +515,6 @@ export function PolePositionScheduleWorld() {
             </div>
           </div>
         )}
-
-        {/* BOTTOM-RIGHT CRT TOGGLE */}
-        <div className="absolute bottom-3 right-3 z-35 hidden sm:flex">
-          <button
-            type="button"
-            onClick={toggleCrt}
-            className="font-pixel text-[8px] px-2.5 py-1.5 rounded-md border-2 border-white/85 bg-[#0e1826]/80 hover:bg-[#182a44] text-[#f4f8fb] cursor-pointer"
-          >
-            CRT: {crtOn ? "ON" : "OFF"}
-          </button>
-        </div>
 
         {/* BOTTOM QUICK-JUMP CHECKPOINT BAR */}
         <div className="absolute bottom-2.5 sm:bottom-3.5 inset-x-0 z-30 px-2 sm:px-4 flex flex-col items-center gap-1.5 pointer-events-none">
