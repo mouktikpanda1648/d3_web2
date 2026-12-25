@@ -146,6 +146,7 @@ export function PolePositionScheduleWorld() {
   const [visibleCpIdx, setVisibleCpIdx] = useState<number | null>(null);
   const [mobileModalClosed, setMobileModalClosed] = useState(false);
   const [bannerText, setBannerText] = useState<string | null>(null);
+  const mobileModalOpenRef = useRef(false);
 
   const eventMap = useMemo(() => {
     const m = new Map<string, EventItem>();
@@ -172,6 +173,7 @@ export function PolePositionScheduleWorld() {
 
     const flushScroll = () => {
       rafId = null;
+      if (mobileModalOpenRef.current) return;
       const maxScroll = Math.max(
         1,
         scroller.scrollHeight - scroller.clientHeight
@@ -187,6 +189,15 @@ export function PolePositionScheduleWorld() {
         prevCpIdx = cpIdx;
         setVisibleCpIdx(cpIdx);
         setMobileModalClosed(false);
+
+        // On mobile, stop momentum scroll right at the checkpoint when the modal opens
+        if (cpIdx !== null && window.innerWidth < 640) {
+          mobileModalOpenRef.current = true;
+          scroller.style.overflowY = "hidden";
+          scroller.scrollTop = CHECKPOINTS[cpIdx].scrollU * maxScroll;
+          scrollPctRef.current = CHECKPOINTS[cpIdx].scrollU;
+          sendToGame({ type: "RACE_PROGRESS", u: CHECKPOINTS[cpIdx].scrollU * MAX_TRACK_U });
+        }
       }
 
       if (cpIdx !== null && cpIdx !== lastTriggeredCpRef.current) {
@@ -272,9 +283,20 @@ export function PolePositionScheduleWorld() {
     };
   }, [playSfx, sendToGame, triggerBanner]);
 
+  const closeMobileModal = useCallback(() => {
+    playSfx("blip");
+    mobileModalOpenRef.current = false;
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.style.overflowY = "auto";
+    }
+    setMobileModalClosed(true);
+  }, [playSfx]);
+
   const jumpToCheckpoint = useCallback((idx: number) => {
     const scroller = scrollContainerRef.current;
     if (!scroller) return;
+    mobileModalOpenRef.current = false;
+    scroller.style.overflowY = "auto";
     const cp = CHECKPOINTS[idx];
     const maxScroll = Math.max(
       1,
@@ -288,7 +310,7 @@ export function PolePositionScheduleWorld() {
   return (
     <div
       ref={scrollContainerRef}
-      className="fixed inset-0 overflow-y-auto overflow-x-hidden overscroll-y-none bg-[#0895ea] select-none"
+      className="fixed inset-0 overflow-y-auto overflow-x-hidden overscroll-y-none bg-[#0895ea] select-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
     >
       <div className="relative h-[1200vh] w-full">
         {/* STICKY FULL-VIEWPORT 3D car_race.html STAGE */}
@@ -558,10 +580,7 @@ export function PolePositionScheduleWorld() {
 
                 <button
                   type="button"
-                  onClick={() => {
-                    playSfx("blip");
-                    setMobileModalClosed(true);
-                  }}
+                  onClick={closeMobileModal}
                   aria-label="Close checkpoint modal"
                   className="p-1.5 bg-[#d92b1e] hover:bg-[#ef4444] text-white border-2 border-[#f2f2f2] cursor-pointer shrink-0"
                 >
@@ -659,10 +678,7 @@ export function PolePositionScheduleWorld() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => {
-                    playSfx("blip");
-                    setMobileModalClosed(true);
-                  }}
+                  onClick={closeMobileModal}
                   className="px-3 py-1.5 bg-[#ffe135] text-[#14161a] font-pixel text-[8px] font-bold border-2 border-[#f2f2f2] cursor-pointer"
                 >
                   KEEP DRIVING
