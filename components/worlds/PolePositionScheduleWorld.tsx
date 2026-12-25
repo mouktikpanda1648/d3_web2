@@ -531,6 +531,20 @@ export function PolePositionScheduleWorld() {
                 );
               })}
             </div>
+
+            {activeCP.kind === "finish" && (
+              <div className="pointer-events-auto shrink-0 pt-1">
+                <Link
+                  href="/about"
+                  onClick={() => playSfx("powerup")}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#5ef58d] hover:bg-[#86efac] text-[#14161a] font-pixel text-[9px] sm:text-[10px] font-bold border-4 border-[#f2f2f2]"
+                  style={{ boxShadow: "0 5px 0 #117e12" }}
+                >
+                  <span>NEXT: ABOUT D³ FEST</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            )}
           </div>
         )}
 
@@ -671,14 +685,25 @@ export function PolePositionScheduleWorld() {
 
               {/* Modal Footer */}
               <div className="px-3.5 py-2.5 bg-[#243038] border-t-2 border-[#e8c820]/80 flex items-center justify-between gap-2">
-                <Link
-                  href="/events"
-                  onClick={() => playSfx("blip")}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#f04e14] text-white font-pixel text-[8px] font-bold border-2 border-[#f2f2f2]"
-                >
-                  <span>EVENTS ARENA</span>
-                  <ArrowRight className="w-3 h-3" />
-                </Link>
+                {activeCP.kind === "finish" ? (
+                  <Link
+                    href="/about"
+                    onClick={() => playSfx("powerup")}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#5ef58d] text-[#14161a] font-pixel text-[8px] font-bold border-2 border-[#f2f2f2]"
+                  >
+                    <span>NEXT: ABOUT D³</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                ) : (
+                  <Link
+                    href="/events"
+                    onClick={() => playSfx("blip")}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#f04e14] text-white font-pixel text-[8px] font-bold border-2 border-[#f2f2f2]"
+                  >
+                    <span>EVENTS ARENA</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={closeMobileModal}
@@ -688,6 +713,20 @@ export function PolePositionScheduleWorld() {
                 </button>
               </div>
             </div>
+
+            {activeCP.kind === "finish" && (
+              <div className="pointer-events-auto shrink-0 pt-1">
+                <Link
+                  href="/about"
+                  onClick={() => playSfx("powerup")}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#5ef58d] hover:bg-[#86efac] text-[#14161a] font-pixel text-[9px] sm:text-[10px] font-bold border-4 border-[#f2f2f2]"
+                  style={{ boxShadow: "0 5px 0 #117e12" }}
+                >
+                  <span>NEXT: ABOUT D³ FEST</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            )}
           </div>
         )}
 
