@@ -173,31 +173,8 @@ export function GlobalHUD() {
           })()}
         </nav>
 
-        {/* Right: HUD Stats (Lives, Coins, Profile, Audio, World Select) */}
+        {/* Right: HUD Stats (Coins, Profile, Audio, World Select) */}
         <div className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 shrink-0">
-          {/* Decorative Lives (3 Hearts) */}
-          <div
-            className="hidden md:flex items-center gap-0.5 px-2 py-1 bg-black/50 border border-white/15"
-            title="Player Lives"
-            aria-label="3 Lives"
-          >
-            {[0, 1, 2].map((i) => (
-              <svg
-                key={i}
-                viewBox="0 0 10 9"
-                width={13}
-                height={12}
-                shapeRendering="crispEdges"
-              >
-                <path
-                  d="M1 1h3v1h2V1h3v3H8v2H6v2H4V6H2V4H1V1z"
-                  fill="#ef4444"
-                />
-                <rect x="2" y="2" width="1" height="1" fill="#fca5a5" />
-              </svg>
-            ))}
-          </div>
-
           {/* Coin Counter */}
           <button
             type="button"

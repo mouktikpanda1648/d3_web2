@@ -290,29 +290,9 @@ export function PolePositionScheduleWorld() {
       ref={scrollContainerRef}
       className="fixed inset-0 overflow-y-auto overflow-x-hidden overscroll-y-none bg-[#0895ea] select-none"
     >
-      <div className="relative h-[1200vh] w-full pointer-events-none" />
-      <style jsx>{`
-        @keyframes skyCardBoom {
-          0% {
-            opacity: 0;
-            transform: translateY(-28px) scale(0.72) rotate(-3deg);
-          }
-          65% {
-            opacity: 1;
-            transform: translateY(4px) scale(1.05) rotate(0.8deg);
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(0) scale(1) var(--tilt, rotate(0deg));
-          }
-        }
-        .sky-card-boom {
-          animation: skyCardBoom 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-      `}</style>
-
-      {/* FIXED EXACT 3D car_race.html STAGE */}
-      <div className="fixed inset-0 overflow-hidden bg-[#0895ea]">
+      <div className="relative h-[1200vh] w-full">
+        {/* STICKY FULL-VIEWPORT 3D car_race.html STAGE */}
+        <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#0895ea]">
         <iframe
           ref={iframeRef}
           src="/car_race_schedule.html"
@@ -504,13 +484,7 @@ export function PolePositionScheduleWorld() {
                       </p>
                     </div>
 
-                    <div
-                      className={`relative z-10 px-1 flex-wrap items-center gap-x-2 gap-y-0.5 font-vt323 text-[clamp(0.95rem,min(3.6vw,2.3dvh),1.4rem)] text-white border-t-2 border-[#e8c820]/70 pt-1.5 ${
-                        isFinish
-                          ? "hidden sm:flex [@media(max-height:740px)]:hidden"
-                          : "flex"
-                      }`}
-                    >
+                    <div className="relative z-10 px-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-vt323 text-[clamp(0.95rem,min(3.6vw,2.3dvh),1.4rem)] text-white border-t-2 border-[#e8c820]/70 pt-1.5">
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5 text-[#38e8ff] shrink-0" />
                         {ev.venue}
@@ -726,6 +700,7 @@ export function PolePositionScheduleWorld() {
             ↕ {activeCP ? "SCROLL TO KEEP DRIVING" : "DRIVING TO NEXT CHECKPOINT..."}
           </span>
         </div>
+      </div>
       </div>
     </div>
   );
