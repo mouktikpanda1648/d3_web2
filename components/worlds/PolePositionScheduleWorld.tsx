@@ -210,8 +210,12 @@ export function PolePositionScheduleWorld() {
         setVisibleCpIdx(cpIdx);
         setMobileModalClosed(false);
 
-        // On phones / very short landscape viewports, stop momentum scroll right at the checkpoint
-        if (cpIdx !== null && (window.innerWidth < 768 || window.innerHeight < 540)) {
+        // On phones / very short landscape viewports, stop momentum scroll right at event checkpoints
+        if (
+          cpIdx !== null &&
+          CHECKPOINTS[cpIdx].kind !== "finish" &&
+          (window.innerWidth < 768 || window.innerHeight < 540)
+        ) {
           mobileModalOpenRef.current = true;
           scroller.style.overflowY = "hidden";
           scroller.scrollTop = CHECKPOINTS[cpIdx].scrollU * maxScroll;
@@ -362,24 +366,24 @@ export function PolePositionScheduleWorld() {
           </div>
         )}
 
-        {/* DESKTOP / TABLET (md+ & normal height): CHECKPOINT CARDS OR FINISH LINE */}
+        {/* FINISH LINE (ALL SCREENS — NO MODAL, NEVER CLIPS) */}
         {activeCP && activeCP.kind === "finish" && (
-          <div className="hidden md:flex [@media(max-height:539px)]:hidden pointer-events-none absolute inset-x-0 top-[clamp(4.4rem,10dvh,5.6rem)] bottom-[clamp(4.8rem,12dvh,6rem)] z-25 px-5 items-center justify-center">
+          <div className="pointer-events-none absolute inset-x-0 top-[clamp(4.4rem,10dvh,5.6rem)] bottom-[clamp(5.2rem,14dvh,6.5rem)] z-30 px-4 flex items-center justify-center">
             <div
-              className="sky-card-boom pointer-events-auto relative bg-[#2f3e46] border-4 border-[#f2f2f2] px-8 py-6 text-center flex flex-col items-center gap-4 max-w-md w-full overflow-hidden"
+              className="sky-card-boom pointer-events-auto relative bg-[#2f3e46] border-4 border-[#f2f2f2] px-5 sm:px-8 py-4 sm:py-6 text-center flex flex-col items-center gap-3 sm:gap-4 max-w-[min(92vw,26rem)] w-full overflow-hidden"
               style={{ boxShadow: "0 8px 0 #d92b1e, 0 18px 36px rgba(0,0,0,0.6)" }}
             >
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-3"
+                className="absolute inset-x-0 top-0 h-2.5 sm:h-3"
                 style={{
                   backgroundImage:
                     "repeating-linear-gradient(90deg, #f2f2f2 0px, #f2f2f2 14px, #14161a 14px, #14161a 28px)",
                 }}
               />
-              <Flag className="w-8 h-8 text-[#ffe135] mt-2" />
+              <Flag className="w-7 h-7 sm:w-8 sm:h-8 text-[#ffe135] mt-2 shrink-0" />
               <p
-                className="font-pixel text-lg text-[#ffe135]"
+                className="font-pixel text-[clamp(12px,3.6vw,18px)] text-[#ffe135]"
                 style={{ textShadow: "2px 2px 0 #d92b1e" }}
               >
                 FINISH LINE
@@ -387,15 +391,15 @@ export function PolePositionScheduleWorld() {
               <Link
                 href="/about"
                 onClick={() => playSfx("powerup")}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#5ef58d] hover:bg-[#86efac] text-[#14161a] font-pixel text-xs font-bold border-4 border-[#f2f2f2]"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-[#5ef58d] hover:bg-[#86efac] text-[#14161a] font-pixel text-[clamp(9px,2.5vw,12px)] font-bold border-4 border-[#f2f2f2] whitespace-nowrap"
                 style={{ boxShadow: "0 5px 0 #117e12" }}
               >
                 <span>NEXT: ABOUT D³ FEST</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </Link>
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-3"
+                className="absolute inset-x-0 bottom-0 h-2.5 sm:h-3"
                 style={{
                   backgroundImage:
                     "repeating-linear-gradient(90deg, #f2f2f2 0px, #f2f2f2 14px, #14161a 14px, #14161a 28px)",
@@ -592,16 +596,16 @@ export function PolePositionScheduleWorld() {
           </div>
         )}
 
-        {/* MOBILE (< md or very short landscape): CHECKPOINT MODAL WITH CLOSE BUTTON SO USER CAN KEEP DRIVING */}
-        {activeCP && !mobileModalClosed && (
+        {/* MOBILE (< md or very short landscape): CHECKPOINT MODAL WITH CLOSE BUTTON (NEVER FOR FINISH) */}
+        {activeCP && activeCP.kind !== "finish" && !mobileModalClosed && (
           <div
-            className="flex md:hidden [@media(max-height:539px)]:flex fixed inset-0 z-40 items-center justify-center p-3 bg-black/80"
+            className="flex md:hidden [@media(max-height:539px)]:flex fixed inset-0 z-40 items-center justify-center pt-16 pb-20 px-3 bg-black/80"
             role="dialog"
             aria-modal="true"
             aria-label={`${activeCP.shortLabel} Schedule`}
           >
             <div
-              className="relative w-full max-w-md max-h-[82dvh] flex flex-col bg-[#2f3e46] border-4 border-[#f2f2f2] overflow-hidden"
+              className="relative w-full max-w-md max-h-full min-h-0 flex flex-col bg-[#2f3e46] border-4 border-[#f2f2f2] overflow-hidden"
               style={{
                 boxShadow: "0 7px 0 #d92b1e, 0 16px 32px rgba(0,0,0,0.65)",
               }}
@@ -611,24 +615,18 @@ export function PolePositionScheduleWorld() {
                 className="h-2.5 shrink-0"
                 style={{
                   backgroundImage:
-                    activeCP.kind === "finish"
-                      ? "repeating-linear-gradient(90deg, #f2f2f2 0px, #f2f2f2 12px, #14161a 12px, #14161a 24px)"
-                      : "repeating-linear-gradient(90deg, #d92b1e 0px, #d92b1e 16px, #f2f2f2 16px, #f2f2f2 32px)",
+                    "repeating-linear-gradient(90deg, #d92b1e 0px, #d92b1e 16px, #f2f2f2 16px, #f2f2f2 32px)",
                 }}
               />
 
               {/* Modal Header */}
-              <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b-2 border-[#e8c820]/80 bg-[#243038]">
+              <div className="shrink-0 flex items-center justify-between gap-2 px-3.5 py-2.5 border-b-2 border-[#e8c820]/80 bg-[#243038]">
                 <div className="min-w-0">
                   <span
                     className="inline-flex items-center gap-1 font-pixel text-[8px] font-bold text-[#14161a] px-2 py-0.5 border border-[#f2f2f2]"
                     style={{ backgroundColor: activeCP.accent }}
                   >
-                    {activeCP.kind === "finish" ? (
-                      <Flag className="w-3 h-3 shrink-0" />
-                    ) : (
-                      <Zap className="w-3 h-3 shrink-0" />
-                    )}
+                    <Zap className="w-3 h-3 shrink-0" />
                     {activeCP.shortLabel} • {activeCP.dateLabel}
                   </span>
                   <p
@@ -649,28 +647,8 @@ export function PolePositionScheduleWorld() {
                 </button>
               </div>
 
-              {/* Events List (or Finish Line About-only CTA) */}
-              {activeCP.kind === "finish" ? (
-                <div className="p-6 flex flex-col items-center justify-center gap-4 text-center">
-                  <Flag className="w-8 h-8 text-[#ffe135]" />
-                  <p
-                    className="font-pixel text-sm text-[#ffe135]"
-                    style={{ textShadow: "2px 2px 0 #d92b1e" }}
-                  >
-                    FINISH LINE REACHED
-                  </p>
-                  <Link
-                    href="/about"
-                    onClick={() => playSfx("powerup")}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#5ef58d] hover:bg-[#86efac] text-[#14161a] font-pixel text-[10px] font-bold border-4 border-[#f2f2f2] whitespace-nowrap"
-                    style={{ boxShadow: "0 4px 0 #117e12" }}
-                  >
-                    <span>NEXT: ABOUT D³ FEST</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                  </Link>
-                </div>
-              ) : (
-                <div className="p-3 space-y-2.5 overflow-y-auto flex-1">
+              {/* Events List */}
+              <div className="p-3 space-y-2.5 overflow-y-auto min-h-0 flex-1">
                 {activeCP.events.map((meta) => {
                   const ev = eventMap.get(meta.id);
                   if (!ev) return null;
@@ -745,29 +723,26 @@ export function PolePositionScheduleWorld() {
                     </div>
                   );
                 })}
-                </div>
-              )}
+              </div>
 
-              {/* Modal Footer (hidden on Finish checkpoint so it shows About only) */}
-              {activeCP.kind !== "finish" && (
-                <div className="px-3.5 py-2.5 bg-[#243038] border-t-2 border-[#e8c820]/80 flex items-center justify-between gap-2">
-                  <Link
-                    href="/events"
-                    onClick={() => playSfx("blip")}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#f04e14] text-white font-pixel text-[7.5px] sm:text-[8px] font-bold border-2 border-[#f2f2f2] whitespace-nowrap"
-                  >
-                    <span>EVENTS</span>
-                    <ArrowRight className="w-3 h-3 shrink-0" />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={closeMobileModal}
-                    className="px-2.5 py-1.5 bg-[#ffe135] text-[#14161a] font-pixel text-[7.5px] sm:text-[8px] font-bold border-2 border-[#f2f2f2] cursor-pointer whitespace-nowrap"
-                  >
-                    KEEP DRIVING
-                  </button>
-                </div>
-              )}
+              {/* Modal Footer */}
+              <div className="shrink-0 px-3.5 py-2.5 bg-[#243038] border-t-2 border-[#e8c820]/80 flex items-center justify-between gap-2">
+                <Link
+                  href="/events"
+                  onClick={() => playSfx("blip")}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#f04e14] text-white font-pixel text-[7.5px] sm:text-[8px] font-bold border-2 border-[#f2f2f2] whitespace-nowrap"
+                >
+                  <span>EVENTS</span>
+                  <ArrowRight className="w-3 h-3 shrink-0" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={closeMobileModal}
+                  className="px-2.5 py-1.5 bg-[#ffe135] text-[#14161a] font-pixel text-[7.5px] sm:text-[8px] font-bold border-2 border-[#f2f2f2] cursor-pointer whitespace-nowrap"
+                >
+                  KEEP DRIVING
+                </button>
+              </div>
             </div>
           </div>
         )}
