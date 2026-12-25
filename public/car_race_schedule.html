@@ -564,7 +564,7 @@
 
       const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 1400);
       const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+      renderer.setPixelRatio(1);
       renderer.setSize(window.innerWidth, window.innerHeight);
       viewport.insertBefore(renderer.domElement, viewport.firstChild);
 
@@ -1070,7 +1070,7 @@
         shadow.position.y = 0.06;
         root.add(shadow);
 
-        const bodyMat = new THREE.MeshLambertMaterial({ color: colors.body });
+        const bodyMat = new THREE.MeshBasicMaterial({ color: colors.body });
         const blueMat = new THREE.MeshBasicMaterial({ color: 0x124ce8 });
         const purpleMat = new THREE.MeshBasicMaterial({ color: 0x8832c4 });
         const gearboxMat = new THREE.MeshBasicMaterial({ map: pixelGearboxTex });
@@ -1252,7 +1252,7 @@
           renderer.setSize(480, 360, false);
           renderer.domElement.classList.add('retro-lowres');
         } else {
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+          renderer.setPixelRatio(1);
           renderer.setSize(w, h, true);
           renderer.domElement.classList.remove('retro-lowres');
         }

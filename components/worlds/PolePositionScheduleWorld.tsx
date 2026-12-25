@@ -308,22 +308,25 @@ export function PolePositionScheduleWorld() {
   const activeCP = visibleCpIdx !== null ? CHECKPOINTS[visibleCpIdx] : null;
 
   return (
-    <div
-      ref={scrollContainerRef}
-      className="fixed inset-0 overflow-y-auto overflow-x-hidden overscroll-y-none bg-[#0895ea] select-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-    >
-      <div className="relative h-[1200vh] w-full">
-        {/* STICKY FULL-VIEWPORT 3D car_race.html STAGE */}
-        <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#0895ea]">
-        <iframe
-          ref={iframeRef}
-          src="/car_race_schedule.html"
-          title="D3 Fest Pole Position 3D Schedule"
-          className="w-full h-full border-0 pointer-events-none block"
-          onLoad={() => {
-            sendToGame({ type: "RACE_PROGRESS", u: scrollPctRef.current * MAX_TRACK_U });
-          }}
-        />
+    <div className="fixed inset-0 overflow-hidden bg-[#0895ea] select-none">
+      {/* FIXED 3D car_race.html STAGE (NEVER RE-COMPOSITES ON SCROLL) */}
+      <iframe
+        ref={iframeRef}
+        src="/car_race_schedule.html"
+        title="D3 Fest Pole Position 3D Schedule"
+        className="fixed inset-0 w-full h-full border-0 pointer-events-none block"
+        onLoad={() => {
+          sendToGame({ type: "RACE_PROGRESS", u: scrollPctRef.current * MAX_TRACK_U });
+        }}
+      />
+
+      {/* TRANSPARENT SCROLL DRIVER LAYER */}
+      <div
+        ref={scrollContainerRef}
+        className="fixed inset-0 overflow-y-auto overflow-x-hidden overscroll-y-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <div className="h-[1200vh] w-full" />
+      </div>
 
         {/* EVENT FLASH BANNER */}
         {bannerText && !activeCP && (
@@ -534,7 +537,7 @@ export function PolePositionScheduleWorld() {
         {/* PHONE (< sm): CHECKPOINT MODAL WITH CLOSE BUTTON SO USER CAN KEEP DRIVING */}
         {activeCP && !mobileModalClosed && (
           <div
-            className="sm:hidden fixed inset-0 z-40 flex items-center justify-center p-3 bg-black/75 backdrop-blur-xs"
+            className="sm:hidden fixed inset-0 z-40 flex items-center justify-center p-3 bg-black/80"
             role="dialog"
             aria-modal="true"
             aria-label={`${activeCP.shortLabel} Schedule`}
@@ -717,7 +720,5 @@ export function PolePositionScheduleWorld() {
           </span>
         </div>
       </div>
-      </div>
-    </div>
   );
 }
