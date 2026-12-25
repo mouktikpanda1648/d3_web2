@@ -115,8 +115,8 @@ export function GlobalHUD() {
           aria-label="World Navigation"
         >
           {WORLDS.map((w) => {
-            const active = w.id === currentWorld.id;
             const scheduleActive = pathname.startsWith("/schedule");
+            const active = w.id === currentWorld.id && !scheduleActive;
             return (
               <React.Fragment key={w.id}>
                 <Link

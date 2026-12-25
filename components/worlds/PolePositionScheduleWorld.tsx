@@ -190,8 +190,8 @@ export function PolePositionScheduleWorld() {
         setVisibleCpIdx(cpIdx);
         setMobileModalClosed(false);
 
-        // Whenever using the modal (< lg or short screen), stop momentum scroll right at the checkpoint
-        if (cpIdx !== null && (window.innerWidth < 1024 || window.innerHeight < 700)) {
+        // On phones / very short landscape viewports, stop momentum scroll right at the checkpoint
+        if (cpIdx !== null && (window.innerWidth < 768 || window.innerHeight < 540)) {
           mobileModalOpenRef.current = true;
           scroller.style.overflowY = "hidden";
           scroller.scrollTop = CHECKPOINTS[cpIdx].scrollU * maxScroll;
@@ -342,11 +342,11 @@ export function PolePositionScheduleWorld() {
           </div>
         )}
 
-        {/* DESKTOP (lg+ & tall screens): BIGGER POLE POSITION PIT-BOARD CHECKPOINT CARDS */}
+        {/* DESKTOP / TABLET (md+ & normal height): BIGGER POLE POSITION PIT-BOARD CHECKPOINT CARDS */}
         {activeCP && (
           <div
             key={activeCP.id}
-            className="hidden lg:flex [@media(max-height:699px)]:hidden pointer-events-none absolute inset-x-0 top-[clamp(4.4rem,10dvh,5.6rem)] bottom-[clamp(4.8rem,12dvh,6rem)] z-25 px-5 flex-col items-center justify-start gap-[clamp(0.35rem,1.1dvh,0.75rem)] overflow-hidden"
+            className="hidden md:flex [@media(max-height:539px)]:hidden pointer-events-none absolute inset-x-0 top-[clamp(4.4rem,10dvh,5.6rem)] bottom-[clamp(4.8rem,12dvh,6rem)] z-25 px-5 flex-col items-center justify-start gap-[clamp(0.35rem,1.1dvh,0.75rem)] overflow-hidden"
           >
             {/* Big Floating Grand-Prix Gantry Banner */}
             <div
@@ -548,10 +548,10 @@ export function PolePositionScheduleWorld() {
           </div>
         )}
 
-        {/* COMPACT / MOBILE (< lg or short screens): CHECKPOINT MODAL WITH CLOSE BUTTON SO USER CAN KEEP DRIVING */}
+        {/* MOBILE (< md or very short landscape): CHECKPOINT MODAL WITH CLOSE BUTTON SO USER CAN KEEP DRIVING */}
         {activeCP && !mobileModalClosed && (
           <div
-            className="flex lg:hidden [@media(max-height:699px)]:flex fixed inset-0 z-40 items-center justify-center p-3 bg-black/80"
+            className="flex md:hidden [@media(max-height:539px)]:flex fixed inset-0 z-40 items-center justify-center p-3 bg-black/80"
             role="dialog"
             aria-modal="true"
             aria-label={`${activeCP.shortLabel} Schedule`}
