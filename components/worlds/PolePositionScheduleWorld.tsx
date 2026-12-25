@@ -137,13 +137,11 @@ export function PolePositionScheduleWorld() {
   const { playSfx } = useRetroAudio();
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const scrollPctRef = useRef(0);
   const lastTriggeredCpRef = useRef<number | null>(null);
   const bannerTimerRef = useRef<number | null>(null);
 
   const [visibleCpIdx, setVisibleCpIdx] = useState<number | null>(null);
-  const [passedCount, setPassedCount] = useState(0);
-  const [scrollPct, setScrollPct] = useState(0);
-  const [speedKmh, setSpeedKmh] = useState(0);
   const [crtOn, setCrtOn] = useState(false);
   const [bannerText, setBannerText] = useState<string | null>(null);
 
@@ -164,57 +162,20 @@ export function PolePositionScheduleWorld() {
   }, []);
 
   useEffect(() => {
-    let lastScroll = window.scrollY;
-    let lastTs = performance.now();
     let rafId: number | null = null;
-    let decayTimer: number | null = null;
-    let prevPctInt = -1;
-    let prevSpeed = -1;
-    let prevPassed = -1;
     let prevCpIdx: number | null = null;
 
     const flushScroll = () => {
       rafId = null;
-      const now = performance.now();
-      const dt = Math.max(0.016, (now - lastTs) / 1000);
       const maxScroll = Math.max(
         1,
         document.documentElement.scrollHeight - window.innerHeight
       );
-      const y = window.scrollY;
-      const pct = Math.min(1, Math.max(0, y / maxScroll));
-      const vel = Math.abs(y - lastScroll) / dt;
-      const speed = Math.min(290, Math.round(vel * 0.18));
-      lastScroll = y;
-      lastTs = now;
+      const pct = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      scrollPctRef.current = pct;
 
       // Drive the exact 3D car_race.html Three.js game once per animation frame
       sendToGame({ type: "RACE_PROGRESS", u: pct * MAX_TRACK_U });
-
-      const pctInt = Math.round(pct * 100);
-      if (pctInt !== prevPctInt) {
-        prevPctInt = pctInt;
-        setScrollPct(pct);
-      }
-      if (Math.abs(speed - prevSpeed) >= 4 || (speed === 0 && prevSpeed !== 0)) {
-        prevSpeed = speed;
-        setSpeedKmh(speed);
-      }
-
-      if (decayTimer) window.clearTimeout(decayTimer);
-      decayTimer = window.setTimeout(() => {
-        prevSpeed = 0;
-        setSpeedKmh(0);
-      }, 160);
-
-      let passed = 0;
-      if (pct >= CHECKPOINTS[1].scrollU) passed++;
-      if (pct >= CHECKPOINTS[2].scrollU) passed++;
-      if (pct >= CHECKPOINTS[3].scrollU) passed++;
-      if (passed !== prevPassed) {
-        prevPassed = passed;
-        setPassedCount(passed);
-      }
 
       const cpIdx = getVisibleCheckpointIndex(pct);
       if (cpIdx !== prevCpIdx) {
@@ -237,12 +198,70 @@ export function PolePositionScheduleWorld() {
       }
     };
 
+    // Silent ArrowUp (move ahead) / ArrowDown (move back) driving controls
+    let arrowDir = 0;
+    let arrowRaf: number | null = null;
+    let lastArrowTs = 0;
+
+    const stepArrowScroll = (now: number) => {
+      if (arrowDir === 0) {
+        arrowRaf = null;
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.008, (now - lastArrowTs) / 1000));
+      lastArrowTs = now;
+      window.scrollBy(0, arrowDir * 1450 * dt);
+      arrowRaf = window.requestAnimationFrame(stepArrowScroll);
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (arrowDir !== 1) {
+          arrowDir = 1;
+          lastArrowTs = performance.now();
+          if (arrowRaf === null) arrowRaf = window.requestAnimationFrame(stepArrowScroll);
+        }
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (arrowDir !== -1) {
+          arrowDir = -1;
+          lastArrowTs = performance.now();
+          if (arrowRaf === null) arrowRaf = window.requestAnimationFrame(stepArrowScroll);
+        }
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === "ArrowUp" && arrowDir === 1) arrowDir = 0;
+      else if (e.key === "ArrowDown" && arrowDir === -1) arrowDir = 0;
+    };
+
+    const onBlur = () => {
+      arrowDir = 0;
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("keydown", onKeyDown, { passive: false });
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
     flushScroll();
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      if (decayTimer) window.clearTimeout(decayTimer);
+      if (arrowRaf !== null) window.cancelAnimationFrame(arrowRaf);
       if (bannerTimerRef.current) window.clearTimeout(bannerTimerRef.current);
     };
   }, [playSfx, sendToGame, triggerBanner]);
@@ -296,60 +315,16 @@ export function PolePositionScheduleWorld() {
           title="D3 Fest Pole Position 3D Schedule"
           className="w-full h-full border-0 pointer-events-none block"
           onLoad={() => {
-            sendToGame({ type: "RACE_PROGRESS", u: scrollPct * MAX_TRACK_U });
+            sendToGame({ type: "RACE_PROGRESS", u: scrollPctRef.current * MAX_TRACK_U });
             sendToGame({ type: "CRT_TOGGLE", on: crtOn });
           }}
         />
 
-        {/* TOP POLE POSITION ARCADE HUD */}
-        <div className="pointer-events-none absolute top-[clamp(3.3rem,7.2dvh,4.5rem)] left-0 right-0 z-20 px-3 sm:px-6">
-          <div
-            className="max-w-7xl mx-auto grid grid-cols-3 items-start gap-2 font-pixel text-[clamp(8px,1.5vw,15px)] leading-snug"
-            style={{ textShadow: "2px 2px 0 rgba(0,0,0,0.85)" }}
-          >
-            <div className="text-left">
-              <p className="text-[#ff8c88]">TOP</p>
-              <p className="text-white">D³ 2027</p>
-              <p className="text-[#38e8ff] text-[0.72em] mt-0.5">
-                CP {passedCount}/3
-              </p>
-            </div>
-
-            <div className="text-center flex flex-col items-center">
-              <p className="text-[#ffe135]">
-                {activeCP ? activeCP.shortLabel : "RACING!"}
-              </p>
-              <div className="mt-1 w-24 sm:w-44 h-2.5 bg-[#0e1826]/85 border-2 border-white relative overflow-hidden">
-                <div
-                  className="h-full bg-[#ffe135]"
-                  style={{ width: `${Math.round(scrollPct * 100)}%` }}
-                />
-                {CHECKPOINTS.map((cp) => (
-                  <span
-                    key={cp.id}
-                    className="absolute top-0 bottom-0 w-0.5 bg-[#e03020]"
-                    style={{ left: `${cp.scrollU * 100}%` }}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="text-right">
-              <p className="text-[#5ef58d]">
-                LAP {Math.min(4, passedCount + 1)}/4
-              </p>
-              <p className="text-[#e0f8ff]">
-                {String(speedKmh).padStart(3, "0")} <span className="text-[0.72em]">KM/H</span>
-              </p>
-            </div>
-          </div>
-        </div>
-
         {/* EVENT FLASH BANNER */}
         {bannerText && !activeCP && (
-          <div className="pointer-events-none absolute top-[20%] left-1/2 -translate-x-1/2 z-30 text-center whitespace-nowrap">
+          <div className="pointer-events-none absolute top-[clamp(5.2rem,14dvh,7rem)] left-1/2 -translate-x-1/2 z-30 text-center max-w-[92vw]">
             <p
-              className="font-pixel text-[clamp(14px,3vw,28px)] text-[#ffe135]"
+              className="font-pixel text-[clamp(11px,2.8vw,26px)] text-[#ffe135]"
               style={{
                 textShadow: "3px 3px 0 #e03020, 5px 5px 0 rgba(0,0,0,0.85)",
               }}
@@ -359,61 +334,71 @@ export function PolePositionScheduleWorld() {
           </div>
         )}
 
-        {/* BIGGER & CRAZIER CONNECTED CHECKPOINT CARDS (RESPONSIVE, NEVER CLIPS) */}
+        {/* BIGGER POLE POSITION PIT-BOARD CHECKPOINT CARDS (MATCHES GAME ASPHALT/CURB/F1 PALETTE) */}
         {activeCP && (
           <div
             key={activeCP.id}
-            className="pointer-events-none absolute inset-x-0 top-[clamp(5.9rem,12.5dvh,7.6rem)] bottom-[clamp(5.2rem,14dvh,6.8rem)] z-25 px-2 sm:px-5 flex flex-col items-center justify-start gap-[clamp(0.3rem,1dvh,0.6rem)] overflow-hidden"
+            className="pointer-events-none absolute inset-x-0 top-[clamp(4.4rem,10dvh,5.6rem)] bottom-[clamp(4.8rem,12dvh,6rem)] z-25 px-2 sm:px-5 flex flex-col items-center justify-start gap-[clamp(0.35rem,1.1dvh,0.75rem)] overflow-hidden"
           >
-            {/* Big Floating Racing Checkpoint Banner */}
+            {/* Big Floating Grand-Prix Gantry Banner */}
             <div
-              className="sky-card-boom pointer-events-auto shrink-0 inline-flex flex-wrap items-center justify-center gap-[clamp(0.35rem,1vw,0.65rem)] bg-[#0e1826]/95 border-[3px] sm:border-4 border-white px-[clamp(0.55rem,1.8vw,1rem)] py-[clamp(0.25rem,0.8dvh,0.5rem)] rounded-md max-w-full"
+              className="sky-card-boom pointer-events-auto shrink-0 inline-flex flex-wrap items-center justify-center gap-[clamp(0.4rem,1.2vw,0.85rem)] bg-[#2f3e46] border-[3px] sm:border-4 border-[#f2f2f2] px-[clamp(0.7rem,2vw,1.35rem)] py-[clamp(0.35rem,1dvh,0.65rem)] max-w-full relative overflow-hidden"
               style={{
-                boxShadow: `0 5px 0 #e03020, 0 10px 22px rgba(0,0,0,0.5)`,
-                ["--tilt" as string]: "rotate(-0.5deg)",
+                boxShadow: "0 6px 0 #d92b1e, 0 12px 24px rgba(0,0,0,0.48)",
+                ["--tilt" as string]: "rotate(-0.4deg)",
               }}
             >
+              {/* Top & bottom yellow shoulder accents like the road */}
+              <span className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[#e8c820]" />
+              <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-[#e8c820]" />
+
               <span
-                className="inline-flex items-center gap-1 font-pixel text-[clamp(6.5px,min(2.2vw,1.5dvh),11px)] font-bold text-[#111827] px-2 py-0.5 border-2 border-white whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 font-pixel text-[clamp(7px,min(2.3vw,1.6dvh),12px)] font-bold text-[#14161a] px-2.5 py-1 border-2 border-[#f2f2f2] whitespace-nowrap"
                 style={{ backgroundColor: activeCP.accent }}
               >
                 {activeCP.kind === "finish" ? (
-                  <Flag className="w-3 h-3 shrink-0" />
+                  <Flag className="w-3.5 h-3.5 shrink-0" />
                 ) : (
-                  <Zap className="w-3 h-3 shrink-0" />
+                  <Zap className="w-3.5 h-3.5 shrink-0" />
                 )}
                 {activeCP.shortLabel} • {activeCP.dateLabel}
               </span>
               <span
-                className="font-pixel text-[clamp(6px,min(2vw,1.4dvh),11px)] text-[#ffe135] tracking-wide text-center"
-                style={{ textShadow: "2px 2px 0 #e03020" }}
+                className="font-pixel text-[clamp(6.5px,min(2.1vw,1.5dvh),12px)] text-[#ffe135] tracking-wide text-center"
+                style={{ textShadow: "2px 2px 0 #d92b1e" }}
               >
                 {activeCP.tagline}
               </span>
               <Link
                 href="/events"
                 onClick={() => playSfx("blip")}
-                className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#ffe135] hover:bg-[#fff066] text-[#111827] font-pixel text-[clamp(6px,min(1.9vw,1.3dvh),9px)] font-bold border-2 border-white shrink-0"
-                style={{ boxShadow: "0 3px 0 #9e6b00" }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#f04e14] hover:bg-[#ff6629] text-white font-pixel text-[clamp(6.5px,min(1.9vw,1.3dvh),9.5px)] font-bold border-2 border-[#f2f2f2] shrink-0"
+                style={{ boxShadow: "0 3px 0 #124ce8" }}
               >
                 <span>ARENA</span>
-                <ArrowRight className="w-2.5 h-2.5" />
+                <ArrowRight className="w-3 h-3" />
               </Link>
             </div>
 
-            {/* Neon Connecting Rail */}
-            <div className="shrink-0 w-full max-w-5xl h-0.5 sm:h-1 bg-white shadow-[0_0_10px_#ffe135,0_2px_0_#e03020]" />
-
-            {/* Responsive Connected Pit-Board Cards */}
+            {/* Red/White Curb Connecting Rail */}
             <div
-              className={`pointer-events-auto w-full max-w-6xl grid gap-[clamp(0.4rem,1.2dvh,0.9rem)] pt-1 ${
+              className="shrink-0 w-full max-w-6xl h-1.5 sm:h-2 border border-[#14161a]"
+              style={{
+                backgroundImage:
+                  "repeating-linear-gradient(90deg, #d92b1e 0px, #d92b1e 18px, #f2f2f2 18px, #f2f2f2 36px)",
+              }}
+            />
+
+            {/* Bigger Connected Trackside Pit-Board Cards */}
+            <div
+              className={`pointer-events-auto w-full max-w-7xl grid gap-[clamp(0.45rem,1.4dvh,1rem)] pt-1 ${
                 activeCP.events.length === 1
-                  ? "grid-cols-1 max-w-sm"
+                  ? "grid-cols-1 max-w-lg"
                   : activeCP.events.length <= 3
-                    ? "grid-cols-1 sm:grid-cols-3 max-w-4xl"
+                    ? "grid-cols-1 sm:grid-cols-3 max-w-5xl"
                     : activeCP.events.length === 4
-                      ? "grid-cols-2 lg:grid-cols-4 max-w-5xl"
-                      : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 max-w-6xl"
+                      ? "grid-cols-2 lg:grid-cols-4 max-w-6xl"
+                      : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 max-w-7xl"
               }`}
             >
               {activeCP.events.map((meta, idx) => {
@@ -424,38 +409,62 @@ export function PolePositionScheduleWorld() {
                   ev.category === "Workshops & Tech Talk" ||
                   ev.category === "Ceremonies" ||
                   ev.id === "experience-center";
-                const tilt = idx % 2 === 0 ? "rotate(-0.9deg)" : "rotate(0.9deg)";
+                const tilt = idx % 2 === 0 ? "rotate(-0.8deg)" : "rotate(0.8deg)";
                 const shadowCol = isSaved
                   ? "#117e12"
                   : idx % 3 === 0
-                    ? "#e03020"
+                    ? "#d92b1e"
                     : idx % 3 === 1
                       ? "#124ce8"
-                      : "#9e6b00";
+                      : "#f04e14";
+                const isFinish = activeCP.kind === "finish";
 
                 return (
                   <div
                     key={ev.id}
-                    className="sky-card-boom relative flex flex-col justify-between bg-[#0e1826]/95 border-[3px] sm:border-4 border-white rounded-md p-[clamp(0.4rem,1.4dvh,0.95rem)] min-w-0 transition-transform duration-150 hover:scale-[1.03] hover:rotate-0 overflow-hidden"
+                    className="sky-card-boom relative flex flex-col justify-between border-[3px] sm:border-4 border-[#f2f2f2] p-[clamp(0.55rem,1.7dvh,1.2rem)] min-w-0 transition-transform duration-150 hover:scale-[1.03] hover:rotate-0 overflow-hidden"
                     style={{
+                      background:
+                        "linear-gradient(180deg, #3a4c56 0%, #2f3e46 42%, #243038 100%)",
                       animationDelay: `${idx * 45}ms`,
-                      boxShadow: `0 5px 0 ${shadowCol}, 0 10px 20px rgba(0,0,0,0.52)`,
+                      boxShadow: `0 6px 0 ${shadowCol}, 0 12px 24px rgba(0,0,0,0.45)`,
                       ["--tilt" as string]: tilt,
                     }}
                   >
-                    {/* Top Racing Stripe */}
+                    {/* Top Curb Stripe (Checkered on Finish!) */}
                     <div
-                      className="h-1.5 sm:h-2 -mx-4 -mt-4 mb-[clamp(0.25rem,0.9dvh,0.55rem)]"
+                      className="h-2 sm:h-2.5 -mx-5 -mt-5 mb-[clamp(0.35rem,1dvh,0.7rem)]"
                       style={{
-                        backgroundImage:
-                          "repeating-linear-gradient(90deg, #ffe135 0px, #ffe135 12px, #e03020 12px, #e03020 24px, #38e8ff 24px, #38e8ff 36px)",
+                        backgroundImage: isFinish
+                          ? "repeating-linear-gradient(90deg, #f2f2f2 0px, #f2f2f2 12px, #14161a 12px, #14161a 24px)"
+                          : "repeating-linear-gradient(90deg, #d92b1e 0px, #d92b1e 16px, #f2f2f2 16px, #f2f2f2 32px)",
                       }}
                     />
 
-                    <div>
-                      <div className="flex items-start justify-between gap-1 mb-[clamp(0.15rem,0.6dvh,0.4rem)]">
+                    {/* Subtle Asphalt Dashed Centerline Watermark */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-3 left-1/2 -translate-x-1/2 w-1 opacity-15"
+                      style={{
+                        backgroundImage:
+                          "repeating-linear-gradient(180deg, #f5f5f5 0px, #f5f5f5 10px, transparent 10px, transparent 20px)",
+                      }}
+                    />
+
+                    {/* Yellow Road Shoulder Side Pinstripes */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 left-1 w-0.5 bg-[#e8c820]/80"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 right-1 w-0.5 bg-[#e8c820]/80"
+                    />
+
+                    <div className="relative z-10 px-1">
+                      <div className="flex items-start justify-between gap-1.5 mb-[clamp(0.2rem,0.7dvh,0.5rem)]">
                         <span
-                          className="px-1.5 py-0.5 font-pixel text-[clamp(5px,min(1.5vw,1.1dvh),7.5px)] text-[#111827] font-bold border border-white truncate"
+                          className="px-2 py-0.5 font-pixel text-[clamp(5.5px,min(1.6vw,1.2dvh),8.5px)] text-[#14161a] font-bold border border-[#f2f2f2] truncate"
                           style={{ backgroundColor: activeCP.accent }}
                         >
                           {meta.hypeTag || ev.category}
@@ -464,48 +473,48 @@ export function PolePositionScheduleWorld() {
                           type="button"
                           onClick={() => toggleSavedEvent(ev.id)}
                           aria-label="Bookmark event"
-                          className={`p-0.5 sm:p-1 border cursor-pointer shrink-0 ${
+                          className={`p-1 border-2 cursor-pointer shrink-0 bg-[#14161a]/60 ${
                             isSaved
                               ? "border-[#5ef58d] text-[#5ef58d]"
-                              : "border-white/50 text-zinc-200 hover:text-[#ffe135] hover:border-[#ffe135]"
+                              : "border-[#f2f2f2]/70 text-[#f2f2f2] hover:text-[#ffe135] hover:border-[#ffe135]"
                           }`}
                         >
-                          <Bookmark className="w-3 h-3" />
+                          <Bookmark className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
                       <h2
-                        className="font-pixel text-[clamp(7.5px,min(2.4vw,1.6dvh),12.5px)] text-[#ffe135] leading-snug mb-[clamp(0.1rem,0.4dvh,0.35rem)] truncate"
-                        style={{ textShadow: "2px 2px 0 #e03020" }}
+                        className="font-pixel text-[clamp(8.5px,min(2.6vw,1.9dvh),15px)] text-[#ffe135] leading-snug mb-[clamp(0.15rem,0.5dvh,0.4rem)] truncate"
+                        style={{ textShadow: "2px 2px 0 #d92b1e" }}
                       >
                         {ev.title}
                       </h2>
 
                       {meta.durationBadge && (
-                        <span className="inline-block mb-1 px-1.5 py-0.5 bg-[#e03020] border border-white font-pixel text-[clamp(5px,min(1.4vw,1dvh),7px)] text-white">
+                        <span className="inline-block mb-1.5 px-2 py-0.5 bg-[#f04e14] border border-[#f2f2f2] font-pixel text-[clamp(5.5px,min(1.5vw,1.1dvh),8px)] text-white">
                           {meta.durationBadge}
                         </span>
                       )}
 
-                      <p className="hidden sm:block font-vt323 text-[clamp(0.9rem,min(2vw,2dvh),1.2rem)] text-[#e0f8ff] leading-tight mb-1.5 line-clamp-1">
+                      <p className="hidden sm:block font-vt323 text-[clamp(1rem,min(2.2vw,2.3dvh),1.35rem)] text-[#f4f8fb] leading-tight mb-2 line-clamp-1">
                         {ev.subtitle}
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-vt323 text-[clamp(0.85rem,min(3.5vw,2dvh),1.2rem)] text-white border-t border-white/20 pt-1">
-                      <span className="inline-flex items-center gap-0.5">
-                        <MapPin className="w-3 h-3 text-[#38e8ff] shrink-0" />
+                    <div className="relative z-10 px-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-vt323 text-[clamp(0.95rem,min(3.6vw,2.3dvh),1.4rem)] text-white border-t-2 border-[#e8c820]/70 pt-1.5">
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-[#38e8ff] shrink-0" />
                         {ev.venue}
                       </span>
-                      <span className="text-white/40">|</span>
+                      <span className="text-[#f2f2f2]/50">|</span>
                       {isNonComp ? (
-                        <span className="inline-flex items-center gap-0.5 text-[#ffe135]">
-                          <Clock className="w-3 h-3 shrink-0" />
+                        <span className="inline-flex items-center gap-1 text-[#ffe135]">
+                          <Clock className="w-3.5 h-3.5 shrink-0" />
                           {ev.time || "TBA"}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-0.5 text-[#ffe135]">
-                          <Trophy className="w-3 h-3 shrink-0" />
+                        <span className="inline-flex items-center gap-1 text-[#ffe135]">
+                          <Trophy className="w-3.5 h-3.5 shrink-0" />
                           {ev.prize || "TBA"}
                         </span>
                       )}

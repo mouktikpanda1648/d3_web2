@@ -698,12 +698,30 @@
       const trackCurve = new THREE.CatmullRomCurve3(controlPoints, true, 'catmullrom', 0.5);
       const TRACK_LENGTH = trackCurve.getLength();
 
-      function getTrackFrame(s) {
+      const _basis = new THREE.Matrix4();
+      const _negTan = new THREE.Vector3();
+      const _tmpRight = new THREE.Vector3();
+      const _tmpPoint = new THREE.Vector3();
+      const _tmpTangent = new THREE.Vector3();
+      const _tmpFrame = { point: _tmpPoint, tangent: _tmpTangent, right: _tmpRight };
+      const _fNowPoint = new THREE.Vector3();
+      const _fNowTan = new THREE.Vector3();
+      const _fNowRight = new THREE.Vector3();
+      const _fAheadTan = new THREE.Vector3();
+      const _lPoint = new THREE.Vector3();
+      const _lTan = new THREE.Vector3();
+      const _lRight = new THREE.Vector3();
+
+      function getTrackFrameInto(s, outPoint, outTan, outRight) {
         const u = (((s % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH) / TRACK_LENGTH;
-        const point = trackCurve.getPointAt(u);
-        const tangent = trackCurve.getTangentAt(u).normalize();
-        const right = new THREE.Vector3().crossVectors(tangent, UP).normalize();
-        return { point, tangent, right };
+        trackCurve.getPointAt(u, outPoint);
+        trackCurve.getTangentAt(u, outTan).normalize();
+        outRight.crossVectors(outTan, UP).normalize();
+      }
+
+      function getTrackFrame(s) {
+        getTrackFrameInto(s, _tmpPoint, _tmpTangent, _tmpRight);
+        return _tmpFrame;
       }
 
       function buildRibbonGeometry(offsetL, offsetR, yH, segs) {
@@ -891,23 +909,8 @@
       // =====================================================================
       (function buildStartLine() {
         const frame = getTrackFrame(0);
-        const strip = new THREE.Mesh(
-          new THREE.PlaneGeometry(ROAD_WIDTH, 1.8),
-          new THREE.MeshBasicMaterial({ color: 0xf5f5f5 })
-        );
-        strip.rotation.x = -Math.PI / 2;
-        strip.rotation.z = -Math.atan2(frame.tangent.x, frame.tangent.z);
-        strip.position.copy(frame.point);
-        strip.position.y = 0.04;
-        scene.add(strip);
-
         const baseMat = new THREE.MeshBasicMaterial({ color: 0x2f3e46 });
-        const startTopMat = new THREE.MeshStandardMaterial({
-          color: 0x38e8ff,
-          emissive: 0x38e8ff,
-          emissiveIntensity: 0.9,
-          roughness: 0.3
-        });
+        const startTopMat = new THREE.MeshBasicMaterial({ color: 0x38e8ff });
 
         const pylonL = new THREE.Group();
         const baseL = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.6, 0.65), baseMat);
@@ -973,23 +976,9 @@
         const s = cp.u * TRACK_LENGTH;
         const frame = getTrackFrame(s);
 
-        const stripMat = new THREE.MeshBasicMaterial({ color: cp.color });
-        const strip = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH, 1.8), stripMat);
-        strip.rotation.x = -Math.PI / 2;
-        strip.rotation.z = -Math.atan2(frame.tangent.x, frame.tangent.z);
-        strip.position.copy(frame.point);
-        strip.position.y = 0.045;
-        scene.add(strip);
-        cp.strip = strip;
-
         const archGroup = new THREE.Group();
         const baseMat = new THREE.MeshBasicMaterial({ color: 0x2f3e46 });
-        const beaconMatL = new THREE.MeshStandardMaterial({
-          color: cp.color,
-          emissive: cp.color,
-          emissiveIntensity: 0.9,
-          roughness: 0.3
-        });
+        const beaconMatL = new THREE.MeshBasicMaterial({ color: cp.color });
         const beaconMatR = beaconMatL.clone();
 
         const pillarOffset = HALF_ROAD + 2.3;
@@ -1202,11 +1191,12 @@
       }
 
       function placeOnSpline(obj, s, lateral) {
-        const frame = getTrackFrame(s);
-        obj.position.copy(frame.point).addScaledVector(frame.right, lateral);
+        getTrackFrameInto(s, _tmpPoint, _tmpTangent, _tmpRight);
+        obj.position.copy(_tmpPoint).addScaledVector(_tmpRight, lateral);
         obj.position.y = 0.04;
-        const basis = new THREE.Matrix4().makeBasis(frame.right, UP, frame.tangent.clone().negate());
-        obj.quaternion.setFromRotationMatrix(basis);
+        _negTan.copy(_tmpTangent).negate();
+        _basis.makeBasis(_tmpRight, UP, _negTan);
+        obj.quaternion.setFromRotationMatrix(_basis);
       }
 
       // =====================================================================
@@ -1446,10 +1436,10 @@
         smoothU += du * Math.min(1, dt * 5.2);
         playerS = smoothU * TRACK_LENGTH;
 
-        // Realistic gentle steering tilt following upcoming track curvature
-        const fNow = getTrackFrame(playerS);
-        const fAhead = getTrackFrame(playerS + 26);
-        const curveCross = fNow.tangent.x * fAhead.tangent.z - fNow.tangent.z * fAhead.tangent.x;
+        // Realistic gentle steering tilt following upcoming track curvature (zero GC alloc)
+        getTrackFrameInto(playerS, _fNowPoint, _fNowTan, _fNowRight);
+        getTrackFrameInto(playerS + 26, _tmpPoint, _fAheadTan, _tmpRight);
+        const curveCross = _fNowTan.x * _fAheadTan.z - _fNowTan.z * _fAheadTan.x;
         const targetSteer = Math.max(-1, Math.min(1, curveCross * 4.5));
         steer += (targetSteer - steer) * Math.min(1, dt * 8);
         playerLateral = steer * 1.1;
@@ -1463,12 +1453,10 @@
           if (passedNow !== cp.passed) {
             cp.passed = passedNow;
             const col = passedNow ? 0x00ff66 : cp.color;
-            if (cp.strip && cp.strip.material) cp.strip.material.color.setHex(col);
             for (let j = 0; j < cp.pylons.length; j++) {
               const beacon = cp.pylons[j];
               if (beacon && beacon.material) {
                 beacon.material.color.setHex(col);
-                beacon.material.emissive.setHex(col);
               }
             }
           }
@@ -1490,19 +1478,18 @@
         playerCar.bodyTilt.rotation.z = -steer * 0.085;
         playerCar.bodyTilt.position.y = virtualSpeed > 4 ? Math.sin(now * 0.05) * 0.03 : 0;
 
-        // Smooth Chase Camera framed directly like classic Pole Position
-        const pFrame = getTrackFrame(playerS);
-        const lFrame = getTrackFrame(playerS + 30);
+        // Smooth Chase Camera framed directly like classic Pole Position (zero GC alloc)
+        getTrackFrameInto(playerS + 30, _lPoint, _lTan, _lRight);
 
-        camTarget.copy(pFrame.point)
-          .addScaledVector(pFrame.right, playerLateral * 0.85)
-          .addScaledVector(pFrame.tangent, -10.8)
+        camTarget.copy(_fNowPoint)
+          .addScaledVector(_fNowRight, playerLateral * 0.85)
+          .addScaledVector(_fNowTan, -10.8)
           .addScaledVector(UP, 4.15);
 
         camera.position.lerp(camTarget, Math.min(1, dt * 9));
 
-        lookTarget.copy(lFrame.point)
-          .addScaledVector(lFrame.right, playerLateral * 0.35)
+        lookTarget.copy(_lPoint)
+          .addScaledVector(_lRight, playerLateral * 0.35)
           .addScaledVector(UP, 1.45);
         camera.lookAt(lookTarget);
 
