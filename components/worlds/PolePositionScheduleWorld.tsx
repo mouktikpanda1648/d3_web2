@@ -491,7 +491,13 @@ export function PolePositionScheduleWorld() {
                       </p>
                     </div>
 
-                    <div className="relative z-10 px-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-vt323 text-[clamp(0.95rem,min(3.6vw,2.3dvh),1.4rem)] text-white border-t-2 border-[#e8c820]/70 pt-1.5">
+                    <div
+                      className={`relative z-10 px-1 flex-wrap items-center gap-x-2 gap-y-0.5 font-vt323 text-[clamp(0.95rem,min(3.6vw,2.3dvh),1.4rem)] text-white border-t-2 border-[#e8c820]/70 pt-1.5 ${
+                        isFinish
+                          ? "hidden sm:flex [@media(max-height:740px)]:hidden"
+                          : "flex"
+                      }`}
+                    >
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5 text-[#38e8ff] shrink-0" />
                         {ev.venue}
