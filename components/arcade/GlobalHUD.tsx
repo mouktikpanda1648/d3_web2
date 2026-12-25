@@ -144,6 +144,33 @@ export function GlobalHUD() {
               </Link>
             );
           })}
+          {(() => {
+            const scheduleActive = pathname.startsWith("/schedule");
+            return (
+              <Link
+                href="/schedule"
+                onClick={() => playSfx("blip")}
+                className={`px-2.5 py-1.5 font-pixel text-[9px] uppercase tracking-wider border transition-all ${
+                  scheduleActive
+                    ? "text-black font-bold scale-105"
+                    : isLightHud
+                    ? "bg-white text-slate-800 border-slate-300 hover:border-slate-900"
+                    : "bg-black/50 text-zinc-200 border-white/15 hover:border-white/60 hover:text-white"
+                }`}
+                style={
+                  scheduleActive
+                    ? {
+                        backgroundColor: "#ffe135",
+                        borderColor: "#ffffff",
+                        boxShadow: "0 0 12px #ffe13580",
+                      }
+                    : undefined
+                }
+              >
+                SCHEDULE
+              </Link>
+            );
+          })()}
         </nav>
 
         {/* Right: HUD Stats (Lives, Coins, Profile, Audio, World Select) */}

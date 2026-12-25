@@ -13,6 +13,7 @@ import {
   ArrowRight,
   Zap,
   Bookmark,
+  X,
 } from "lucide-react";
 
 // ============================================================================
@@ -137,11 +138,13 @@ export function PolePositionScheduleWorld() {
   const { playSfx } = useRetroAudio();
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const scrollPctRef = useRef(0);
   const lastTriggeredCpRef = useRef<number | null>(null);
   const bannerTimerRef = useRef<number | null>(null);
 
   const [visibleCpIdx, setVisibleCpIdx] = useState<number | null>(null);
+  const [mobileModalClosed, setMobileModalClosed] = useState(false);
   const [bannerText, setBannerText] = useState<string | null>(null);
 
   const eventMap = useMemo(() => {
@@ -161,6 +164,9 @@ export function PolePositionScheduleWorld() {
   }, []);
 
   useEffect(() => {
+    const scroller = scrollContainerRef.current;
+    if (!scroller) return;
+
     let rafId: number | null = null;
     let prevCpIdx: number | null = null;
 
@@ -168,9 +174,9 @@ export function PolePositionScheduleWorld() {
       rafId = null;
       const maxScroll = Math.max(
         1,
-        document.documentElement.scrollHeight - window.innerHeight
+        scroller.scrollHeight - scroller.clientHeight
       );
-      const pct = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const pct = Math.min(1, Math.max(0, scroller.scrollTop / maxScroll));
       scrollPctRef.current = pct;
 
       // Drive the exact 3D car_race.html Three.js game once per animation frame
@@ -180,6 +186,7 @@ export function PolePositionScheduleWorld() {
       if (cpIdx !== prevCpIdx) {
         prevCpIdx = cpIdx;
         setVisibleCpIdx(cpIdx);
+        setMobileModalClosed(false);
       }
 
       if (cpIdx !== null && cpIdx !== lastTriggeredCpRef.current) {
@@ -209,7 +216,7 @@ export function PolePositionScheduleWorld() {
       }
       const dt = Math.min(0.05, Math.max(0.008, (now - lastArrowTs) / 1000));
       lastArrowTs = now;
-      window.scrollBy(0, arrowDir * 1450 * dt);
+      scroller.scrollBy(0, arrowDir * 1450 * dt);
       arrowRaf = window.requestAnimationFrame(stepArrowScroll);
     };
 
@@ -249,13 +256,13 @@ export function PolePositionScheduleWorld() {
       arrowDir = 0;
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
+    scroller.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("keydown", onKeyDown, { passive: false });
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", onBlur);
     flushScroll();
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      scroller.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
@@ -266,18 +273,24 @@ export function PolePositionScheduleWorld() {
   }, [playSfx, sendToGame, triggerBanner]);
 
   const jumpToCheckpoint = useCallback((idx: number) => {
+    const scroller = scrollContainerRef.current;
+    if (!scroller) return;
     const cp = CHECKPOINTS[idx];
     const maxScroll = Math.max(
       1,
-      document.documentElement.scrollHeight - window.innerHeight
+      scroller.scrollHeight - scroller.clientHeight
     );
-    window.scrollTo({ top: cp.scrollU * maxScroll, behavior: "smooth" });
+    scroller.scrollTo({ top: cp.scrollU * maxScroll, behavior: "smooth" });
   }, []);
 
   const activeCP = visibleCpIdx !== null ? CHECKPOINTS[visibleCpIdx] : null;
 
   return (
-    <div className="relative h-[1200vh] w-full bg-[#0895ea] select-none">
+    <div
+      ref={scrollContainerRef}
+      className="fixed inset-0 overflow-y-auto overflow-x-hidden overscroll-y-none bg-[#0895ea] select-none"
+    >
+      <div className="relative h-[1200vh] w-full pointer-events-none" />
       <style jsx>{`
         @keyframes skyCardBoom {
           0% {
@@ -324,11 +337,11 @@ export function PolePositionScheduleWorld() {
           </div>
         )}
 
-        {/* BIGGER POLE POSITION PIT-BOARD CHECKPOINT CARDS (MATCHES GAME ASPHALT/CURB/F1 PALETTE) */}
+        {/* DESKTOP (sm+): BIGGER POLE POSITION PIT-BOARD CHECKPOINT CARDS */}
         {activeCP && (
           <div
             key={activeCP.id}
-            className="pointer-events-none absolute inset-x-0 top-[clamp(4.4rem,10dvh,5.6rem)] bottom-[clamp(4.8rem,12dvh,6rem)] z-25 px-2 sm:px-5 flex flex-col items-center justify-start gap-[clamp(0.35rem,1.1dvh,0.75rem)] overflow-hidden"
+            className="hidden sm:flex pointer-events-none absolute inset-x-0 top-[clamp(4.4rem,10dvh,5.6rem)] bottom-[clamp(4.8rem,12dvh,6rem)] z-25 px-5 flex-col items-center justify-start gap-[clamp(0.35rem,1.1dvh,0.75rem)] overflow-hidden"
           >
             {/* Big Floating Grand-Prix Gantry Banner */}
             <div
@@ -518,6 +531,169 @@ export function PolePositionScheduleWorld() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        )}
+
+        {/* PHONE (< sm): CHECKPOINT MODAL WITH CLOSE BUTTON SO USER CAN KEEP DRIVING */}
+        {activeCP && !mobileModalClosed && (
+          <div
+            className="sm:hidden fixed inset-0 z-40 flex items-center justify-center p-3 bg-black/75 backdrop-blur-xs"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${activeCP.shortLabel} Schedule`}
+          >
+            <div
+              className="relative w-full max-w-md max-h-[82dvh] flex flex-col bg-[#2f3e46] border-4 border-[#f2f2f2] overflow-hidden"
+              style={{
+                boxShadow: "0 7px 0 #d92b1e, 0 16px 32px rgba(0,0,0,0.65)",
+              }}
+            >
+              {/* Top Curb Stripe */}
+              <div
+                className="h-2.5 shrink-0"
+                style={{
+                  backgroundImage:
+                    activeCP.kind === "finish"
+                      ? "repeating-linear-gradient(90deg, #f2f2f2 0px, #f2f2f2 12px, #14161a 12px, #14161a 24px)"
+                      : "repeating-linear-gradient(90deg, #d92b1e 0px, #d92b1e 16px, #f2f2f2 16px, #f2f2f2 32px)",
+                }}
+              />
+
+              {/* Modal Header */}
+              <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b-2 border-[#e8c820]/80 bg-[#243038]">
+                <div className="min-w-0">
+                  <span
+                    className="inline-flex items-center gap-1 font-pixel text-[8px] font-bold text-[#14161a] px-2 py-0.5 border border-[#f2f2f2]"
+                    style={{ backgroundColor: activeCP.accent }}
+                  >
+                    {activeCP.kind === "finish" ? (
+                      <Flag className="w-3 h-3 shrink-0" />
+                    ) : (
+                      <Zap className="w-3 h-3 shrink-0" />
+                    )}
+                    {activeCP.shortLabel} • {activeCP.dateLabel}
+                  </span>
+                  <p
+                    className="font-pixel text-[9px] text-[#ffe135] mt-1 truncate"
+                    style={{ textShadow: "2px 2px 0 #d92b1e" }}
+                  >
+                    {activeCP.tagline}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx("blip");
+                    setMobileModalClosed(true);
+                  }}
+                  aria-label="Close checkpoint modal"
+                  className="p-1.5 bg-[#d92b1e] hover:bg-[#ef4444] text-white border-2 border-[#f2f2f2] cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Events List */}
+              <div className="p-3 space-y-2.5 overflow-y-auto flex-1">
+                {activeCP.events.map((meta) => {
+                  const ev = eventMap.get(meta.id);
+                  if (!ev) return null;
+                  const isSaved = state.savedEventIds.includes(ev.id);
+                  const isNonComp =
+                    ev.category === "Workshops & Tech Talk" ||
+                    ev.category === "Ceremonies" ||
+                    ev.id === "experience-center";
+
+                  return (
+                    <div
+                      key={ev.id}
+                      className="bg-[#1e2930] border-2 border-[#f2f2f2] p-2.5"
+                      style={{
+                        boxShadow: isSaved
+                          ? "0 3px 0 #117e12"
+                          : "0 3px 0 #124ce8",
+                      }}
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-1">
+                        <span
+                          className="px-1.5 py-0.5 font-pixel text-[7px] text-[#14161a] font-bold"
+                          style={{ backgroundColor: activeCP.accent }}
+                        >
+                          {meta.hypeTag || ev.category}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => toggleSavedEvent(ev.id)}
+                          aria-label="Bookmark event"
+                          className={`p-1 border cursor-pointer shrink-0 ${
+                            isSaved
+                              ? "border-[#5ef58d] text-[#5ef58d]"
+                              : "border-[#f2f2f2]/60 text-[#f2f2f2]"
+                          }`}
+                        >
+                          <Bookmark className="w-3 h-3" />
+                        </button>
+                      </div>
+
+                      <h3
+                        className="font-pixel text-[10px] text-[#ffe135] leading-snug mb-1"
+                        style={{ textShadow: "1.5px 1.5px 0 #d92b1e" }}
+                      >
+                        {ev.title}
+                      </h3>
+
+                      {meta.durationBadge && (
+                        <span className="inline-block mb-1 px-1.5 py-0.5 bg-[#f04e14] border border-[#f2f2f2] font-pixel text-[6.5px] text-white">
+                          {meta.durationBadge}
+                        </span>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-vt323 text-base text-white border-t border-[#e8c820]/50 pt-1">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-3 h-3 text-[#38e8ff]" />
+                          {ev.venue}
+                        </span>
+                        <span className="text-white/40">|</span>
+                        {isNonComp ? (
+                          <span className="inline-flex items-center gap-1 text-[#ffe135]">
+                            <Clock className="w-3 h-3" />
+                            {ev.time || "TBA"}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[#ffe135]">
+                            <Trophy className="w-3 h-3" />
+                            {ev.prize || "TBA"}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Modal Footer */}
+              <div className="px-3.5 py-2.5 bg-[#243038] border-t-2 border-[#e8c820]/80 flex items-center justify-between gap-2">
+                <Link
+                  href="/events"
+                  onClick={() => playSfx("blip")}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#f04e14] text-white font-pixel text-[8px] font-bold border-2 border-[#f2f2f2]"
+                >
+                  <span>EVENTS ARENA</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx("blip");
+                    setMobileModalClosed(true);
+                  }}
+                  className="px-3 py-1.5 bg-[#ffe135] text-[#14161a] font-pixel text-[8px] font-bold border-2 border-[#f2f2f2] cursor-pointer"
+                >
+                  KEEP DRIVING
+                </button>
+              </div>
             </div>
           </div>
         )}
