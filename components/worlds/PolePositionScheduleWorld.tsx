@@ -600,17 +600,19 @@ export function PolePositionScheduleWorld() {
                         {ev.venue}
                       </span>
                       <span className="text-[#f2f2f2]/50">|</span>
-                      {isNonComp ? (
-                        <span className="inline-flex items-center gap-1 text-[#ffe135]">
-                          <Clock className="w-3.5 h-3.5 shrink-0" />
-                          {ev.time || "TBA"}
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-[#ffe135]">
-                          <Trophy className="w-3.5 h-3.5 shrink-0" />
-                          {ev.prize || "TBA"}
-                        </span>
+                      {!isNonComp && (
+                        <>
+                          <span className="inline-flex items-center gap-1 text-[#ffe135]">
+                            <Trophy className="w-3.5 h-3.5 shrink-0" />
+                            {ev.prize || "TBA"}
+                          </span>
+                          <span className="text-[#f2f2f2]/50">|</span>
+                        </>
                       )}
+                      <span className="inline-flex items-center gap-1 text-[#ffe135]">
+                        <Clock className="w-3.5 h-3.5 shrink-0" />
+                        {ev.time || "TBA"}
+                      </span>
                     </div>
                   </div>
                 );
@@ -731,17 +733,19 @@ export function PolePositionScheduleWorld() {
                           {ev.venue}
                         </span>
                         <span className="text-white/40">|</span>
-                        {isNonComp ? (
-                          <span className="inline-flex items-center gap-1 text-[#ffe135]">
-                            <Clock className="w-3 h-3" />
-                            {ev.time || "TBA"}
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[#ffe135]">
-                            <Trophy className="w-3 h-3" />
-                            {ev.prize || "TBA"}
-                          </span>
+                        {!isNonComp && (
+                          <>
+                            <span className="inline-flex items-center gap-1 text-[#ffe135]">
+                              <Trophy className="w-3 h-3" />
+                              {ev.prize || "TBA"}
+                            </span>
+                            <span className="text-white/40">|</span>
+                          </>
                         )}
+                        <span className="inline-flex items-center gap-1 text-[#ffe135]">
+                          <Clock className="w-3 h-3" />
+                          {ev.time || "TBA"}
+                        </span>
                       </div>
                     </div>
                   );
