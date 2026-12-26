@@ -97,12 +97,12 @@ const EXAGGERATED_EVENT_LINES: Record<
 > = {
   "craft-n-code": {
     line: "24 HOURS! ZERO SLEEP! PURE CODE CHAOS!!",
-    shortDesc: "National 6-state hackathon for builders & sleepless innovators.",
+    shortDesc: "National 16-state hackathon for builders & sleepless innovators.",
     ghostColor: "#ff0000",
   },
   "code-kombat": {
-    line: "1V1 ALGORITHMIC DEATHMATCH!!",
-    shortDesc: "Live elimination coding duels on the giant auditorium screen.",
+    line: "ICPC-STYLE ALGO SHOWDOWN!!",
+    shortDesc: "3-member teams battle through 3-hour ICPC-style coding finals.",
     ghostColor: "#ffb8ff",
   },
   techxpo: {
@@ -122,7 +122,7 @@ const EXAGGERATED_EVENT_LINES: Record<
   },
   "bot-bowl": {
     line: "HIGH-VOLTAGE ROBO-SOCCER CARNAGE!!",
-    shortDesc: "Custom combat bots slam, dribble & score at full torque.",
+    shortDesc: "Custom soccer bots dribble, pass & score at full torque.",
     ghostColor: "#ff0000",
   },
   flytron: {
@@ -132,7 +132,7 @@ const EXAGGERATED_EVENT_LINES: Record<
   },
   "robo-rash": {
     line: "ALL-TERRAIN METAL FURY ROAD!!",
-    shortDesc: "Endurance rover gauntlet across mud, ramps & brutal twists.",
+    shortDesc: "Endurance rover gauntlet across gravel, ramps & brutal twists.",
     ghostColor: "#ffb852",
   },
   "ground-zero": {
