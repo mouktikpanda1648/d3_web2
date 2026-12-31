@@ -41,6 +41,8 @@ export const MERCH_ASSETS = {
   modelRed: "/assets/Merch/sprites/model-red.png",
   modelBlue: "/assets/Merch/sprites/model-blue.png",
   coupleModels: "/assets/Merch/sprites/couple-models.png",
+  posterGroup: "/assets/Merch/Group 44955.png",
+  posterGrid: "/assets/Merch/Gemini_Generated_Image_4686fa43adc41074.png",
   promoSingleVideo: "/assets/Merch/Sale T-shirt promo.mp4",
   promoCoupleVideo: "/assets/Merch/Sale couple T-shirt promo.mp4",
 } as const;
