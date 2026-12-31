@@ -11,6 +11,9 @@ import {
   Clock,
   Shirt,
   Tag,
+  ZoomIn,
+  ZoomOut,
+  Maximize2,
 } from "lucide-react";
 import {
   MERCH_ASSETS,
@@ -80,21 +83,29 @@ export function MerchModals({
   const [viewSide, setViewSide] = useState<"front" | "back">("front");
   const [previewName, setPreviewName] = useState("");
   const [showSizeChart, setShowSizeChart] = useState(false);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(1.25);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const dragRef = React.useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
 
   useEffect(() => {
     if (activeModal === "info") {
       setViewSide("front");
+      setZoomOpen(false);
     }
   }, [activeModal]);
 
   useEffect(() => {
     if (!activeModal) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        if (zoomOpen) setZoomOpen(false);
+        else onClose();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeModal, onClose]);
+  }, [activeModal, zoomOpen, onClose]);
 
   if (!activeModal) return null;
 
@@ -261,7 +272,18 @@ export function MerchModals({
                     />
                   </div>
                   <div className="relative flex items-center justify-center w-[86%] h-[86%]">
-                    <div className="relative inline-block max-w-full max-h-full">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSfx("blip");
+                        setZoomLevel(1.25);
+                        setPan({ x: 0, y: 0 });
+                        setZoomOpen(true);
+                      }}
+                      className="relative inline-block max-w-full max-h-full cursor-zoom-in group focus:outline-none"
+                      title="Open enlarged zoom view"
+                      aria-label="Open T-shirt in zoom viewer"
+                    >
                       <img
                         src={imgSrc}
                         alt={`D3 Fest ${selectedColor.toUpperCase()} Tee ${viewSide}`}
@@ -298,8 +320,22 @@ export function MerchModals({
                           </span>
                         </div>
                       )}
-                    </div>
+                    </button>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSfx("blip");
+                      setZoomLevel(1.25);
+                      setPan({ x: 0, y: 0 });
+                      setZoomOpen(true);
+                    }}
+                    className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#0f172a]/90 hover:bg-[#0f172a] text-[#fde047] border-2 border-white font-sans font-black text-[10px] tracking-wider shadow cursor-pointer"
+                    title="Zoom & inspect T-shirt"
+                  >
+                    <Maximize2 className="w-3 h-3" />
+                    ZOOM
+                  </button>
                   <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md bg-[#0f172a] text-[#fde047] font-sans font-black text-[10.5px] tracking-widest border-2 border-white">
                     {viewSide.toUpperCase()}
                   </span>
@@ -787,6 +823,180 @@ export function MerchModals({
           )}
         </div>
       </div>
+
+      {/* ================= FULLSCREEN T-SHIRT ZOOM VIEWER ================= */}
+      {zoomOpen && activeModal === "info" && (
+        <div
+          className="fixed inset-0 z-[60] bg-slate-950/92 backdrop-blur-sm flex flex-col items-center justify-between p-3 sm:p-5"
+          onClick={(e) => {
+            e.stopPropagation();
+            setZoomOpen(false);
+          }}
+        >
+          {/* Top toolbar */}
+          <div
+            className="w-full max-w-4xl flex flex-wrap items-center justify-between gap-2 bg-[#0f172a] border-2 border-white/25 rounded-xl px-3 py-2 text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2">
+              <span className="font-sans font-black text-xs sm:text-sm tracking-wider text-[#fde047]">
+                D³ {selectedColor.toUpperCase()} • {viewSide.toUpperCase()}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  playSfx("blip");
+                  setViewSide((s) => (s === "front" ? "back" : "front"));
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-sans font-bold text-[11px] cursor-pointer"
+              >
+                <RotateCw className="w-3 h-3" />
+                FLIP
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playSfx("blip");
+                  onChangeColor(selectedColor === "red" ? "blue" : "red");
+                }}
+                className="px-2.5 py-1 rounded-lg font-sans font-bold text-[11px] text-white cursor-pointer"
+                style={{
+                  backgroundColor:
+                    selectedColor === "red" ? "#2563eb" : "#dc2626",
+                }}
+              >
+                {selectedColor === "red" ? "BLUE" : "RED"}
+              </button>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  setZoomLevel((z) => Math.max(1, Number((z - 0.25).toFixed(2))))
+                }
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
+                aria-label="Zoom out"
+              >
+                <ZoomOut className="w-4 h-4" />
+              </button>
+              <span className="font-sans font-black text-xs min-w-[44px] text-center">
+                {Math.round(zoomLevel * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setZoomLevel((z) => Math.min(3, Number((z + 0.25).toFixed(2))))
+                }
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
+                aria-label="Zoom in"
+              >
+                <ZoomIn className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setZoomLevel(1);
+                  setPan({ x: 0, y: 0 });
+                }}
+                className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-sans font-bold text-[10.5px] cursor-pointer"
+              >
+                RESET
+              </button>
+              <button
+                type="button"
+                onClick={() => setZoomOpen(false)}
+                className="ml-1 p-1.5 rounded-lg bg-[#ef4444] hover:bg-[#dc2626] text-white cursor-pointer"
+                aria-label="Close zoom viewer"
+              >
+                <X className="w-4 h-4 stroke-[3]" />
+              </button>
+            </div>
+          </div>
+
+          {/* Interactive pan/zoom canvas */}
+          <div
+            className="relative flex-1 w-full max-w-5xl flex items-center justify-center overflow-hidden select-none touch-none my-2"
+            style={{ cursor: zoomLevel > 1 ? "grab" : "zoom-in" }}
+            onClick={(e) => e.stopPropagation()}
+            onWheel={(e) => {
+              e.preventDefault();
+              setZoomLevel((z) =>
+                Math.max(1, Math.min(3, Number((z - e.deltaY * 0.0015).toFixed(2))))
+              );
+            }}
+            onPointerDown={(e) => {
+              if (zoomLevel <= 1) return;
+              dragRef.current = {
+                x: e.clientX,
+                y: e.clientY,
+                ox: pan.x,
+                oy: pan.y,
+              };
+            }}
+            onPointerMove={(e) => {
+              if (!dragRef.current) return;
+              setPan({
+                x: dragRef.current.ox + (e.clientX - dragRef.current.x),
+                y: dragRef.current.oy + (e.clientY - dragRef.current.y),
+              });
+            }}
+            onPointerUp={() => {
+              dragRef.current = null;
+            }}
+            onPointerLeave={() => {
+              dragRef.current = null;
+            }}
+          >
+            <div
+              className="relative inline-block transition-transform duration-75"
+              style={{
+                transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoomLevel})`,
+              }}
+            >
+              <img
+                src={imgSrc}
+                alt={`Zoomed D3 Fest ${selectedColor} Tee ${viewSide}`}
+                className="block max-h-[72dvh] max-w-[88vw] w-auto h-auto object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.6)]"
+                draggable={false}
+              />
+              {viewSide === "back" && cleanPreviewText.length > 0 && (
+                <div
+                  className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center pointer-events-none"
+                  style={{
+                    top: patchTop,
+                    width: "44%",
+                    height: patchHeight,
+                    backgroundColor: patchBg,
+                    boxShadow: `0 0 4px 2px ${patchBg}`,
+                    borderRadius: "4px",
+                  }}
+                >
+                  <span
+                    className="font-sans font-black text-white uppercase tracking-wider text-center leading-none truncate px-1"
+                    style={{
+                      fontSize:
+                        cleanPreviewText.length > 10
+                          ? "clamp(12px, 2.8vw, 22px)"
+                          : "clamp(16px, 3.6vw, 28px)",
+                      textShadow:
+                        "-2px -2px 0 #111, 2px -2px 0 #111, -2px 2px 0 #111, 2px 2px 0 #111, 0 3px 0 #111",
+                    }}
+                  >
+                    {cleanPreviewText}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <p
+            className="font-sans text-xs font-bold text-slate-300"
+            onClick={(e) => e.stopPropagation()}
+          >
+            Use +/- or scroll wheel to zoom • Drag to pan when zoomed in
+          </p>
+        </div>
+      )}
     </div>
   );
 }

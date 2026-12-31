@@ -143,12 +143,10 @@ function computeLayout(worldW: number): LayoutMetrics {
   );
   const blueCardX = Math.round(blueRackX + (rackW - 222) / 2);
 
+  // 2 well-spaced spots for the 2 randomly chosen NPCs
   const npcSpots: { x: number; y: number; facing: "left" | "right" }[] = [
-    { x: Math.round(leftPosterX + 38), y: 582, facing: "right" },
-    { x: Math.round(redRackX + 46), y: 662, facing: "right" },
-    { x: Math.round(tableCenterX - tableW / 2 - 24), y: 616, facing: "right" },
-    { x: Math.round(tableCenterX + tableW / 2 + 26), y: 616, facing: "left" },
-    { x: Math.round(Math.min(cashierX - 48, blueRackX + rackW - 28)), y: 662, facing: "right" },
+    { x: Math.round(leftPosterX + 42), y: 586, facing: "right" },
+    { x: Math.round(Math.min(cashierX - 52, blueRackX + rackW - 28)), y: 660, facing: "left" },
   ];
 
   return {
@@ -404,15 +402,30 @@ export function MerchSection() {
 
   const L = useMemo(() => computeLayout(worldW), [worldW]);
 
+  // Randomly pick exactly 2 NPCs from the non-selected avatars on every visit
+  const [npcAvatarIds, setNpcAvatarIds] = useState<AvatarId[]>([]);
+  useEffect(() => {
+    const pool = AVATARS.filter((a) => a.id !== playerState.selectedAvatar).map(
+      (a) => a.id
+    );
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    setNpcAvatarIds(pool.slice(0, 2));
+  }, [playerState.selectedAvatar]);
+
   const npcList = useMemo(() => {
-    const others = AVATARS.filter((a) => a.id !== playerState.selectedAvatar);
-    return others.map((avatar, idx) => ({
-      id: `npc-${avatar.id}`,
-      avatarId: avatar.id as AvatarId,
-      name: avatar.name.split(" ")[0],
-      ...L.npcSpots[idx % L.npcSpots.length],
-    }));
-  }, [playerState.selectedAvatar, L.npcSpots]);
+    return npcAvatarIds.map((avatarId, idx) => {
+      const avatar = AVATARS.find((a) => a.id === avatarId);
+      return {
+        id: `npc-${avatarId}`,
+        avatarId,
+        name: (avatar?.name ?? avatarId).split(" ")[0],
+        ...L.npcSpots[idx % L.npcSpots.length],
+      };
+    });
+  }, [npcAvatarIds, L.npcSpots]);
 
   const hotspots = useMemo<HotspotDef[]>(
     () => [
@@ -494,11 +507,7 @@ export function MerchSection() {
   const [posterItem, setPosterItem] = useState<PosterModalItem>("group");
   const [nearHotspot, setNearHotspot] = useState<HotspotDef | null>(null);
   const [countdownText, setCountdownText] = useState("");
-  const [liveOfferActive, setLiveOfferActive] = useState(true);
-
-  // TODO: Remove temporary sale test button once verified
-  const [simulateAfterSale, setSimulateAfterSale] = useState(false);
-  const isOfferActive = liveOfferActive && !simulateAfterSale;
+  const [isOfferActive, setIsOfferActive] = useState(true);
 
   const [activeNpcSpeech, setActiveNpcSpeech] = useState<{
     npcId: string;
@@ -523,7 +532,7 @@ export function MerchSection() {
     const targetMs = new Date(OFFER_DEADLINE_ISO).getTime();
     const tick = () => {
       const remaining = targetMs - Date.now();
-      setLiveOfferActive(remaining > 0);
+      setIsOfferActive(remaining > 0);
       setCountdownText(remaining > 0 ? formatCountdown(remaining) : "");
     };
     tick();
@@ -949,23 +958,6 @@ export function MerchSection() {
         .dust-puff { animation: dustFade 0.45s ease-out forwards; }
         .gleam-btn:hover .gleam-bar { animation: btnGleam 0.65s ease-out; }
       `}</style>
-
-      {/* TODO: Remove temporary sale test button once verified */}
-      <button
-        type="button"
-        onClick={() => {
-          playSfx("blip");
-          setSimulateAfterSale((v) => !v);
-        }}
-        className={`fixed top-[62px] sm:top-[70px] left-2.5 z-40 px-2.5 py-1 rounded-lg border-2 font-sans font-black text-[10px] tracking-wider shadow-[2px_2px_0_rgba(15,23,42,0.45)] cursor-pointer transition-colors ${
-          simulateAfterSale
-            ? "bg-[#f59e0b] text-[#0f172a] border-[#0f172a]"
-            : "bg-[#0f172a]/90 text-[#fde047] border-white/80 hover:bg-[#1e293b]"
-        }`}
-        title="Temporary preview toggle to inspect scene after sale ends"
-      >
-        {simulateAfterSale ? "TEST: POST-SALE ON" : "TEST: AFTER SALE"}
-      </button>
 
       {/* FULL-SCREEN 2D BOUTIQUE GAME VIEWPORT */}
       <div
@@ -1753,7 +1745,7 @@ export function MerchSection() {
             />
           </div>
 
-          {nearHotspot && !activeModal && (
+          {nearHotspot && !activeModal && nearHotspot.kind !== "npc" && (
             <button
               type="button"
               onClick={() => triggerInteraction(nearHotspot)}
@@ -1824,8 +1816,8 @@ export function MerchSection() {
           </button>
         </div>
 
-        {/* Single Mobile [E] Action Button */}
-        {nearHotspot && !activeModal && (
+        {/* Single Mobile [E] Action Button (not shown for NPCs) */}
+        {nearHotspot && !activeModal && nearHotspot.kind !== "npc" && (
           <button
             type="button"
             onClick={() => triggerInteraction(nearHotspot)}
