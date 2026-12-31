@@ -265,51 +265,98 @@ export function WoodenHanger() {
   );
 }
 
-/** Folded T-shirt stack for the center wooden table */
+/** Realistic folded 240 GSM oversized cotton T-shirt stack for the center table */
 export function FoldedShirtStack({
   color,
-  count = 4,
+  count = 5,
 }: {
   color: "red" | "blue";
   count?: number;
 }) {
-  const top = color === "red" ? "#c82333" : "#1d4ed8";
-  const side = color === "red" ? "#8b1622" : "#163aa3";
-  const rim = color === "red" ? "#e03c4a" : "#3b6be0";
+  const isRed = color === "red";
+  const topLight = isRed ? "#df3442" : "#2e64df";
+  const topMid = isRed ? "#b91c28" : "#1d4ed8";
+  const topDark = isRed ? "#8c1520" : "#15389c";
+  const sideFold = isRed ? "#9e1925" : "#173fa8";
+  const creaseShadow = isRed ? "#6e0f18" : "#0e2873";
+  const highlight = isRed ? "rgba(255,190,190,0.34)" : "rgba(186,216,255,0.34)";
 
   return (
-    <div className="flex flex-col items-center select-none pointer-events-none">
-      {/* Top folded shirt with tiny chest print */}
+    <div className="relative flex flex-col items-center select-none pointer-events-none">
+      {/* Ground contact shadow onto wooden table */}
       <div
-        className="w-14 h-5 relative border-2 border-[#2c1f16] rounded-[1px]"
+        className="absolute -bottom-1.5 inset-x-[-4px] h-3 rounded-full blur-[2px]"
+        style={{ background: "rgba(38, 22, 10, 0.42)" }}
+      />
+
+      {/* Top pillowed folded tee with realistic perspective, collar curve, and real D3 print */}
+      <div
+        className="relative w-[62px] h-[28px] z-10 border border-[#1f1610]/85"
         style={{
-          background: `linear-gradient(180deg, ${rim} 0%, ${top} 100%)`,
-          boxShadow: "inset 0 2px 0 rgba(255,255,255,0.18)",
+          borderRadius: "7px 7px 4px 4px",
+          background: `radial-gradient(ellipse at 50% 24%, ${topLight} 0%, ${topMid} 62%, ${topDark} 100%)`,
+          boxShadow: `inset 0 2px 3px ${highlight}, inset 0 -3px 5px rgba(0,0,0,0.28), 0 2px 2px rgba(0,0,0,0.22)`,
         }}
       >
-        {/* Mini collar & graphic */}
-        <div className="absolute left-1/2 -translate-x-1/2 top-0.5 w-8 h-2.5 flex items-center justify-center gap-0.5">
-          <span className="w-1.5 h-2 bg-[#3b82f6] border border-black/60" />
-          <span className="w-1.5 h-2 bg-[#ef4444] border border-black/60" />
-          <span className="w-1.5 h-2 bg-[#22c55e] border border-black/60" />
-          <span className="w-1.5 h-2 bg-[#facc15] border border-black/60" />
-        </div>
-      </div>
-      {/* Lower stacked layers */}
-      {Array.from({ length: count - 1 }).map((_, idx) => (
-        <div
-          key={idx}
-          className="w-14 h-2.5 border-x-2 border-b-2 border-[#2c1f16] relative"
+        {/* Subtle side sleeve tuck creases */}
+        <span
+          className="absolute left-[4px] top-[3px] bottom-[3px] w-[5px] rounded-full opacity-35"
           style={{
-            backgroundColor: idx % 2 === 0 ? side : top,
+            background: "linear-gradient(90deg, rgba(0,0,0,0.45), transparent)",
           }}
-        >
-          <span
-            className="absolute inset-x-1 top-0 h-[1px]"
-            style={{ backgroundColor: "rgba(255,255,255,0.22)" }}
-          />
-        </div>
-      ))}
+        />
+        <span
+          className="absolute right-[4px] top-[3px] bottom-[3px] w-[5px] rounded-full opacity-35"
+          style={{
+            background: "linear-gradient(270deg, rgba(0,0,0,0.45), transparent)",
+          }}
+        />
+        {/* Crew collar arc hint at back edge */}
+        <span
+          className="absolute left-1/2 -translate-x-1/2 top-[1px] w-[20px] h-[5px] rounded-b-full border-b border-x opacity-40"
+          style={{ borderColor: creaseShadow }}
+        />
+        {/* Real cropped mini D3 Fest logo print on top folded surface */}
+        <img
+          src="/assets/d3fest-logo.png"
+          alt=""
+          className="absolute left-1/2 -translate-x-1/2 top-[5px] w-[42px] h-[16px] object-contain opacity-95 drop-shadow-[0_1px_0_rgba(0,0,0,0.35)]"
+          style={{ transform: "perspective(120px) rotateX(22deg)" }}
+          draggable={false}
+        />
+        {/* Soft front rounded edge fold lip */}
+        <span
+          className="absolute inset-x-[2px] bottom-0 h-[3px] rounded-b-[4px]"
+          style={{
+            background: `linear-gradient(180deg, transparent 0%, ${creaseShadow} 100%)`,
+          }}
+        />
+      </div>
+
+      {/* Lower stacked folded fabric layers with rounded plump edge rolls */}
+      {Array.from({ length: count - 1 }).map((_, idx) => {
+        const shade = idx % 2 === 0 ? topMid : sideFold;
+        const slightW = idx === count - 2 ? 64 : 62 + (idx % 2);
+        return (
+          <div
+            key={idx}
+            className="relative h-[10px] border-x border-b border-[#1f1610]/85 -mt-[1px]"
+            style={{
+              width: `${slightW}px`,
+              borderRadius: "2px 2px 4px 4px",
+              background: `linear-gradient(90deg, ${topDark} 0%, ${shade} 16%, ${topLight} 46%, ${shade} 84%, ${topDark} 100%)`,
+              boxShadow: `inset 0 2px 1.5px ${highlight}, inset 0 -2px 2px rgba(0,0,0,0.32)`,
+              zIndex: count - idx,
+            }}
+          >
+            {/* Horizontal soft fold crease line */}
+            <span
+              className="absolute inset-x-[6px] top-1/2 -translate-y-1/2 h-[1px] opacity-25"
+              style={{ backgroundColor: "#000" }}
+            />
+          </div>
+        );
+      })}
     </div>
   );
 }
