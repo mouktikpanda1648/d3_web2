@@ -16,6 +16,7 @@ import {
   CashRegisterSprite,
   CashierNpcSprite,
   FoldedShirtStack,
+  MiniBackHanger,
   PixelCoinIcon,
   PottedPlantSmall,
   PottedPlantTall,
@@ -27,6 +28,7 @@ import {
   NORMAL_PRICES,
   NPC_DIALOGUES,
   OFFER_DEADLINE_ISO,
+  SALE_DISCOUNT_PCT,
   SALE_PRICES,
   type TeeColor,
 } from "./merch/merch-data";
@@ -35,6 +37,11 @@ import {
   type ActiveModalType,
   type PosterModalItem,
 } from "./merch/MerchModals";
+import {
+  CleanCouplePoster,
+  CleanGridPoster,
+  CleanModelShowcase,
+} from "./merch/CleanPostSalePosters";
 
 const MIN_WORLD_W = 1360;
 const WORLD_H = 720;
@@ -114,7 +121,6 @@ function computeLayout(worldW: number): LayoutMetrics {
   const cashierW = 216;
   const posterW = 106;
 
-  // Spread cleanly from left wall to right wall with guaranteed ZERO overlaps!
   const leftPosterX = Math.round(wallInset + 16);
   const cashierX = Math.round(worldW - cashierW - Math.max(18, wallInset * 0.25));
 
@@ -129,15 +135,14 @@ function computeLayout(worldW: number): LayoutMetrics {
   const redRackX = Math.round(
     spanLeft + Math.max(0, (redZoneRight - spanLeft - rackW) * 0.5)
   );
-  const redCardX = Math.round(redRackX + (rackW - 214) / 2);
+  const redCardX = Math.round(redRackX + (rackW - 222) / 2);
 
   const blueZoneLeft = tableCenterX + tableW / 2 + 22;
   const blueRackX = Math.round(
     blueZoneLeft + Math.max(0, (spanRight - blueZoneLeft - rackW) * 0.5)
   );
-  const blueCardX = Math.round(blueRackX + (rackW - 214) / 2);
+  const blueCardX = Math.round(blueRackX + (rackW - 222) / 2);
 
-  // 5 well-spaced NPC spots keeping the center table countdown & cashier completely unobstructed
   const npcSpots: { x: number; y: number; facing: "left" | "right" }[] = [
     { x: Math.round(leftPosterX + 38), y: 582, facing: "right" },
     { x: Math.round(redRackX + 46), y: 662, facing: "right" },
@@ -168,7 +173,7 @@ function computeLayout(worldW: number): LayoutMetrics {
   };
 }
 
-/** Authentic hanging wall frame with top brass nail, angled wires, and gentle pendulum hover */
+/** Authentic wall-mounted hanging frame with brass nail, taut wire cords, and wall shadow */
 function WallHangingFrame({
   left,
   top,
@@ -201,14 +206,7 @@ function WallHangingFrame({
           aria-hidden="true"
         >
           <line x1={width / 2} y1="4" x2="12" y2="18" stroke="#475569" strokeWidth="2" />
-          <line
-            x1={width / 2}
-            y1="4"
-            x2={width - 12}
-            y2="18"
-            stroke="#475569"
-            strokeWidth="2"
-          />
+          <line x1={width / 2} y1="4" x2={width - 12} y2="18" stroke="#475569" strokeWidth="2" />
         </svg>
       </div>
 
@@ -217,7 +215,7 @@ function WallHangingFrame({
         onClick={onClick}
         title={title}
         style={{ width, height, borderColor }}
-        className="relative rounded-md bg-[#0f172a] border-[4px] p-0.5 shadow-[0_10px_16px_rgba(15,23,42,0.34),0_2px_0_rgba(15,23,42,0.5)] transition-all duration-300 origin-top group-hover:rotate-[2deg] group-hover:scale-[1.06] group-hover:shadow-[0_16px_24px_rgba(15,23,42,0.4),0_0_0_2px_#fde047] cursor-pointer overflow-hidden"
+        className="relative rounded-md bg-[#0f172a] border-[4px] p-0.5 shadow-[0_10px_16px_rgba(15,23,42,0.34),0_2px_0_rgba(15,23,42,0.5)] transition-all duration-200 origin-top group-hover:rotate-[1.8deg] group-hover:scale-[1.05] group-hover:shadow-[0_16px_24px_rgba(15,23,42,0.42),0_0_0_2px_#fde047] cursor-pointer overflow-hidden"
       >
         <span className="absolute top-0.5 left-2.5 w-1.5 h-1.5 rounded-full bg-[#fde047] z-10 pointer-events-none" />
         <span className="absolute top-0.5 right-2.5 w-1.5 h-1.5 rounded-full bg-[#fde047] z-10 pointer-events-none" />
@@ -227,12 +225,11 @@ function WallHangingFrame({
   );
 }
 
-/** Packed rolling clothes rack with naturally swaying, properly hooked tees */
+/** Realistic chrome rolling rack: sign topper mounted on steel poles, hangers naturally BEHIND shirt collars, ZERO flat background block! */
 function StockedClothesRack({
   color,
   left,
   width,
-  reducedMotion,
   onClick,
   onKeyDown,
   ariaLabel,
@@ -240,7 +237,6 @@ function StockedClothesRack({
   color: "red" | "blue";
   left: number;
   width: number;
-  reducedMotion: boolean;
   onClick: () => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
   ariaLabel: string;
@@ -249,11 +245,6 @@ function StockedClothesRack({
     color === "red" ? MERCH_ASSETS.redFront : MERCH_ASSETS.blueFront;
   const backSrc =
     color === "red" ? MERCH_ASSETS.redBack : MERCH_ASSETS.blueBack;
-  const deepBg = color === "red" ? "#7f1d1d" : "#1e3a8a";
-  const midBg = color === "red" ? "#991b1b" : "#1d4ed8";
-
-  const heroW = 128;
-  const heroH = 124;
 
   return (
     <div
@@ -265,43 +256,43 @@ function StockedClothesRack({
       tabIndex={0}
       aria-label={ariaLabel}
     >
-      {/* Realistic soft floor shadow + colored bounce light */}
+      {/* Grounded contact shadows right beneath caster wheels & rack */}
       <div
-        className="absolute inset-x-2 bottom-[-2px] h-[22px] rounded-full blur-[6px] pointer-events-none"
-        style={{ background: "rgba(38, 28, 16, 0.28)" }}
-      />
-      <div
-        className="absolute inset-x-8 bottom-[4px] h-[14px] rounded-full blur-[9px] pointer-events-none opacity-22"
-        style={{ background: color === "red" ? "#dc2626" : "#2563eb" }}
+        className="absolute inset-x-1 bottom-[-3px] h-[16px] rounded-full blur-[5px] pointer-events-none"
+        style={{ background: "rgba(38, 28, 16, 0.34)" }}
       />
 
-      {/* ---- REAR DOUBLE RAIL ---- */}
+      {/* ---- VERTICAL BRUSHED-STEEL SIGN HOLDER POLES (connecting topper card cleanly into the rack rail!) ---- */}
+      <div className="absolute left-[74px] top-[-66px] w-[6px] h-[118px] bg-gradient-to-r from-[#f8fafc] via-[#94a3b8] to-[#475569] border-x border-[#1e293b] pointer-events-none z-[1]" />
+      <div className="absolute right-[74px] top-[-66px] w-[6px] h-[118px] bg-gradient-to-r from-[#f8fafc] via-[#94a3b8] to-[#475569] border-x border-[#1e293b] pointer-events-none z-[1]" />
+      {/* Bracket collars clasping top rail */}
+      <div className="absolute left-[71px] top-[46px] w-[12px] h-[14px] rounded-sm bg-[#64748b] border border-[#0f172a] pointer-events-none z-[7]" />
+      <div className="absolute right-[71px] top-[46px] w-[12px] h-[14px] rounded-sm bg-[#64748b] border border-[#0f172a] pointer-events-none z-[7]" />
+
+      {/* ---- REAR DOUBLE RAIL (Real overlapping shirts — NO flat solid rectangle!) ---- */}
       <div className="absolute top-0 left-[6px] right-[6px] h-[168px] pointer-events-none">
-        <div className="absolute left-[4px] top-[10px] bottom-0 w-[6px] bg-gradient-to-r from-[#cbd5e1] to-[#64748b] border border-[#1e293b]" />
-        <div className="absolute right-[4px] top-[10px] bottom-0 w-[6px] bg-gradient-to-r from-[#cbd5e1] to-[#64748b] border border-[#1e293b]" />
-        <div className="absolute inset-x-0 top-[8px] h-[8px] bg-gradient-to-b from-[#f1f5f9] via-[#94a3b8] to-[#475569] border-2 border-[#1e293b] rounded-full shadow-sm z-[2]" />
+        <div className="absolute left-[4px] top-[10px] bottom-0 w-[6px] bg-gradient-to-r from-[#cbd5e1] to-[#64748b] border border-[#1e293b] z-[1]" />
+        <div className="absolute right-[4px] top-[10px] bottom-0 w-[6px] bg-gradient-to-r from-[#cbd5e1] to-[#64748b] border border-[#1e293b] z-[1]" />
+        {/* Rear chrome rail */}
+        <div className="absolute inset-x-0 top-[10px] h-[8px] bg-gradient-to-b from-[#f1f5f9] via-[#94a3b8] to-[#475569] border-2 border-[#1e293b] rounded-full shadow-sm z-[2]" />
 
-        <div className="absolute left-[10px] right-[10px] top-[4px] h-[126px] overflow-hidden z-[3]">
-          <div
-            className="absolute inset-x-[4px] top-[24px] h-[94px] rounded-sm border border-[#1e293b]/45"
-            style={{
-              background: `repeating-linear-gradient(90deg, ${deepBg} 0px, ${deepBg} 11px, ${midBg} 11px, ${midBg} 25px)`,
-            }}
-          />
-          <div className="relative flex items-start justify-between px-0.5">
-            {Array.from({ length: 9 }).map((_, idx) => (
+        {/* Real overlapping back tees with miniature hangers tucked BEHIND each collar */}
+        <div className="absolute left-[10px] right-[10px] top-[2px] h-[126px] overflow-hidden z-[3]">
+          <div className="relative flex items-start justify-between px-1">
+            {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={`${color}-rear-${idx}`}
-                className="relative w-[72px] shrink-0 -mr-[46px] flex flex-col items-center"
-                style={{ zIndex: idx }}
+                className="relative w-[78px] shrink-0 -mr-[46px] flex flex-col items-center"
+                style={{ zIndex: idx + 1 }}
               >
-                <div className="w-[3.5px] h-[10px] bg-[#cbd5e1] border border-[#1e293b] rounded-t-full z-10" />
-                <div className="w-[24px] h-[4.5px] bg-[#9a5b25] border border-[#2c1f16] rounded-t-sm -mt-[1.5px] -mb-[5px] z-10" />
+                <div className="relative z-0">
+                  <MiniBackHanger />
+                </div>
                 <img
                   src={idx % 2 === 0 ? backSrc : frontSrc}
                   alt=""
-                  className="w-[72px] h-[72px] object-contain"
-                  style={{ filter: `brightness(${0.75 + (idx % 3) * 0.08})` }}
+                  className="w-[78px] h-[78px] object-contain -mt-[9px] relative z-10 drop-shadow-[2px_4px_4px_rgba(0,0,0,0.28)]"
+                  style={{ filter: `brightness(${0.74 + (idx % 3) * 0.08})` }}
                   draggable={false}
                 />
               </div>
@@ -310,10 +301,10 @@ function StockedClothesRack({
         </div>
       </div>
 
-      {/* ---- FRONT CHROME ROLLING RACK ---- */}
+      {/* ---- FRONT CHROME ROLLING RACK (Hanger hooks loop OVER bar, wooden shoulders sit BEHIND neckline!) ---- */}
       <div className="absolute top-[50px] left-0 right-0 h-[204px]">
-        <div className="absolute left-[6px] top-0 bottom-[10px] w-[8px] bg-gradient-to-r from-[#f8fafc] via-[#94a3b8] to-[#475569] border-2 border-[#0f172a]" />
-        <div className="absolute right-[6px] top-0 bottom-[10px] w-[8px] bg-gradient-to-r from-[#f8fafc] via-[#94a3b8] to-[#475569] border-2 border-[#0f172a]" />
+        <div className="absolute left-[6px] top-0 bottom-[10px] w-[8px] bg-gradient-to-r from-[#f8fafc] via-[#94a3b8] to-[#475569] border-2 border-[#0f172a] z-[4]" />
+        <div className="absolute right-[6px] top-0 bottom-[10px] w-[8px] bg-gradient-to-r from-[#f8fafc] via-[#94a3b8] to-[#475569] border-2 border-[#0f172a] z-[4]" />
         <div className="absolute left-0 bottom-[8px] w-[38px] h-[6px] bg-[#94a3b8] border-2 border-[#0f172a] -rotate-12" />
         <div className="absolute right-0 bottom-[8px] w-[38px] h-[6px] bg-[#94a3b8] border-2 border-[#0f172a] rotate-12" />
         <span className="absolute left-[1px] bottom-0 w-3.5 h-3.5 rounded-full bg-[#334155] border-2 border-[#0f172a]" />
@@ -323,30 +314,25 @@ function StockedClothesRack({
         <div className="absolute inset-x-[10px] bottom-[22px] h-[6px] bg-gradient-to-b from-[#e2e8f0] to-[#94a3b8] border border-[#1e293b]" />
 
         {/* Front top horizontal rail */}
-        <div className="absolute inset-x-[4px] top-0 h-[10px] bg-gradient-to-b from-[#ffffff] via-[#94a3b8] to-[#475569] border-2 border-[#0f172a] rounded-full shadow-sm z-[5]" />
+        <div className="absolute inset-x-[4px] top-[6px] h-[9px] bg-gradient-to-b from-[#ffffff] via-[#94a3b8] to-[#475569] border-2 border-[#0f172a] rounded-full shadow-sm z-[5]" />
 
-        {/* Dense hanging depth stack */}
-        <div className="absolute left-[14px] right-[14px] top-[-2px] h-[140px] overflow-hidden pointer-events-none z-[6]">
-          <div
-            className="absolute inset-x-0 top-[24px] h-[104px] rounded-sm opacity-95"
-            style={{
-              background: `repeating-linear-gradient(90deg, ${deepBg} 0px, ${deepBg} 9px, ${midBg} 9px, ${midBg} 20px)`,
-            }}
-          />
-          <div className="relative flex items-start">
-            {Array.from({ length: 9 }).map((_, idx) => (
+        {/* Real overlapping middle shirts on the front bar (NO flat striped wall!) */}
+        <div className="absolute left-[14px] right-[14px] top-[-4px] h-[142px] overflow-hidden pointer-events-none z-[6]">
+          <div className="relative flex items-start justify-between px-1">
+            {Array.from({ length: 7 }).map((_, idx) => (
               <div
                 key={`${color}-mid-${idx}`}
-                className="relative w-[84px] shrink-0 -mr-[60px] flex flex-col items-center"
+                className="relative w-[90px] shrink-0 -mr-[52px] flex flex-col items-center"
                 style={{ zIndex: idx + 1 }}
               >
-                <div className="w-[3.5px] h-[11px] bg-[#cbd5e1] border border-[#1e293b] rounded-t-full z-10" />
-                <div className="w-[24px] h-[4.5px] bg-[#8c5220] border border-[#2c1f16] -mt-[1.5px] -mb-[6px] z-10" />
+                <div className="relative z-0">
+                  <MiniBackHanger />
+                </div>
                 <img
                   src={idx % 2 === 0 ? frontSrc : backSrc}
                   alt=""
-                  className="w-[84px] h-[86px] object-contain"
-                  style={{ filter: `brightness(${0.74 + (idx % 2) * 0.14})` }}
+                  className="w-[90px] h-[92px] object-contain -mt-[9px] relative z-10 drop-shadow-[2px_4px_5px_rgba(0,0,0,0.32)]"
+                  style={{ filter: `brightness(${0.76 + (idx % 2) * 0.1})` }}
                   draggable={false}
                 />
               </div>
@@ -354,36 +340,28 @@ function StockedClothesRack({
           </div>
         </div>
 
-        {/* Left Hero Hanging Tee: natural sway from hook on rail! */}
-        <div
-          className={`absolute left-[12px] top-[-2px] z-20 flex flex-col items-center origin-top transition-transform duration-300 group-hover:scale-[1.05] ${
-            reducedMotion ? "" : "tee-sway-a"
-          }`}
-          style={{ width: heroW }}
-        >
-          <WoodenHanger />
+        {/* Left Hero Hanging Tee: hook clasps the chrome rail, wooden shoulders sit BEHIND collar! */}
+        <div className="absolute left-[10px] top-[-4px] w-[132px] z-20 flex flex-col items-center transition-transform duration-200 origin-top group-hover:scale-[1.04]">
+          <div className="relative z-0">
+            <WoodenHanger />
+          </div>
           <img
             src={frontSrc}
             alt={`D3 Fest ${color} Tee Front`}
-            className="object-contain -mt-[14px] relative z-10 drop-shadow-[0_10px_10px_rgba(15,23,42,0.36)]"
-            style={{ width: heroW, height: heroH }}
+            className="w-[132px] h-[128px] object-contain -mt-[19px] relative z-10 drop-shadow-[0_10px_10px_rgba(15,23,42,0.4)]"
             draggable={false}
           />
         </div>
 
-        {/* Right Hero Hanging Tee: staggered natural sway! */}
-        <div
-          className={`absolute right-[12px] top-[-2px] z-20 flex flex-col items-center origin-top transition-transform duration-300 group-hover:scale-[1.05] ${
-            reducedMotion ? "" : "tee-sway-b"
-          }`}
-          style={{ width: heroW }}
-        >
-          <WoodenHanger />
+        {/* Right Hero Hanging Tee: hook clasps the chrome rail, wooden shoulders sit BEHIND collar! */}
+        <div className="absolute right-[10px] top-[-4px] w-[132px] z-20 flex flex-col items-center transition-transform duration-200 origin-top group-hover:scale-[1.04]">
+          <div className="relative z-0">
+            <WoodenHanger />
+          </div>
           <img
             src={backSrc}
             alt={`D3 Fest ${color} Tee Back`}
-            className="object-contain -mt-[14px] relative z-10 drop-shadow-[0_10px_10px_rgba(15,23,42,0.36)]"
-            style={{ width: heroW, height: heroH }}
+            className="w-[132px] h-[128px] object-contain -mt-[19px] relative z-10 drop-shadow-[0_10px_10px_rgba(15,23,42,0.4)]"
             draggable={false}
           />
         </div>
@@ -415,8 +393,6 @@ export function MerchSection() {
     };
   }, []);
 
-  // Desktop: guarantee entire room fits left-to-right with zero clipping AND expands seamlessly on ultrawide!
-  // Mobile/Portrait Tablet: smooth comfortable zoom with fast momentum swipe pan!
   const isCompactPan = viewSize.w < 960;
   const stageScale = isCompactPan
     ? Math.max(0.58, Math.min(viewSize.h / WORLD_H, viewSize.w < 540 ? 0.72 : 0.85))
@@ -475,7 +451,6 @@ export function MerchSection() {
     coinsRef.current = shopCoins;
   }, [L, hotspots, shopCoins]);
 
-  // Spawn cleanly in the open front-left aisle (zero overlap with countdown pill!)
   const initialSpawnX = Math.round(L.tableCenterX - 180);
   const [playerPos, setPlayerPos] = useState({ x: initialSpawnX, y: 668 });
   const [facing, setFacing] = useState<"left" | "right">("right");
@@ -500,16 +475,15 @@ export function MerchSection() {
   const targetPosRef = useRef<{ x: number; y: number } | null>(null);
   const keysRef = useRef<Record<string, boolean>>({});
   const touchDirRef = useRef({ dx: 0, dy: 0 });
-  // Smooth velocity-based swipe tracking for fast mobile exploration
+
+  // Strict 1D horizontal swipe state for phones (zero Y drift!)
   const swipeStateRef = useRef<{
     lastX: number;
-    lastY: number;
     lastTs: number;
     velX: number;
-    velY: number;
     dragging: boolean;
   } | null>(null);
-  const swipeMomentumRef = useRef({ vx: 0, vy: 0 });
+  const swipeMomentumRef = useRef({ vx: 0 });
 
   const dustIdRef = useRef(1);
   const popupIdRef = useRef(1);
@@ -520,7 +494,12 @@ export function MerchSection() {
   const [posterItem, setPosterItem] = useState<PosterModalItem>("group");
   const [nearHotspot, setNearHotspot] = useState<HotspotDef | null>(null);
   const [countdownText, setCountdownText] = useState("");
-  const [isOfferActive, setIsOfferActive] = useState(true);
+  const [liveOfferActive, setLiveOfferActive] = useState(true);
+
+  // TODO: Remove temporary sale test button once verified
+  const [simulateAfterSale, setSimulateAfterSale] = useState(false);
+  const isOfferActive = liveOfferActive && !simulateAfterSale;
+
   const [activeNpcSpeech, setActiveNpcSpeech] = useState<{
     npcId: string;
     msgIdx: number;
@@ -544,7 +523,7 @@ export function MerchSection() {
     const targetMs = new Date(OFFER_DEADLINE_ISO).getTime();
     const tick = () => {
       const remaining = targetMs - Date.now();
-      setIsOfferActive(remaining > 0);
+      setLiveOfferActive(remaining > 0);
       setCountdownText(remaining > 0 ? formatCountdown(remaining) : "");
     };
     tick();
@@ -653,7 +632,7 @@ export function MerchSection() {
       ) {
         e.preventDefault();
         targetPosRef.current = null;
-        swipeMomentumRef.current = { vx: 0, vy: 0 };
+        swipeMomentumRef.current = { vx: 0 };
         keysRef.current[k] = true;
         setHasInteractedPan(true);
       } else if (k === "e" || k === "enter" || k === " ") {
@@ -671,7 +650,7 @@ export function MerchSection() {
     const onBlur = () => {
       keysRef.current = {};
       touchDirRef.current = { dx: 0, dy: 0 };
-      swipeMomentumRef.current = { vx: 0, vy: 0 };
+      swipeMomentumRef.current = { vx: 0 };
     };
 
     window.addEventListener("keydown", onKeyDown, { passive: false });
@@ -730,16 +709,10 @@ export function MerchSection() {
         if (mag > 0.01) {
           stepX = (vx / mag) * speed * dt;
           stepY = (vy / mag) * speed * 0.7 * dt;
-        } else if (
-          Math.abs(swipeMomentumRef.current.vx) > 8 ||
-          Math.abs(swipeMomentumRef.current.vy) > 8
-        ) {
-          // Smooth fast momentum glide after lifting finger on mobile!
+        } else if (Math.abs(swipeMomentumRef.current.vx) > 8) {
+          // Strict 1D horizontal momentum glide!
           stepX = swipeMomentumRef.current.vx * dt;
-          stepY = swipeMomentumRef.current.vy * dt * 0.7;
-          const damping = Math.pow(0.04, dt); // smooth silky deceleration
-          swipeMomentumRef.current.vx *= damping;
-          swipeMomentumRef.current.vy *= damping;
+          swipeMomentumRef.current.vx *= Math.pow(0.04, dt);
         }
       }
 
@@ -832,7 +805,7 @@ export function MerchSection() {
     const rect = e.currentTarget.getBoundingClientRect();
     const clickX = ((e.clientX - rect.left) / rect.width) * worldW;
     const clickY = ((e.clientY - rect.top) / rect.height) * WORLD_H;
-    swipeMomentumRef.current = { vx: 0, vy: 0 };
+    swipeMomentumRef.current = { vx: 0 };
     targetPosRef.current = {
       x: Math.max(L.minWalkX, Math.min(L.maxWalkX, clickX)),
       y: Math.max(542, Math.min(674, clickY)),
@@ -840,16 +813,14 @@ export function MerchSection() {
     setHasInteractedPan(true);
   };
 
-  // Smooth direct-tracking swipe with momentum glide!
+  // STRICT 1D horizontal swipe handlers for phones!
   const handleStageTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     if (activeModal || e.touches.length !== 1) return;
-    swipeMomentumRef.current = { vx: 0, vy: 0 };
+    swipeMomentumRef.current = { vx: 0 };
     swipeStateRef.current = {
       lastX: e.touches[0].clientX,
-      lastY: e.touches[0].clientY,
       lastTs: performance.now(),
       velX: 0,
-      velY: 0,
       dragging: false,
     };
   };
@@ -859,52 +830,39 @@ export function MerchSection() {
     if (activeModal || !sw || e.touches.length !== 1) return;
     const now = performance.now();
     const cx = e.touches[0].clientX;
-    const cy = e.touches[0].clientY;
     const dx = cx - sw.lastX;
-    const dy = cy - sw.lastY;
     const dt = Math.max(0.008, (now - sw.lastTs) / 1000);
 
-    if (!sw.dragging && Math.hypot(dx, dy) > 4) {
+    if (!sw.dragging && Math.abs(dx) > 4) {
       sw.dragging = true;
       targetPosRef.current = null;
       setHasInteractedPan(true);
     }
 
     if (sw.dragging) {
-      // Responsive direct 1.35x swipe speed scaled to world coords
-      const worldDx = (dx / Math.max(0.35, stageScale)) * 1.15;
-      const worldDy = (dy / Math.max(0.35, stageScale)) * 0.65;
+      // Strictly horizontal 1D movement — Y coordinate never changes on swipe!
+      const worldDx = (dx / Math.max(0.35, stageScale)) * 1.25;
       const nextX = Math.max(
         L.minWalkX,
         Math.min(L.maxWalkX, playerPosRef.current.x + worldDx)
       );
-      const nextY = Math.max(
-        542,
-        Math.min(674, playerPosRef.current.y + worldDy)
-      );
-      playerPosRef.current = { x: nextX, y: nextY };
-      setPlayerPos({ x: nextX, y: nextY });
+      playerPosRef.current = { x: nextX, y: playerPosRef.current.y };
+      setPlayerPos({ x: nextX, y: playerPosRef.current.y });
       if (Math.abs(worldDx) > 0.5) setFacing(worldDx > 0 ? "right" : "left");
 
-      // Exponential smoothing on instantaneous velocity for butter-smooth release glide
       const instVx = worldDx / dt;
-      const instVy = worldDy / dt;
-      sw.velX = sw.velX * 0.55 + instVx * 0.45;
-      sw.velY = sw.velY * 0.55 + instVy * 0.45;
+      sw.velX = sw.velX * 0.5 + instVx * 0.5;
     }
 
     sw.lastX = cx;
-    sw.lastY = cy;
     sw.lastTs = now;
   };
 
   const handleStageTouchEnd = () => {
     const sw = swipeStateRef.current;
     if (sw?.dragging) {
-      // Clamp release speed for fast yet controlled glide
       swipeMomentumRef.current = {
-        vx: Math.max(-780, Math.min(780, sw.velX)),
-        vy: Math.max(-420, Math.min(420, sw.velY)),
+        vx: Math.max(-820, Math.min(820, sw.velX)),
       };
     }
     swipeStateRef.current = null;
@@ -931,7 +889,7 @@ export function MerchSection() {
       return "That Blue hits different! Check out the back art.";
     if (nearHotspot?.kind === "table")
       return isOfferActive
-        ? `Both colours together: ₹${SALE_PRICES.bothNoName}!`
+        ? `Both colours together: ₹${SALE_PRICES.bothNoName} (${SALE_DISCOUNT_PCT}% OFF)!`
         : `Both colours together: ₹${NORMAL_PRICES.bothNoName}!`;
     return "Welcome in! Tap any rack or BUY NOW to order.";
   }, [cashierFlash, nearHotspot, isOfferActive]);
@@ -939,7 +897,7 @@ export function MerchSection() {
   const setTouchDir = (dx: number, dy: number) => {
     if (dx !== 0 || dy !== 0) {
       targetPosRef.current = null;
-      swipeMomentumRef.current = { vx: 0, vy: 0 };
+      swipeMomentumRef.current = { vx: 0 };
       setHasInteractedPan(true);
     }
     touchDirRef.current = { dx, dy };
@@ -981,14 +939,6 @@ export function MerchSection() {
           0% { transform: scale(0.7); opacity: 0.9; }
           100% { transform: scale(1.7); opacity: 0; }
         }
-        @keyframes teeSwayA {
-          0%, 100% { transform: rotate(-1.1deg); }
-          50% { transform: rotate(1.1deg); }
-        }
-        @keyframes teeSwayB {
-          0%, 100% { transform: rotate(1deg); }
-          50% { transform: rotate(-1.2deg); }
-        }
         @keyframes btnGleam {
           0% { transform: translateX(-140%) skewX(-18deg); }
           100% { transform: translateX(220%) skewX(-18deg); }
@@ -997,10 +947,25 @@ export function MerchSection() {
         .coin-pop { animation: merchFloatUp 1.15s ease-out forwards; }
         .prompt-bounce { animation: promptBounce 0.95s ease-in-out infinite; }
         .dust-puff { animation: dustFade 0.45s ease-out forwards; }
-        .tee-sway-a { animation: teeSwayA 3.8s ease-in-out infinite; }
-        .tee-sway-b { animation: teeSwayB 4.4s ease-in-out infinite; }
         .gleam-btn:hover .gleam-bar { animation: btnGleam 0.65s ease-out; }
       `}</style>
+
+      {/* TODO: Remove temporary sale test button once verified */}
+      <button
+        type="button"
+        onClick={() => {
+          playSfx("blip");
+          setSimulateAfterSale((v) => !v);
+        }}
+        className={`fixed top-[62px] sm:top-[70px] left-2.5 z-40 px-2.5 py-1 rounded-lg border-2 font-sans font-black text-[10px] tracking-wider shadow-[2px_2px_0_rgba(15,23,42,0.45)] cursor-pointer transition-colors ${
+          simulateAfterSale
+            ? "bg-[#f59e0b] text-[#0f172a] border-[#0f172a]"
+            : "bg-[#0f172a]/90 text-[#fde047] border-white/80 hover:bg-[#1e293b]"
+        }`}
+        title="Temporary preview toggle to inspect scene after sale ends"
+      >
+        {simulateAfterSale ? "TEST: POST-SALE ON" : "TEST: AFTER SALE"}
+      </button>
 
       {/* FULL-SCREEN 2D BOUTIQUE GAME VIEWPORT */}
       <div
@@ -1059,7 +1024,7 @@ export function MerchSection() {
                 <stop offset="100%" stopColor="rgba(68,46,20,0)" />
               </linearGradient>
               <linearGradient id="lightCone" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="rgba(255,248,200,0.32)" />
+                <stop offset="0%" stopColor="rgba(255,248,200,0.3)" />
                 <stop offset="65%" stopColor="rgba(255,248,200,0.08)" />
                 <stop offset="100%" stopColor="rgba(255,248,200,0)" />
               </linearGradient>
@@ -1098,22 +1063,8 @@ export function MerchSection() {
                 />
               );
             })}
-            <line
-              x1={L.wallInset * 0.42}
-              y1="142"
-              x2={worldW - L.wallInset * 0.42}
-              y2="142"
-              stroke="#ccb796"
-              strokeWidth="1.8"
-            />
-            <line
-              x1={L.wallInset * 0.72}
-              y1="160"
-              x2={worldW - L.wallInset * 0.72}
-              y2="160"
-              stroke="#ccb796"
-              strokeWidth="1.8"
-            />
+            <line x1={L.wallInset * 0.42} y1="142" x2={worldW - L.wallInset * 0.42} y2="142" stroke="#ccb796" strokeWidth="1.8" />
+            <line x1={L.wallInset * 0.72} y1="160" x2={worldW - L.wallInset * 0.72} y2="160" stroke="#ccb796" strokeWidth="1.8" />
 
             {lightPositions.map((lx, idx) => (
               <g key={`pot-${idx}`}>
@@ -1156,52 +1107,14 @@ export function MerchSection() {
               fill="#e4f2f8"
               opacity="0.7"
             />
-            {/* Ambient occlusion along ceiling & both vertical corners */}
-            <rect
-              x={L.wallInset}
-              y="176"
-              width={worldW - 2 * L.wallInset}
-              height="30"
-              fill="url(#aoTopWall)"
-            />
+            <rect x={L.wallInset} y="176" width={worldW - 2 * L.wallInset} height="30" fill="url(#aoTopWall)" />
             <rect x={L.wallInset} y="176" width="38" height="316" fill="url(#cornerAoL)" />
-            <rect
-              x={worldW - L.wallInset - 38}
-              y="176"
-              width="38"
-              height="316"
-              fill="url(#cornerAoR)"
-            />
+            <rect x={worldW - L.wallInset - 38} y="176" width="38" height="316" fill="url(#cornerAoR)" />
 
-            <rect
-              x={L.wallInset}
-              y="464"
-              width={worldW - 2 * L.wallInset}
-              height="28"
-              fill="#ebd9b7"
-              stroke="#4b3a28"
-              strokeWidth="2"
-            />
-            <line
-              x1={L.wallInset}
-              y1="471"
-              x2={worldW - L.wallInset}
-              y2="471"
-              stroke="#fff8e8"
-              strokeWidth="2"
-            />
-            <polygon
-              points={`0,554 ${L.wallInset},464 ${L.wallInset},492 0,584`}
-              fill="#dcc59a"
-              stroke="#4b3a28"
-              strokeWidth="2"
-            />
-            <polygon
-              points={`${worldW},554 ${worldW - L.wallInset},464 ${worldW - L.wallInset},492 ${worldW},584`}
-              fill="#dcc59a"
-              stroke="#4b3a28"
-              strokeWidth="2"
-            />
+            <rect x={L.wallInset} y="464" width={worldW - 2 * L.wallInset} height="28" fill="#ebd9b7" stroke="#4b3a28" strokeWidth="2" />
+            <line x1={L.wallInset} y1="471" x2={worldW - L.wallInset} y2="471" stroke="#fff8e8" strokeWidth="2" />
+            <polygon points={`0,554 ${L.wallInset},464 ${L.wallInset},492 0,584`} fill="#dcc59a" stroke="#4b3a28" strokeWidth="2" />
+            <polygon points={`${worldW},554 ${worldW - L.wallInset},464 ${worldW - L.wallInset},492 ${worldW},584`} fill="#dcc59a" stroke="#4b3a28" strokeWidth="2" />
 
             <polygon
               points={`0,584 ${L.wallInset},492 ${worldW - L.wallInset},492 ${worldW},584 ${worldW},${WORLD_H} 0,${WORLD_H}`}
@@ -1232,93 +1145,34 @@ export function MerchSection() {
               })}
             </g>
             {[530, 568, 606, 644, 682].map((fy) => (
-              <line
-                key={fy}
-                x1="0"
-                y1={fy}
-                x2={worldW}
-                y2={fy}
-                stroke="#d0ba92"
-                strokeWidth="1.8"
-              />
+              <line key={fy} x1="0" y1={fy} x2={worldW} y2={fy} stroke="#d0ba92" strokeWidth="1.8" />
             ))}
             {Array.from({ length: tileCols + 1 }).map((_, i) => {
               const tx = L.wallInset + ((worldW - 2 * L.wallInset) * i) / tileCols;
               const bx = -280 + ((worldW + 560) * i) / tileCols;
-              return (
-                <line
-                  key={`fg-${i}`}
-                  x1={tx}
-                  y1="492"
-                  x2={bx}
-                  y2={WORLD_H}
-                  stroke="#d0ba92"
-                  strokeWidth="1.8"
-                />
-              );
+              return <line key={`fg-${i}`} x1={tx} y1="492" x2={bx} y2={WORLD_H} stroke="#d0ba92" strokeWidth="1.8" />;
             })}
             <rect x="0" y="492" width={worldW} height="22" fill="url(#aoFloorEdge)" />
 
             {lightPositions.map((lx, idx) => (
-              <ellipse
-                key={`sheen-${idx}`}
-                cx={lx}
-                cy="610"
-                rx="130"
-                ry="32"
-                fill="rgba(255,252,235,0.24)"
-              />
+              <ellipse key={`sheen-${idx}`} cx={lx} cy="610" rx="130" ry="32" fill="rgba(255,252,235,0.22)" />
             ))}
 
-            {/* Pennant Bunting & Fairy Lights */}
-            <path
-              d={`M 0,144 Q ${leftBuntEnd * 0.48},202 ${leftBuntEnd},150`}
-              fill="none"
-              stroke="#334155"
-              strokeWidth="2.4"
-            />
-            <path
-              d={`M ${rightBuntStart},150 Q ${
-                rightBuntStart + (worldW - rightBuntStart) * 0.52
-              },202 ${worldW},144`}
-              fill="none"
-              stroke="#334155"
-              strokeWidth="2.4"
-            />
+            {/* Pennant Bunting */}
+            <path d={`M 0,144 Q ${leftBuntEnd * 0.48},202 ${leftBuntEnd},150`} fill="none" stroke="#334155" strokeWidth="2.4" />
+            <path d={`M ${rightBuntStart},150 Q ${rightBuntStart + (worldW - rightBuntStart) * 0.52},202 ${worldW},144`} fill="none" stroke="#334155" strokeWidth="2.4" />
             {Array.from({ length: 11 }).map((_, i) => {
               const t = (i + 0.5) / 11;
               const x = leftBuntEnd * t;
-              const y =
-                144 * (1 - t) * (1 - t) +
-                2 * 202 * (1 - t) * t +
-                150 * t * t;
-              return (
-                <polygon
-                  key={`lb-${i}`}
-                  points={`${x - 10},${y} ${x + 10},${y + 2} ${x},${y + 24}`}
-                  fill={FLAG_COLORS[i % FLAG_COLORS.length]}
-                  stroke="#1e293b"
-                  strokeWidth="1.6"
-                />
-              );
+              const y = 144 * (1 - t) * (1 - t) + 2 * 202 * (1 - t) * t + 150 * t * t;
+              return <polygon key={`lb-${i}`} points={`${x - 10},${y} ${x + 10},${y + 2} ${x},${y + 24}`} fill={FLAG_COLORS[i % FLAG_COLORS.length]} stroke="#1e293b" strokeWidth="1.6" />;
             })}
             {Array.from({ length: 11 }).map((_, i) => {
               const t = (i + 0.5) / 11;
               const span = worldW - rightBuntStart;
               const x = rightBuntStart + span * t;
-              const y =
-                150 * (1 - t) * (1 - t) +
-                2 * 202 * (1 - t) * t +
-                144 * t * t;
-              return (
-                <polygon
-                  key={`rb-${i}`}
-                  points={`${x - 10},${y + 2} ${x + 10},${y} ${x},${y + 24}`}
-                  fill={FLAG_COLORS[(i + 2) % FLAG_COLORS.length]}
-                  stroke="#1e293b"
-                  strokeWidth="1.6"
-                />
-              );
+              const y = 150 * (1 - t) * (1 - t) + 2 * 202 * (1 - t) * t + 144 * t * t;
+              return <polygon key={`rb-${i}`} points={`${x - 10},${y + 2} ${x + 10},${y} ${x},${y + 24}`} fill={FLAG_COLORS[(i + 2) % FLAG_COLORS.length]} stroke="#1e293b" strokeWidth="1.6" />;
             })}
           </svg>
 
@@ -1329,9 +1183,18 @@ export function MerchSection() {
             title="Click anywhere on the floor to walk!"
           />
 
-          {/* ================= 2. UNCLIPPED TOP ARCADE MARQUEE ================= */}
+          {/* ================= 2. TOP ARCADE MARQUEE WITH D3fest-logo2.png (PHYSICALLY MOUNTED!) ================= */}
+          {/* Ceiling support rods holding the marquee signboard solidly */}
           <div
-            className="absolute -translate-x-1/2 top-[6px] w-[720px] h-[112px] z-[25] rounded-xl border-[4px] border-[#1e293b] p-[11px]"
+            className="absolute top-0 h-[18px] w-[10px] bg-gradient-to-r from-[#cbd5e1] via-[#64748b] to-[#334155] border-x border-[#0f172a] z-[24] pointer-events-none"
+            style={{ left: worldW / 2 - 260 }}
+          />
+          <div
+            className="absolute top-0 h-[18px] w-[10px] bg-gradient-to-r from-[#cbd5e1] via-[#64748b] to-[#334155] border-x border-[#0f172a] z-[24] pointer-events-none"
+            style={{ left: worldW / 2 + 250 }}
+          />
+          <div
+            className="absolute -translate-x-1/2 top-[8px] w-[720px] h-[112px] z-[25] rounded-xl border-[4px] border-[#1e293b] p-[11px]"
             style={{
               left: worldW / 2,
               background: "linear-gradient(180deg, #5d82a0 0%, #3d5d7a 100%)",
@@ -1345,10 +1208,8 @@ export function MerchSection() {
                   key={`bt-${i}`}
                   className="w-2.5 h-2.5 rounded-full border border-[#1e293b]"
                   style={{
-                    backgroundColor:
-                      (i + bulbPhase) % 2 === 0 ? "#fef08a" : "#93c5fd",
-                    boxShadow:
-                      (i + bulbPhase) % 2 === 0 ? "0 0 6px #fde047" : "none",
+                    backgroundColor: (i + bulbPhase) % 2 === 0 ? "#fef08a" : "#93c5fd",
+                    boxShadow: (i + bulbPhase) % 2 === 0 ? "0 0 6px #fde047" : "none",
                   }}
                 />
               ))}
@@ -1359,32 +1220,20 @@ export function MerchSection() {
                   key={`bb-${i}`}
                   className="w-2.5 h-2.5 rounded-full border border-[#1e293b]"
                   style={{
-                    backgroundColor:
-                      (i + bulbPhase + 1) % 2 === 0 ? "#fef08a" : "#93c5fd",
-                    boxShadow:
-                      (i + bulbPhase + 1) % 2 === 0
-                        ? "0 0 6px #fde047"
-                        : "none",
+                    backgroundColor: (i + bulbPhase + 1) % 2 === 0 ? "#fef08a" : "#93c5fd",
+                    boxShadow: (i + bulbPhase + 1) % 2 === 0 ? "0 0 6px #fde047" : "none",
                   }}
                 />
               ))}
             </div>
-            <div className="w-full h-full rounded-md bg-[#fff9e6] border-[3px] border-[#1e293b] flex flex-col items-center justify-center px-4 py-1 overflow-visible">
-              <div className="flex items-center justify-center gap-2.5 leading-none overflow-visible">
-                <div className="flex items-center gap-1.5 shrink-0 overflow-visible">
-                  <img
-                    src={MERCH_ASSETS.logoD3}
-                    alt="D3"
-                    className="h-[44px] w-auto max-w-none object-contain drop-shadow-[0_2px_0_rgba(15,23,42,0.28)]"
-                    draggable={false}
-                  />
-                  <img
-                    src={MERCH_ASSETS.logoFest}
-                    alt="FEST"
-                    className="h-[42px] w-auto max-w-none object-contain drop-shadow-[0_2px_0_rgba(15,23,42,0.28)]"
-                    draggable={false}
-                  />
-                </div>
+            <div className="w-full h-full rounded-md bg-[#fff9e6] border-[3px] border-[#1e293b] flex flex-col items-center justify-center px-4 py-1">
+              <div className="flex items-center justify-center gap-3 leading-none">
+                <img
+                  src={MERCH_ASSETS.logo2}
+                  alt="D3 FEST"
+                  className="h-[46px] w-auto object-contain drop-shadow-[0_2px_0_rgba(15,23,42,0.28)]"
+                  draggable={false}
+                />
                 <span
                   className="font-sans font-black text-[27px] tracking-wider text-[#f59e0b] whitespace-nowrap"
                   style={{
@@ -1392,15 +1241,14 @@ export function MerchSection() {
                       "-2px -2px 0 #0f172a, 2px -2px 0 #0f172a, -2px 2px 0 #0f172a, 2px 2px 0 #0f172a, 0 3px 0 #0f172a",
                   }}
                 >
-                  OFFICIAL{" "}
-                  <span className="text-[#ef4444]">MERCHANDISE</span>
+                  OFFICIAL <span className="text-[#ef4444]">MERCHANDISE</span>
                 </span>
               </div>
               <div className="mt-1 flex items-center gap-2 font-sans font-black text-[11px] tracking-[0.16em] text-[#1e293b]">
                 <span className="text-[#d97706]">★</span>
                 <span>
                   {isOfferActive
-                    ? "LIMITED EDITION • SPECIAL SALE"
+                    ? `LIMITED EDITION • SPECIAL SALE (${SALE_DISCOUNT_PCT}% OFF)`
                     : "LIMITED EDITION • CUSTOM NAME TEES"}
                 </span>
                 <span className="text-[#d97706]">★</span>
@@ -1408,25 +1256,29 @@ export function MerchSection() {
             </div>
           </div>
 
-          {/* ================= 3. WALL-HANGING POSTERS & VIDEO (ZERO OVERLAP!) ================= */}
+          {/* ================= 3. WALL-HANGING POSTERS (AUTO-SWAP AFTER SALE!) ================= */}
           <WallHangingFrame
             left={L.leftPosterX}
             top={214}
             width={106}
             height={132}
-            title="View New Year Drop Lookbook"
+            title={isOfferActive ? "View New Year Drop Lookbook" : "View D3 Fest Lookbook"}
             onClick={() => {
               playSfx("blip");
               setPosterItem("group");
               setActiveModal("poster");
             }}
           >
-            <img
-              src={MERCH_ASSETS.posterGroup}
-              alt="D3 Fest Official Merch Poster"
-              className="w-full h-full object-cover rounded-[2px]"
-              draggable={false}
-            />
+            {isOfferActive ? (
+              <img
+                src={MERCH_ASSETS.posterGroup}
+                alt="D3 Fest Official Merch Poster"
+                className="w-full h-full object-cover rounded-[2px]"
+                draggable={false}
+              />
+            ) : (
+              <CleanCouplePoster compact />
+            )}
           </WallHangingFrame>
 
           <WallHangingFrame
@@ -1441,12 +1293,16 @@ export function MerchSection() {
               setActiveModal("poster");
             }}
           >
-            <img
-              src={MERCH_ASSETS.posterGrid}
-              alt="D3 Fest Front and Back Design Guide"
-              className="w-full h-full object-cover rounded-[2px]"
-              draggable={false}
-            />
+            {isOfferActive ? (
+              <img
+                src={MERCH_ASSETS.posterGrid}
+                alt="D3 Fest Front and Back Design Guide"
+                className="w-full h-full object-cover rounded-[2px]"
+                draggable={false}
+              />
+            ) : (
+              <CleanGridPoster compact />
+            )}
           </WallHangingFrame>
 
           <WallHangingFrame
@@ -1455,54 +1311,47 @@ export function MerchSection() {
             width={106}
             height={132}
             borderColor="#334155"
-            title="Watch Promo Showcase"
+            title="View Merch Showcase"
             onClick={() => {
               playSfx("blip");
               setPosterItem("reel");
               setActiveModal("poster");
             }}
           >
-            <video
-              src={MERCH_ASSETS.promoCoupleVideo}
-              poster={MERCH_ASSETS.posterGroup}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="metadata"
-              className="w-full h-full object-cover rounded-[2px]"
-            />
+            {isOfferActive ? (
+              <video
+                src={MERCH_ASSETS.promoCoupleVideo}
+                poster={MERCH_ASSETS.posterGroup}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                className="w-full h-full object-cover rounded-[2px]"
+              />
+            ) : (
+              <CleanModelShowcase compact />
+            )}
           </WallHangingFrame>
 
-          {/* ================= 4. CORNER POTTED PLANTS ================= */}
-          <div
-            className="absolute top-[390px] z-[10] pointer-events-none"
-            style={{ left: L.leftPlantX }}
-          >
-            <div className="absolute bottom-0 left-2 right-2 h-3 rounded-full bg-[#261a0e]/28 blur-[3px]" />
+          {/* ================= 4. CORNER POTTED PLANTS (GROUNDED!) ================= */}
+          <div className="absolute top-[390px] z-[10] pointer-events-none" style={{ left: L.leftPlantX }}>
+            <div className="absolute bottom-[-2px] left-2 right-2 h-3 rounded-full bg-[#261a0e]/32 blur-[3px]" />
             <PottedPlantTall />
           </div>
-          <div
-            className="absolute top-[476px] z-[26] pointer-events-none"
-            style={{ left: L.leftFrontPlantX }}
-          >
-            <div className="absolute bottom-0 left-2 right-2 h-3 rounded-full bg-[#261a0e]/28 blur-[3px]" />
+          <div className="absolute top-[476px] z-[26] pointer-events-none" style={{ left: L.leftFrontPlantX }}>
+            <div className="absolute bottom-[-2px] left-2 right-2 h-3 rounded-full bg-[#261a0e]/32 blur-[3px]" />
             <PottedPlantSmall />
           </div>
-          <div
-            className="absolute top-[468px] z-[18] pointer-events-none"
-            style={{ left: L.rightPlantX }}
-          >
-            <div className="absolute bottom-0 left-2 right-2 h-3 rounded-full bg-[#261a0e]/25 blur-[3px]" />
+          <div className="absolute top-[468px] z-[18] pointer-events-none" style={{ left: L.rightPlantX }}>
+            <div className="absolute bottom-[-2px] left-2 right-2 h-3 rounded-full bg-[#261a0e]/30 blur-[3px]" />
             <PottedPlantSmall />
           </div>
 
-          {/* ================= 5. MULTIPLE NPCs (ALL OTHER AVATARS!) ================= */}
+          {/* ================= 5. MULTIPLE NPCs (NO OSCILLATION / STILL!) ================= */}
           {npcList.map((npc) => {
             const isSpeaking = activeNpcSpeech?.npcId === npc.id;
-            const bubbleMsg = isSpeaking
-              ? NPC_DIALOGUES[activeNpcSpeech.msgIdx]
-              : "";
+            const bubbleMsg = isSpeaking ? NPC_DIALOGUES[activeNpcSpeech.msgIdx] : "";
             return (
               <div
                 key={npc.id}
@@ -1521,7 +1370,7 @@ export function MerchSection() {
                 tabIndex={0}
                 aria-label={`Talk to ${npc.name}`}
               >
-                <div className="w-[46px] h-[10px] rounded-full bg-[#1e293b]/25 mx-auto absolute bottom-[-3px] left-1/2 -translate-x-1/2 blur-[1px]" />
+                <div className="w-[46px] h-[10px] rounded-full bg-[#1e293b]/28 mx-auto absolute bottom-[-3px] left-1/2 -translate-x-1/2 blur-[1px]" />
 
                 {isSpeaking && (
                   <div className="absolute left-1/2 -translate-x-1/2 bottom-[84px] w-[196px] rounded-2xl bg-[#fffef8] border-[3px] border-[#0f172a] px-3 py-2 shadow-[4px_5px_0_rgba(15,23,42,0.22)] z-50">
@@ -1535,31 +1384,34 @@ export function MerchSection() {
                   </div>
                 )}
 
-                <div className="group-hover:-translate-y-1 transition-transform duration-200">
-                  <PixelAvatar
-                    avatarId={npc.avatarId}
-                    state="idle"
-                    size={70}
-                    facing={npc.facing}
-                    reducedMotion={playerState.reducedMotion}
-                  />
-                </div>
+                <PixelAvatar
+                  avatarId={npc.avatarId}
+                  state="idle"
+                  size={70}
+                  facing={npc.facing}
+                  reducedMotion={true}
+                />
               </div>
             );
           })}
 
-          {/* ================= 6. RED & BLUE SIGN CARDS (ZERO OVERLAP WITH POSTERS!) ================= */}
+          {/* ================= 6. RACK-MOUNTED SIGN CARDS (BOLTED TO POLES — NOT FLOATING!) ================= */}
           <div
-            className="absolute top-[170px] w-[214px] z-[22] rounded-xl bg-[#fffef8] border-[3.5px] border-[#0f172a] shadow-[5px_7px_0_rgba(15,23,42,0.24)] overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[6px_11px_0_rgba(220,38,38,0.28)]"
+            className="absolute top-[170px] w-[222px] z-[22] rounded-xl bg-[#fffef8] border-[3.5px] border-[#0f172a] shadow-[5px_7px_0_rgba(15,23,42,0.24)] overflow-visible transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[6px_10px_0_rgba(220,38,38,0.26)]"
             style={{ left: L.redCardX }}
           >
-            <div className="bg-gradient-to-r from-[#b91c1c] to-[#dc2626] text-white text-center py-1.5 px-2 font-sans font-black text-[11.5px] tracking-wider whitespace-nowrap border-b-[3px] border-[#0f172a]">
+            {isOfferActive && (
+              <span className="absolute -top-3 -right-3 px-2 py-0.5 rounded-full bg-[#facc15] text-[#0f172a] border-2 border-[#0f172a] font-sans font-black text-[10px] shadow-[2px_2px_0_#0f172a] rotate-6 z-10">
+                {SALE_DISCOUNT_PCT}% OFF
+              </span>
+            )}
+            <div className="rounded-t-[8px] bg-gradient-to-r from-[#b91c1c] to-[#dc2626] text-white text-center py-1.5 px-2 font-sans font-black text-[11.5px] tracking-wider whitespace-nowrap border-b-[3px] border-[#0f172a]">
               RED EDITION • 240 GSM
             </div>
             <div className="py-2 px-2.5 flex flex-col items-center gap-1.5">
               <div className="flex items-center justify-center gap-1.5 font-sans font-black text-[19px] leading-none">
                 {isOfferActive && (
-                  <span className="text-[#dc2626] tracking-wide text-[14px] animate-pulse">
+                  <span className="text-[#dc2626] tracking-wide text-[14px]">
                     SALE!
                   </span>
                 )}
@@ -1587,16 +1439,21 @@ export function MerchSection() {
           </div>
 
           <div
-            className="absolute top-[170px] w-[214px] z-[22] rounded-xl bg-[#fffef8] border-[3.5px] border-[#0f172a] shadow-[5px_7px_0_rgba(15,23,42,0.24)] overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[6px_11px_0_rgba(37,99,235,0.28)]"
+            className="absolute top-[170px] w-[222px] z-[22] rounded-xl bg-[#fffef8] border-[3.5px] border-[#0f172a] shadow-[5px_7px_0_rgba(15,23,42,0.24)] overflow-visible transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[6px_10px_0_rgba(37,99,235,0.26)]"
             style={{ left: L.blueCardX }}
           >
-            <div className="bg-gradient-to-r from-[#1d4ed8] to-[#2563eb] text-white text-center py-1.5 px-2 font-sans font-black text-[11.5px] tracking-wider whitespace-nowrap border-b-[3px] border-[#0f172a]">
+            {isOfferActive && (
+              <span className="absolute -top-3 -right-3 px-2 py-0.5 rounded-full bg-[#facc15] text-[#0f172a] border-2 border-[#0f172a] font-sans font-black text-[10px] shadow-[2px_2px_0_#0f172a] rotate-6 z-10">
+                {SALE_DISCOUNT_PCT}% OFF
+              </span>
+            )}
+            <div className="rounded-t-[8px] bg-gradient-to-r from-[#1d4ed8] to-[#2563eb] text-white text-center py-1.5 px-2 font-sans font-black text-[11.5px] tracking-wider whitespace-nowrap border-b-[3px] border-[#0f172a]">
               BLUE EDITION • 240 GSM
             </div>
             <div className="py-2 px-2.5 flex flex-col items-center gap-1.5">
               <div className="flex items-center justify-center gap-1.5 font-sans font-black text-[19px] leading-none">
                 {isOfferActive && (
-                  <span className="text-[#dc2626] tracking-wide text-[14px] animate-pulse">
+                  <span className="text-[#dc2626] tracking-wide text-[14px]">
                     SALE!
                   </span>
                 )}
@@ -1623,12 +1480,11 @@ export function MerchSection() {
             </div>
           </div>
 
-          {/* ================= 7. PACKED NATURALLY SWAYING CLOTHES RACKS ================= */}
+          {/* ================= 7. PACKED REALISTIC CLOTHES RACKS ================= */}
           <StockedClothesRack
             color="red"
             left={L.redRackX}
             width={L.redRackW}
-            reducedMotion={playerState.reducedMotion}
             ariaLabel="Inspect Red Tee Details"
             onClick={() => {
               playSfx("blip");
@@ -1647,7 +1503,6 @@ export function MerchSection() {
             color="blue"
             left={L.blueRackX}
             width={L.blueRackW}
-            reducedMotion={playerState.reducedMotion}
             ariaLabel="Inspect Blue Tee Details"
             onClick={() => {
               playSfx("blip");
@@ -1663,7 +1518,7 @@ export function MerchSection() {
             }}
           />
 
-          {/* ================= 8. CENTER WOODEN DISPLAY TABLE (ZERO OVERLAP!) ================= */}
+          {/* ================= 8. CENTER WOODEN DISPLAY TABLE (GROUNDED SIGN STAND!) ================= */}
           <div
             onClick={() => {
               playSfx("blip");
@@ -1682,11 +1537,15 @@ export function MerchSection() {
             }}
           >
             <div
-              className="absolute inset-x-[-6px] bottom-[-4px] h-[20px] rounded-full blur-[6px] pointer-events-none"
-              style={{ background: "rgba(38, 22, 10, 0.34)" }}
+              className="absolute inset-x-[-6px] bottom-[-4px] h-[18px] rounded-full blur-[5px] pointer-events-none"
+              style={{ background: "rgba(38, 22, 10, 0.36)" }}
             />
 
-            <div className="absolute left-1/2 -translate-x-1/2 top-0 w-[196px] rounded-xl bg-[#fffdf5] border-[3px] border-[#78512d] px-2.5 py-2 text-center shadow-[4px_5px_0_rgba(15,23,42,0.22)] group-hover:-translate-y-1 group-hover:shadow-[5px_8px_0_rgba(217,119,6,0.28)] transition-all z-20">
+            {/* Wooden posts extending firmly into tabletop behind the folded tees */}
+            <div className="absolute left-[96px] top-[76px] w-[7px] h-[98px] bg-gradient-to-r from-[#8c5d32] to-[#5e3a1c] border border-[#2c1f16] z-[5]" />
+            <div className="absolute right-[96px] top-[76px] w-[7px] h-[98px] bg-gradient-to-r from-[#8c5d32] to-[#5e3a1c] border border-[#2c1f16] z-[5]" />
+
+            <div className="absolute left-1/2 -translate-x-1/2 top-0 w-[198px] rounded-xl bg-[#fffdf5] border-[3px] border-[#78512d] px-2.5 py-2 text-center shadow-[4px_5px_0_rgba(15,23,42,0.22)] group-hover:-translate-y-0.5 transition-all z-20">
               <div className="font-sans font-black text-[10px] tracking-wider text-[#9a3412] uppercase">
                 Pricing • Size Chart
               </div>
@@ -1708,12 +1567,13 @@ export function MerchSection() {
                     </span>
                   )}
                 </div>
-                {isOfferActive && <div>Ends 1 Jan 2027</div>}
+                {isOfferActive && (
+                  <div className="text-[#dc2626] font-black">
+                    {SALE_DISCOUNT_PCT}% OFF • Ends 1 Jan
+                  </div>
+                )}
               </div>
             </div>
-
-            <div className="absolute left-[106px] top-[92px] w-[5px] h-[28px] bg-[#78512d] border border-[#2c1f16]" />
-            <div className="absolute right-[106px] top-[92px] w-[5px] h-[28px] bg-[#78512d] border border-[#2c1f16]" />
 
             <div className="absolute inset-x-0 top-[108px] flex items-end justify-center gap-1.5 z-10 pointer-events-none scale-[0.88] origin-bottom">
               <FoldedShirtStack color="red" count={5} />
@@ -1748,7 +1608,7 @@ export function MerchSection() {
             </div>
           </div>
 
-          {/* ================= 9. CHECKOUT COUNTER & MERCH CASHIER (100% VISIBLE!) ================= */}
+          {/* ================= 9. CHECKOUT COUNTER & MERCH CASHIER ================= */}
           <div
             onClick={() => {
               playSfx("blip");
@@ -1767,11 +1627,11 @@ export function MerchSection() {
             }}
           >
             <div
-              className="absolute inset-x-0 bottom-[2px] h-[22px] rounded-full blur-[6px] pointer-events-none"
+              className="absolute inset-x-0 bottom-[2px] h-[20px] rounded-full blur-[5px] pointer-events-none"
               style={{ background: "rgba(38, 22, 10, 0.36)" }}
             />
 
-            <div className="absolute right-[4px] top-0 w-[196px] rounded-2xl bg-[#fffef8] border-[3px] border-[#0f172a] px-2.5 py-2 shadow-[4px_6px_0_rgba(15,23,42,0.22)] group-hover:-translate-y-0.5 transition-transform">
+            <div className="absolute right-[4px] top-0 w-[196px] rounded-2xl bg-[#fffef8] border-[3px] border-[#0f172a] px-2.5 py-2 shadow-[4px_6px_0_rgba(15,23,42,0.22)]">
               <p className="font-sans font-bold text-[11.5px] leading-snug text-[#0f172a] text-center">
                 {speechText}
               </p>
@@ -1787,7 +1647,7 @@ export function MerchSection() {
               <div className="absolute -bottom-[10px] right-[48px] w-3.5 h-3.5 bg-[#fffef8] border-r-[3px] border-b-[3px] border-[#0f172a] rotate-45" />
             </div>
 
-            <div className="absolute right-[10px] top-[128px] group-hover:-translate-y-1 transition-transform">
+            <div className="absolute right-[10px] top-[128px]">
               <CashierNpcSprite happy={nearHotspot?.kind === "cashier"} />
             </div>
 
@@ -1851,7 +1711,6 @@ export function MerchSection() {
             </div>
           ))}
 
-          {/* Dust Puffs */}
           {dustPuffs.map((d) => (
             <span
               key={d.id}
@@ -1860,7 +1719,7 @@ export function MerchSection() {
             />
           ))}
 
-          {/* ================= 11. PLAYER'S OWN AVATAR + DESKTOP [E] PROMPT ================= */}
+          {/* ================= 11. PLAYER'S OWN AVATAR (STILL WHEN IDLE, NO OSCILLATION!) ================= */}
           <div
             className="absolute pointer-events-none"
             style={{
@@ -1890,11 +1749,10 @@ export function MerchSection() {
               state={isMoving ? "run" : "idle"}
               size={78}
               facing={facing}
-              reducedMotion={playerState.reducedMotion}
+              reducedMotion={!isMoving}
             />
           </div>
 
-          {/* Desktop-only [E] prompt below legs (avoids duplicate on mobile!) */}
           {nearHotspot && !activeModal && (
             <button
               type="button"
@@ -1913,10 +1771,10 @@ export function MerchSection() {
           )}
         </div>
 
-        {/* Subtle Swipe Hint on Mobile / Tablet (fades out once user swipes or walks) */}
+        {/* Mobile / Tablet 1D swipe hint */}
         {isCompactPan && !hasInteractedPan && !activeModal && (
           <div className="pointer-events-none fixed left-1/2 -translate-x-1/2 bottom-20 z-30 px-3 py-1 rounded-full bg-[#0f172a]/80 text-[#fde047] border border-white/60 font-sans font-black text-[10px] tracking-widest whitespace-nowrap animate-pulse">
-            ← SWIPE TO EXPLORE →
+            ← SWIPE LEFT / RIGHT →
           </div>
         )}
 
@@ -1966,7 +1824,7 @@ export function MerchSection() {
           </button>
         </div>
 
-        {/* Single Mobile [E] Action Button (no duplicate!) */}
+        {/* Single Mobile [E] Action Button */}
         {nearHotspot && !activeModal && (
           <button
             type="button"

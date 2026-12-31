@@ -246,45 +246,88 @@ export function CashRegisterSprite() {
   );
 }
 
-/** Wooden shirt hanger designed so the chrome hook literally wraps OVER the rack rail */
+/** Realistic wooden hanger rendered BEHIND the shirt collar so only the hook loops over the rail and inner neck arch shows! */
 export function WoodenHanger() {
   return (
     <svg
-      viewBox="0 0 80 30"
-      className="w-[74px] h-[28px] block mx-auto relative z-20 pointer-events-none"
+      viewBox="0 0 80 34"
+      className="w-[74px] h-[32px] block mx-auto relative pointer-events-none"
       aria-hidden="true"
     >
-      {/* Curved brushed chrome hook wrapping over top bar */}
+      {/* Brushed steel hook curving cleanly over & wrapping onto the chrome rail */}
       <path
-        d="M 40 16 L 40 11 C 40 7 46 6 46 2.5 C 46 0.8 43.5 0.5 40 0.5 C 36.2 0.5 34.5 2.4 34.5 4.8"
+        d="M 40 19 L 40 11 C 40 6 46 5.5 46 2.8 C 46 0.9 43.2 0.8 40 0.8 C 35.8 0.8 34 2.8 34 5.8 C 34 7.8 35.2 8.8 36.6 9.1"
         fill="none"
-        stroke="#1e293b"
-        strokeWidth="4.2"
+        stroke="#0f172a"
+        strokeWidth="4.4"
         strokeLinecap="round"
       />
       <path
-        d="M 40 16 L 40 11 C 40 7 46 6 46 2.5 C 46 0.8 43.5 0.5 40 0.5 C 36.2 0.5 34.5 2.4 34.5 4.8"
+        d="M 40 19 L 40 11 C 40 6 46 5.5 46 2.8 C 46 0.9 43.2 0.8 40 0.8 C 35.8 0.8 34 2.8 34 5.8 C 34 7.8 35.2 8.8 36.6 9.1"
         fill="none"
         stroke="#cbd5e1"
         strokeWidth="2.1"
         strokeLinecap="round"
       />
-      {/* Brass collar mount */}
-      <rect x="37.5" y="13" width="5" height="3.5" rx="1" fill="#b45309" stroke="#2c1f16" strokeWidth="1.2" />
-      {/* Sculpted wooden shoulders sloping into tee collar */}
-      <path
-        d="M 40 15.5 L 74 26.5 C 76 27.2 75 29.5 72 29.2 L 40 21.5 L 8 29.2 C 5 29.5 4 27.2 6 26.5 Z"
-        fill="#b26a2c"
+      {/* Brass swivel collar */}
+      <rect
+        x="37.5"
+        y="15"
+        width="5"
+        height="4"
+        rx="1"
+        fill="#b45309"
         stroke="#2c1f16"
-        strokeWidth="2"
+        strokeWidth="1.2"
+      />
+      {/* Sculpted dark wooden shoulders tucked INSIDE/BEHIND the tee neckline */}
+      <path
+        d="M 40 18 L 76 31 L 72 33.5 L 40 26 L 8 33.5 L 4 31 Z"
+        fill="#9a5b25"
+        stroke="#2c1f16"
+        strokeWidth="1.8"
         strokeLinejoin="round"
       />
-      {/* Warm wood top highlight */}
+      {/* Subtle warm top rim lighting */}
       <path
-        d="M 40 17.5 L 66 25.5"
-        stroke="#e6a96b"
-        strokeWidth="1.5"
+        d="M 40 20 L 66 29.5"
+        stroke="#e09e5a"
+        strokeWidth="1.3"
         strokeLinecap="round"
+        opacity="0.7"
+      />
+    </svg>
+  );
+}
+
+/** Mini curved chrome hook + wooden hanger shoulder for packed back/middle hanging shirts */
+export function MiniBackHanger() {
+  return (
+    <svg
+      viewBox="0 0 40 20"
+      className="w-[38px] h-[19px] block mx-auto relative pointer-events-none"
+      aria-hidden="true"
+    >
+      <path
+        d="M 20 12 L 20 7 C 20 3.8 23.8 3.6 23.8 1.8 C 23.8 0.6 22 0.5 20 0.5 C 17.5 0.5 16.4 1.8 16.4 3.6"
+        fill="none"
+        stroke="#0f172a"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 20 12 L 20 7 C 20 3.8 23.8 3.6 23.8 1.8 C 23.8 0.6 22 0.5 20 0.5 C 17.5 0.5 16.4 1.8 16.4 3.6"
+        fill="none"
+        stroke="#cbd5e1"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 20 10.5 L 37 18 L 35 19.5 L 20 15.2 L 5 19.5 L 3 18 Z"
+        fill="#8c5220"
+        stroke="#2c1f16"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
       />
     </svg>
   );

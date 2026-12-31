@@ -18,33 +18,40 @@ import {
   NAME_PRINT_EXTRA_FEE,
   NORMAL_PRICES,
   OVERSIZED_SIZE_CHART,
+  SALE_DISCOUNT_PCT,
   SALE_PRICES,
   XXL_EXTRA_FEE,
+  getDiscountPercent,
   type TeeColor,
-  type TeeSize,
 } from "./merch-data";
 import { PixelCoinIcon } from "./MerchSprites";
+import {
+  CleanCouplePoster,
+  CleanGridPoster,
+  CleanModelShowcase,
+} from "./CleanPostSalePosters";
 
 export type ActiveModalType = null | "info" | "pricing" | "poster";
 export type PosterModalItem = "group" | "grid" | "reel";
 
-const POSTER_META: Record<
-  PosterModalItem,
-  { title: string; subtitle: string }
-> = {
-  group: {
-    title: "NEW YEAR DROP LOOKBOOK",
-    subtitle: "Red & Blue oversized tees worn live",
-  },
-  grid: {
-    title: "FRONT & BACK DESIGN GUIDE",
-    subtitle: "D³ Fest front emblem & Rainbow Road back art",
-  },
-  reel: {
+function getPosterMeta(item: PosterModalItem, isOfferActive: boolean) {
+  if (item === "group") {
+    return {
+      title: isOfferActive ? "NEW YEAR DROP LOOKBOOK" : "D³ FEST LOOKBOOK",
+      subtitle: "Red & Blue oversized tees worn live",
+    };
+  }
+  if (item === "grid") {
+    return {
+      title: "FRONT & BACK DESIGN GUIDE",
+      subtitle: "D³ Fest front emblem & Rainbow Road back art",
+    };
+  }
+  return {
     title: "D³ FEST PROMO SHOWCASE",
-    subtitle: "Official 240 GSM oversized cotton reel",
-  },
-};
+    subtitle: "Official 240 GSM oversized cotton edition",
+  };
+}
 
 interface MerchModalsProps {
   activeModal: ActiveModalType;
@@ -71,12 +78,9 @@ export function MerchModals({
   posterItem,
 }: MerchModalsProps) {
   const [viewSide, setViewSide] = useState<"front" | "back">("front");
-  const [withName, setWithName] = useState(false);
   const [previewName, setPreviewName] = useState("");
-  const [previewSize, setPreviewSize] = useState<TeeSize>("L");
   const [showSizeChart, setShowSizeChart] = useState(false);
 
-  // Reset front/back side whenever the Info modal opens fresh
   useEffect(() => {
     if (activeModal === "info") {
       setViewSide("front");
@@ -95,7 +99,6 @@ export function MerchModals({
   if (!activeModal) return null;
 
   const activePrices = isOfferActive ? SALE_PRICES : NORMAL_PRICES;
-  const currentSpec = OVERSIZED_SIZE_CHART.find((s) => s.size === previewSize)!;
   const imgSrc =
     selectedColor === "red"
       ? viewSide === "front"
@@ -149,21 +152,10 @@ export function MerchModals({
     },
   ];
 
-  // Informational price readout matching selected color/name/size preview
-  const singleBaseSale = withName
-    ? SALE_PRICES.singleWithName
-    : SALE_PRICES.singleNoName;
-  const singleBaseOg = withName
-    ? NORMAL_PRICES.singleWithName
-    : NORMAL_PRICES.singleNoName;
-  const xxlAdd = previewSize === "XXL" ? XXL_EXTRA_FEE : 0;
-  const displayPrice =
-    (isOfferActive ? singleBaseSale : singleBaseOg) + xxlAdd;
-  const displayOg = singleBaseOg + xxlAdd;
-
-  // Matched fabric cover fully masking 100% of baked-in "YOUR NAME" (measured: red top=73.9% h=16.2%, blue top=74.1% h=13.2%)
+  // Fabric patch masking 100% of baked-in "YOUR NAME" (measured: red top=73.9% h=16.2%, blue top=74.1% h=13.2%)
   const patchBg = selectedColor === "red" ? "#991b22" : "#183e8c";
   const cleanPreviewText = previewName.trim().toUpperCase();
+  const posterMeta = getPosterMeta(posterItem, isOfferActive);
 
   return (
     <div
@@ -175,7 +167,7 @@ export function MerchModals({
       <div
         className={`relative w-full ${
           activeModal === "poster"
-            ? posterItem === "reel"
+            ? posterItem === "reel" && isOfferActive
               ? "max-w-[380px]"
               : "max-w-[460px]"
             : "max-w-3xl"
@@ -222,9 +214,9 @@ export function MerchModals({
             </span>
             <h2 className="font-sans font-black text-xs sm:text-base tracking-wider text-white truncate drop-shadow-[0_2px_0_rgba(0,0,0,0.35)]">
               {activeModal === "info" &&
-                `D³ ${selectedColor.toUpperCase()} TEE • DETAILS`}
+                `D³ ${selectedColor.toUpperCase()} TEE • INFO`}
               {activeModal === "pricing" && "PRICING & PICKUP"}
-              {activeModal === "poster" && POSTER_META[posterItem].title}
+              {activeModal === "poster" && posterMeta.title}
             </h2>
           </div>
           <button
@@ -242,10 +234,10 @@ export function MerchModals({
 
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 text-[#0f172a]">
-          {/* ================= TEE DETAILS & VISUAL PREVIEW (Info only — Buy opens Form!) ================= */}
+          {/* ================= TEE DETAILS MODAL (100% INFO-ONLY, ZERO SELECTION CONTROLS!) ================= */}
           {activeModal === "info" && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-              {/* Left: Photo Showcase + Full-Cover Name Preview */}
+              {/* Left: Photo Showcase + Optional Name-on-Back Visual Preview */}
               <div className="flex flex-col items-center gap-2.5">
                 <div className="relative w-full max-w-[300px] sm:max-w-[318px] aspect-square flex items-center justify-center select-none">
                   <div
@@ -273,41 +265,38 @@ export function MerchModals({
                       className="w-full h-full object-contain drop-shadow-[0_12px_18px_rgba(15,23,42,0.28)]"
                       draggable={false}
                     />
-                    {/* Full-coverage overlay cleanly replacing baked-in "YOUR NAME" (0% slicing!) */}
-                    {viewSide === "back" &&
-                      (cleanPreviewText.length > 0 || !withName) && (
-                        <div
-                          className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center pointer-events-none"
+                    {/* Covers baked-in "YOUR NAME" cleanly only while typing a preview name */}
+                    {viewSide === "back" && cleanPreviewText.length > 0 && (
+                      <div
+                        className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center pointer-events-none"
+                        style={{
+                          top: "71.8%",
+                          width: "52%",
+                          height: "19.5%",
+                          backgroundColor: patchBg,
+                          backgroundImage:
+                            "linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(255,255,255,0.05) 45%, rgba(0,0,0,0.12) 100%)",
+                          boxShadow: `0 0 8px 3px ${patchBg}`,
+                          borderRadius: "6px",
+                        }}
+                      >
+                        <span
+                          className="font-sans font-black text-white uppercase tracking-wider text-center leading-none truncate px-1"
                           style={{
-                            top: "71.8%",
-                            width: "52%",
-                            height: "19.5%",
-                            backgroundColor: patchBg,
-                            backgroundImage:
-                              "linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(255,255,255,0.05) 45%, rgba(0,0,0,0.12) 100%)",
-                            boxShadow: `0 0 8px 3px ${patchBg}`,
-                            borderRadius: "6px",
+                            fontSize:
+                              cleanPreviewText.length > 10
+                                ? "clamp(10px, 2.5vw, 13.5px)"
+                                : cleanPreviewText.length > 7
+                                ? "clamp(11px, 3vw, 16px)"
+                                : "clamp(13px, 3.4vw, 19px)",
+                            textShadow:
+                              "-1.5px -1.5px 0 #111, 1.5px -1.5px 0 #111, -1.5px 1.5px 0 #111, 1.5px 1.5px 0 #111, 0 2.5px 0 #111",
                           }}
                         >
-                          {withName && cleanPreviewText.length > 0 && (
-                            <span
-                              className="font-sans font-black text-white uppercase tracking-wider text-center leading-none truncate px-1"
-                              style={{
-                                fontSize:
-                                  cleanPreviewText.length > 10
-                                    ? "clamp(10px, 2.5vw, 13.5px)"
-                                    : cleanPreviewText.length > 7
-                                    ? "clamp(11px, 3vw, 16px)"
-                                    : "clamp(13px, 3.4vw, 19px)",
-                                textShadow:
-                                  "-1.5px -1.5px 0 #111, 1.5px -1.5px 0 #111, -1.5px 1.5px 0 #111, 1.5px 1.5px 0 #111, 0 2.5px 0 #111",
-                              }}
-                            >
-                              {cleanPreviewText}
-                            </span>
-                          )}
-                        </div>
-                      )}
+                          {cleanPreviewText}
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md bg-[#0f172a] text-[#fde047] font-sans font-black text-[10.5px] tracking-widest border-2 border-white">
                     {viewSide.toUpperCase()}
@@ -323,7 +312,7 @@ export function MerchModals({
                   </span>
                 </div>
 
-                {/* Flip / Color Controls */}
+                {/* Pure look/view controls */}
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
@@ -348,196 +337,85 @@ export function MerchModals({
                         selectedColor === "red" ? "#2563eb" : "#dc2626",
                     }}
                   >
-                    SEE {selectedColor === "red" ? "BLUE" : "RED"} TEE
+                    VIEW {selectedColor === "red" ? "BLUE" : "RED"} TEE
                   </button>
+                </div>
+
+                {/* Visual Name Previewer only (no radio toggle, no order state!) */}
+                <div className="w-full max-w-[318px] p-2 rounded-xl bg-white border-2 border-[#0f172a]">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <label
+                      htmlFor="tee-name-preview"
+                      className="font-sans font-black text-[10px] tracking-wider text-slate-700 uppercase"
+                    >
+                      Preview Name on Back
+                    </label>
+                    <span
+                      className={`font-sans text-[10px] font-bold ${
+                        previewName.length >= 14
+                          ? "text-[#dc2626]"
+                          : "text-slate-500"
+                      }`}
+                    >
+                      {previewName.length}/14
+                    </span>
+                  </div>
+                  <div className="flex gap-1.5">
+                    <input
+                      id="tee-name-preview"
+                      type="text"
+                      maxLength={14}
+                      value={previewName}
+                      onChange={(e) => {
+                        setPreviewName(e.target.value);
+                        if (e.target.value.trim()) setViewSide("back");
+                      }}
+                      placeholder="Type any name to see how it looks..."
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#fffdf5] border-2 border-slate-300 focus:border-[#2563eb] font-sans font-black text-xs text-[#0f172a] uppercase tracking-wider focus:outline-none"
+                    />
+                    {previewName && (
+                      <button
+                        type="button"
+                        onClick={() => setPreviewName("")}
+                        className="px-2 rounded-lg bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 font-sans font-bold text-[10px] text-slate-600 cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              {/* Right: Clean Info Preview (Inspired by previous layout, simplified for info only!) */}
+              {/* Right: Strictly Non-Selectable Info Cards + Prices Under Every Size */}
               <div className="space-y-2.5">
-                {/* 1. Custom Name Preview Option */}
-                <div className="p-2.5 rounded-xl bg-white border-2 border-[#0f172a] shadow-[2px_3px_0_rgba(15,23,42,0.1)]">
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="font-sans font-black text-[10.5px] tracking-wider text-slate-700 uppercase">
-                      Custom Name Print Preview
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded bg-[#fef3c7] border border-[#f59e0b] font-sans font-extrabold text-[10px] text-[#b45309]">
-                      +₹{NAME_PRINT_EXTRA_FEE} optional
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5 mb-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playSfx("blip");
-                        setWithName(false);
-                        setViewSide("back");
-                      }}
-                      className={`py-1.5 rounded-lg border-2 font-sans font-black text-[11px] cursor-pointer transition-all ${
-                        !withName
-                          ? "bg-[#0f172a] text-[#fde047] border-[#0f172a]"
-                          : "bg-slate-50 text-slate-600 border-slate-300 hover:border-slate-500"
-                      }`}
-                    >
-                      NO NAME
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playSfx("blip");
-                        setWithName(true);
-                        setViewSide("back");
-                      }}
-                      className={`py-1.5 rounded-lg border-2 font-sans font-black text-[11px] cursor-pointer transition-all ${
-                        withName
-                          ? "bg-[#16a34a] text-white border-[#0f172a]"
-                          : "bg-slate-50 text-slate-600 border-slate-300 hover:border-slate-500"
-                      }`}
-                    >
-                      WITH NAME (+₹{NAME_PRINT_EXTRA_FEE})
-                    </button>
-                  </div>
-                  {withName && (
-                    <div>
-                      <div className="flex gap-1.5">
-                        <input
-                          id="tee-name-preview"
-                          type="text"
-                          maxLength={14}
-                          value={previewName}
-                          onChange={(e) => {
-                            setPreviewName(e.target.value);
-                            setViewSide("back");
-                          }}
-                          placeholder="Type name (max 14 chars)"
-                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#fffdf5] border-2 border-slate-300 focus:border-[#2563eb] font-sans font-black text-xs text-[#0f172a] uppercase tracking-wider focus:outline-none"
-                        />
-                        {previewName && (
-                          <button
-                            type="button"
-                            onClick={() => setPreviewName("")}
-                            className="px-2 rounded-lg bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 font-sans font-bold text-[10px] text-slate-600 cursor-pointer"
-                          >
-                            Clear
-                          </button>
-                        )}
-                      </div>
-                      <div className="flex justify-between font-sans text-[10px] font-bold text-slate-500 mt-1 px-0.5">
-                        <span>Preview only — enter final name in form</span>
-                        <span
-                          className={
-                            previewName.length >= 14 ? "text-[#dc2626]" : ""
-                          }
-                        >
-                          {previewName.length}/14
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* 2. Interactive Size Info Chips */}
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-sans font-black text-[10.5px] tracking-wider text-slate-700 uppercase">
-                      Oversized Sizes (Preview Guide)
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playSfx("blip");
-                        setShowSizeChart((v) => !v);
-                      }}
-                      className="inline-flex items-center gap-1 font-sans font-extrabold text-[11px] text-[#2563eb] hover:underline cursor-pointer"
-                    >
-                      <Ruler className="w-3 h-3" />
-                      {showSizeChart ? "Hide Chart" : "Full Chart"}
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-5 gap-1.5">
-                    {OVERSIZED_SIZE_CHART.map((spec) => {
-                      const active = previewSize === spec.size;
-                      return (
-                        <button
-                          key={spec.size}
-                          type="button"
-                          onClick={() => {
-                            playSfx("blip");
-                            setPreviewSize(spec.size);
-                          }}
-                          className={`py-1.5 rounded-lg border-2 text-center cursor-pointer transition-all ${
-                            active
-                              ? "bg-[#facc15] text-[#0f172a] border-[#0f172a] shadow-[2px_2px_0_#0f172a] -translate-y-0.5"
-                              : "bg-white text-slate-700 border-slate-300 hover:border-[#0f172a]"
-                          }`}
-                        >
-                          <div className="font-sans font-black text-xs leading-none">
-                            {spec.size}
-                          </div>
-                          <div className="font-sans font-bold text-[10px] text-slate-600 mt-0.5 leading-none">
-                            {spec.chest}&quot;
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <p className="font-sans text-[11px] font-bold text-slate-700 mt-1">
-                    <strong>{previewSize}</strong>: Chest {currentSpec.chest}&quot; •
-                    Length {currentSpec.length}&quot; • Sleeve {currentSpec.sleeve}&quot;
-                    {previewSize === "XXL" && (
-                      <span className="text-[#dc2626] font-black">
-                        {" "}
-                        (+₹{XXL_EXTRA_FEE} extra)
-                      </span>
-                    )}
-                  </p>
-
-                  {showSizeChart && (
-                    <div className="mt-1.5 rounded-lg overflow-hidden border-2 border-[#0f172a] bg-white">
-                      <table className="w-full text-center font-sans text-[11px] border-collapse">
-                        <thead>
-                          <tr className="bg-[#0f172a] text-[#fde047] font-black">
-                            <th className="py-1 px-2">SIZE</th>
-                            <th className="py-1 px-2">CHEST</th>
-                            <th className="py-1 px-2">LENGTH</th>
-                            <th className="py-1 px-2">SLEEVE</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {OVERSIZED_SIZE_CHART.map((row) => (
-                            <tr
-                              key={row.size}
-                              className={`border-t border-slate-200 font-bold ${
-                                row.size === previewSize ? "bg-[#fef9c3]" : ""
-                              }`}
-                            >
-                              <td className="py-1 px-2 font-black">{row.size}</td>
-                              <td className="py-1 px-2">{row.chest}&quot;</td>
-                              <td className="py-1 px-2">{row.length}&quot;</td>
-                              <td className="py-1 px-2">{row.sleeve}&quot;</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-
-                {/* 3. Live Estimated Price Box (Info Only) */}
-                <div className="p-2.5 sm:p-3 rounded-xl bg-gradient-to-r from-[#fef9c3] via-[#fffbeb] to-[#fef9c3] border-[3px] border-[#0f172a] shadow-[3px_3px_0_rgba(15,23,42,0.18)] flex items-center justify-between gap-2">
+                {/* Primary Price Strip (NO "Est." anywhere!) */}
+                <div className="p-3 rounded-xl bg-gradient-to-r from-[#fef9c3] via-[#fffbeb] to-[#fef9c3] border-[3px] border-[#0f172a] shadow-[3px_3px_0_rgba(15,23,42,0.18)] flex items-center justify-between gap-2">
                   <div>
-                    <div className="font-sans font-extrabold text-[10px] tracking-wider text-slate-600 uppercase">
-                      {isOfferActive ? "Sale Price (Est.)" : "Price (Est.)"} •
-                      Both Tees: ₹{activePrices.bothNoName}
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      {isOfferActive && (
+                        <>
+                          <span className="px-1.5 py-0.5 rounded bg-[#dc2626] text-white font-sans font-black text-[9.5px] tracking-wider">
+                            SALE
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-[#f59e0b] text-[#0f172a] font-sans font-black text-[9.5px] tracking-wider">
+                            {SALE_DISCOUNT_PCT}% OFF
+                          </span>
+                        </>
+                      )}
+                      {!isOfferActive && (
+                        <span className="font-sans font-extrabold text-[10px] tracking-wider text-slate-600 uppercase">
+                          Official Price
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
                       <PixelCoinIcon className="w-5 h-5" />
-                      <span className="font-sans font-black text-xl text-[#0f172a] leading-none">
-                        ₹{displayPrice}
+                      <span className="font-sans font-black text-2xl text-[#0f172a] leading-none">
+                        ₹{activePrices.singleNoName}
                       </span>
                       {isOfferActive && (
-                        <span className="font-sans font-bold text-sm text-slate-400 line-through">
-                          ₹{displayOg}
+                        <span className="font-sans font-bold text-base text-slate-400 line-through">
+                          ₹{NORMAL_PRICES.singleNoName}
                         </span>
                       )}
                     </div>
@@ -554,16 +432,139 @@ export function MerchModals({
                   )}
                 </div>
 
-                {/* 4. Pickup Note + Direct Google Form Button */}
+                {/* NON-Selectable Available Sizes Grid with Prices Written Directly Under Each Box */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="font-sans font-black text-[10.5px] tracking-wider text-slate-700 uppercase">
+                      Available Sizes &amp; Prices
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSfx("blip");
+                        setShowSizeChart((v) => !v);
+                      }}
+                      className="inline-flex items-center gap-1 font-sans font-extrabold text-[11px] text-[#2563eb] hover:underline cursor-pointer"
+                    >
+                      <Ruler className="w-3 h-3" />
+                      {showSizeChart ? "Hide Chart" : "Size Chart"}
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {OVERSIZED_SIZE_CHART.map((spec) => {
+                      const priceNoName =
+                        activePrices.singleNoName + spec.extraFee;
+                      return (
+                        <div key={spec.size} className="flex flex-col items-center">
+                          <div className="w-full py-1.5 rounded-lg border-2 border-[#0f172a]/35 bg-white text-center select-text">
+                            <div className="font-sans font-black text-xs text-[#0f172a] leading-none">
+                              {spec.size}
+                            </div>
+                            <div className="font-sans font-bold text-[10px] text-slate-500 mt-0.5 leading-none">
+                              {spec.chest}&quot;
+                            </div>
+                          </div>
+                          <span className="mt-1 font-sans font-black text-[11px] text-[#0f172a] leading-none">
+                            ₹{priceNoName}
+                          </span>
+                          {spec.extraFee > 0 && (
+                            <span className="font-sans font-bold text-[9px] text-[#b45309] leading-tight">
+                              +₹{spec.extraFee} XXL
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {showSizeChart && (
+                    <div className="mt-2 rounded-lg overflow-hidden border-2 border-[#0f172a] bg-white">
+                      <table className="w-full text-center font-sans text-[11px] border-collapse">
+                        <thead>
+                          <tr className="bg-[#0f172a] text-[#fde047] font-black">
+                            <th className="py-1 px-2">SIZE</th>
+                            <th className="py-1 px-2">CHEST</th>
+                            <th className="py-1 px-2">LENGTH</th>
+                            <th className="py-1 px-2">SLEEVE</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {OVERSIZED_SIZE_CHART.map((row) => (
+                            <tr
+                              key={row.size}
+                              className="border-t border-slate-200 font-bold"
+                            >
+                              <td className="py-1 px-2 font-black">{row.size}</td>
+                              <td className="py-1 px-2">{row.chest}&quot;</td>
+                              <td className="py-1 px-2">{row.length}&quot;</td>
+                              <td className="py-1 px-2">{row.sleeve}&quot;</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
+                {/* All Pricing Details (Plain Info Rows) */}
+                <div className="p-2.5 rounded-xl bg-white border-2 border-[#0f172a] space-y-1.5 text-xs font-sans">
+                  <div className="flex justify-between gap-2">
+                    <span className="font-bold text-slate-600">Fabric</span>
+                    <span className="font-black text-[#0f172a]">
+                      240 GSM Oversized Cotton
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-2 border-t border-dashed border-slate-200 pt-1.5">
+                    <span className="font-bold text-slate-600">
+                      Single + Name Print
+                    </span>
+                    <span className="font-black text-[#0f172a]">
+                      ₹{activePrices.singleWithName}
+                      {isOfferActive && (
+                        <span className="ml-1 text-[10.5px] font-bold text-slate-400 line-through">
+                          ₹{NORMAL_PRICES.singleWithName}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-2 border-t border-dashed border-slate-200 pt-1.5">
+                    <span className="font-bold text-slate-600">
+                      Both Colours (No Name)
+                    </span>
+                    <span className="font-black text-[#0f172a]">
+                      ₹{activePrices.bothNoName}
+                      {isOfferActive && (
+                        <span className="ml-1 text-[10.5px] font-bold text-slate-400 line-through">
+                          ₹{NORMAL_PRICES.bothNoName}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-2 border-t border-dashed border-slate-200 pt-1.5">
+                    <span className="font-bold text-slate-600">
+                      Both Colours (With Name)
+                    </span>
+                    <span className="font-black text-[#0f172a]">
+                      ₹{activePrices.bothWithName}
+                      {isOfferActive && (
+                        <span className="ml-1 text-[10.5px] font-bold text-slate-400 line-through">
+                          ₹{NORMAL_PRICES.bothWithName}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Pickup Notice */}
                 <div className="p-2 rounded-lg bg-[#eff6ff] border border-[#2563eb] font-sans text-[11px] font-semibold text-[#1e3a8a] flex items-start gap-1.5 leading-snug">
                   <MapPin className="w-3.5 h-3.5 text-[#1d4ed8] shrink-0 mt-0.5" />
                   <span>
+                    Select colour, size &amp; name inside the Google Form.
                     External buyers collect in person at{" "}
-                    <strong>IIIT Bhubaneswar</strong> (5–7 Feb 2027). No home
-                    shipping.
+                    <strong>IIIT Bhubaneswar</strong> (5–7 Feb 2027).
                   </span>
                 </div>
 
+                {/* Direct Google Form Button */}
                 <a
                   href={MERCH_FORM_URL}
                   target="_blank"
@@ -572,21 +573,24 @@ export function MerchModals({
                   className="gleam-btn relative overflow-hidden w-full py-3 px-4 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white border-[3px] border-[#0f172a] shadow-[0_4px_0_#0f172a] font-sans font-black text-sm tracking-wider inline-flex items-center justify-center gap-2 active:translate-y-1 active:shadow-none transition-all"
                 >
                   <span className="gleam-bar pointer-events-none absolute inset-y-0 left-0 w-12 bg-white/35 -translate-x-full" />
-                  <span className="relative">BUY NOW ON FORM</span>
+                  <span className="relative">BUY NOW</span>
                   <ExternalLink className="relative w-4 h-4 stroke-[2.5]" />
                 </a>
               </div>
             </div>
           )}
 
-          {/* ================= COMPACT PRICING, SIZE CHART & PICKUP MODAL (Fits 1440×900 cleanly!) ================= */}
+          {/* ================= PRICING & PICKUP MODAL ================= */}
           {activeModal === "pricing" && (
             <div className="space-y-3">
               {isOfferActive && (
                 <div className="px-3 py-2 rounded-xl bg-[#fef3c7] border-[2.5px] border-[#d97706] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 font-sans font-black text-xs text-[#92400e]">
                     <Clock className="w-3.5 h-3.5 shrink-0" />
-                    <span>Sale valid till 1 Jan 2027, 11:59 PM IST</span>
+                    <span>
+                      Sale ({SALE_DISCOUNT_PCT}% OFF) valid till 1 Jan 2027,
+                      11:59 PM IST
+                    </span>
                   </div>
                   <span className="px-2.5 py-0.5 rounded-md bg-[#0f172a] text-[#fde047] font-sans font-black text-[11px] tracking-wider">
                     {countdownText}
@@ -600,38 +604,48 @@ export function MerchModals({
                   240 GSM Oversized Tee Pricing
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {priceTiers.map((tier) => (
-                    <div
-                      key={tier.label}
-                      className="p-2.5 rounded-xl border-2 border-[#0f172a] shadow-[3px_3px_0_rgba(15,23,42,0.16)] flex items-center justify-between gap-2 hover:-translate-y-0.5 transition-transform"
-                      style={{ backgroundColor: tier.bg }}
-                    >
-                      <div>
-                        <span
-                          className="inline-block px-1.5 py-0.5 rounded text-white font-sans font-black text-[9px] tracking-wider mb-0.5"
-                          style={{ backgroundColor: tier.color }}
-                        >
-                          {tier.badge}
-                        </span>
-                        <div className="font-sans font-extrabold text-xs sm:text-sm text-[#0f172a] leading-tight">
-                          {tier.label}
+                  {priceTiers.map((tier) => {
+                    const pct = getDiscountPercent(tier.ogPrice, tier.salePrice);
+                    return (
+                      <div
+                        key={tier.label}
+                        className="p-2.5 rounded-xl border-2 border-[#0f172a] shadow-[3px_3px_0_rgba(15,23,42,0.16)] flex items-center justify-between gap-2"
+                        style={{ backgroundColor: tier.bg }}
+                      >
+                        <div>
+                          <div className="flex items-center gap-1 mb-0.5">
+                            <span
+                              className="inline-block px-1.5 py-0.5 rounded text-white font-sans font-black text-[9px] tracking-wider"
+                              style={{ backgroundColor: tier.color }}
+                            >
+                              {tier.badge}
+                            </span>
+                            {isOfferActive && pct > 0 && (
+                              <span className="inline-block px-1.5 py-0.5 rounded bg-[#f59e0b] text-[#0f172a] font-sans font-black text-[9px]">
+                                {pct}% OFF
+                              </span>
+                            )}
+                          </div>
+                          <div className="font-sans font-extrabold text-xs sm:text-sm text-[#0f172a] leading-tight">
+                            {tier.label}
+                          </div>
+                        </div>
+                        <div className="flex flex-col items-end shrink-0 bg-white px-2 py-1 rounded-lg border-2 border-[#0f172a]">
+                          <div className="flex items-center gap-1">
+                            <PixelCoinIcon className="w-3.5 h-3.5" />
+                            <span className="font-sans font-black text-sm text-[#0f172a] leading-none">
+                              ₹{isOfferActive ? tier.salePrice : tier.ogPrice}
+                            </span>
+                          </div>
+                          {isOfferActive && (
+                            <span className="font-sans font-bold text-[10px] text-slate-400 line-through leading-none mt-0.5">
+                              ₹{tier.ogPrice}
+                            </span>
+                          )}
                         </div>
                       </div>
-                      <div className="flex flex-col items-end shrink-0 bg-white px-2 py-1 rounded-lg border-2 border-[#0f172a]">
-                        <div className="flex items-center gap-1">
-                          <PixelCoinIcon className="w-3.5 h-3.5" />
-                          <span className="font-sans font-black text-sm text-[#0f172a] leading-none">
-                            ₹{isOfferActive ? tier.salePrice : tier.ogPrice}
-                          </span>
-                        </div>
-                        {isOfferActive && (
-                          <span className="font-sans font-bold text-[10px] text-slate-400 line-through leading-none mt-0.5">
-                            ₹{tier.ogPrice}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
                 <p className="font-sans text-[11px] font-bold text-[#b45309] mt-1">
                   * Size XXL (46): +₹{XXL_EXTRA_FEE} extra. Combo name print rate
@@ -706,43 +720,54 @@ export function MerchModals({
             </div>
           )}
 
-          {/* ================= POSTER / VERTICAL 9:16 PROMO LIGHTBOX (No pillarbox!) ================= */}
+          {/* ================= POSTER / SHOWCASE LIGHTBOX (Swaps to clean sale-free posters after sale!) ================= */}
           {activeModal === "poster" && (
             <div className="flex flex-col items-center gap-3">
               <div
                 className={`w-full rounded-xl overflow-hidden border-[3px] border-[#0f172a] bg-[#0f172a] flex items-center justify-center shadow-[4px_4px_0_rgba(15,23,42,0.25)] ${
-                  posterItem === "reel" ? "aspect-[9/16] max-h-[62dvh] w-auto" : ""
+                  posterItem === "reel"
+                    ? "aspect-[9/16] max-h-[62dvh] w-auto"
+                    : "aspect-[4/5] max-h-[62dvh]"
                 }`}
               >
-                {posterItem === "group" && (
-                  <img
-                    src={MERCH_ASSETS.posterGroup}
-                    alt="D3 Fest New Year Drop Lookbook Poster"
-                    className="w-full max-h-[62dvh] object-contain"
-                  />
-                )}
-                {posterItem === "grid" && (
-                  <img
-                    src={MERCH_ASSETS.posterGrid}
-                    alt="D3 Fest Front and Back Design Guide Poster"
-                    className="w-full max-h-[62dvh] object-contain"
-                  />
-                )}
-                {posterItem === "reel" && (
-                  <video
-                    src={MERCH_ASSETS.promoCoupleVideo}
-                    poster={MERCH_ASSETS.posterGroup}
-                    autoPlay
-                    loop
-                    controls
-                    playsInline
-                    className="w-full h-full object-cover"
-                  />
-                )}
+                {posterItem === "group" &&
+                  (isOfferActive ? (
+                    <img
+                      src={MERCH_ASSETS.posterGroup}
+                      alt="D3 Fest New Year Drop Lookbook Poster"
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <CleanCouplePoster />
+                  ))}
+                {posterItem === "grid" &&
+                  (isOfferActive ? (
+                    <img
+                      src={MERCH_ASSETS.posterGrid}
+                      alt="D3 Fest Front and Back Design Guide Poster"
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <CleanGridPoster />
+                  ))}
+                {posterItem === "reel" &&
+                  (isOfferActive ? (
+                    <video
+                      src={MERCH_ASSETS.promoCoupleVideo}
+                      poster={MERCH_ASSETS.posterGroup}
+                      autoPlay
+                      loop
+                      controls
+                      playsInline
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <CleanModelShowcase />
+                  ))}
               </div>
               <div className="w-full flex flex-wrap items-center justify-between gap-2">
                 <p className="font-sans text-xs font-bold text-slate-600">
-                  {POSTER_META[posterItem].subtitle}
+                  {posterMeta.subtitle}
                 </p>
                 <a
                   href={MERCH_FORM_URL}

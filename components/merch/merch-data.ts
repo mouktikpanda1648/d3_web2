@@ -39,8 +39,19 @@ export const NORMAL_PRICES = {
 export const XXL_EXTRA_FEE = 20;
 export const NAME_PRINT_EXTRA_FEE = 20;
 
+export function getDiscountPercent(og: number, sale: number): number {
+  if (og <= 0 || sale >= og) return 0;
+  return Math.round(((og - sale) / og) * 100);
+}
+
+export const SALE_DISCOUNT_PCT = getDiscountPercent(
+  NORMAL_PRICES.singleNoName,
+  SALE_PRICES.singleNoName
+); // 9% off (₹449 → ₹409)
+
 export const MERCH_ASSETS = {
   logo: "/assets/d3fest-logo.png",
+  logo2: "/assets/Merch/sprites/d3fest-logo2-trim.png",
   logoD3: "/assets/Merch/sprites/d3-mark.png",
   logoFest: "/assets/Merch/sprites/fest-mark.png",
   redFront: "/assets/Merch/sprites/red-front.png",
