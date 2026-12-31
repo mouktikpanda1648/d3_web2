@@ -11,10 +11,10 @@ import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
 import { usePlayer } from "@/lib/player-context";
 import { useRetroAudio } from "@/components/retro-audio";
 import { PixelAvatar } from "@/components/arcade/PixelAvatar";
+import { AVATARS, type AvatarId } from "@/lib/arcade-data";
 import {
   CashRegisterSprite,
   CashierNpcSprite,
-  CustomerNpcSprite,
   FoldedShirtStack,
   PixelCoinIcon,
   PottedPlantSmall,
@@ -22,10 +22,10 @@ import {
   WoodenHanger,
 } from "./merch/MerchSprites";
 import {
-  CUSTOMER_DIALOGUES,
   MERCH_ASSETS,
   MERCH_FORM_URL,
   NORMAL_PRICES,
+  NPC_DIALOGUES,
   OFFER_DEADLINE_ISO,
   SALE_PRICES,
   type TeeColor,
@@ -39,10 +39,17 @@ import {
 const MIN_WORLD_W = 1360;
 const WORLD_H = 720;
 
-type HotspotId = "customer" | "poster" | "red" | "table" | "blue" | "cashier";
+type HotspotKind =
+  | "npc"
+  | "poster"
+  | "red"
+  | "table"
+  | "blue"
+  | "cashier";
 
 interface HotspotDef {
-  id: HotspotId;
+  id: string;
+  kind: HotspotKind;
   x: number;
   y: number;
   radius: number;
@@ -64,6 +71,15 @@ function formatCountdown(msLeft: number): string {
   ).padStart(2, "0")}`;
 }
 
+function pickRandomIndex(len: number, exclude?: number): number {
+  if (len <= 1) return 0;
+  let next = Math.floor(Math.random() * len);
+  if (exclude !== undefined && next === exclude) {
+    next = (next + 1 + Math.floor(Math.random() * (len - 1))) % len;
+  }
+  return next;
+}
+
 interface DustPuff {
   id: number;
   x: number;
@@ -77,7 +93,6 @@ interface LayoutMetrics {
   leftPosterX: number;
   leftPlantX: number;
   leftFrontPlantX: number;
-  customerX: number;
   redRackX: number;
   redRackW: number;
   redCardX: number;
@@ -89,6 +104,7 @@ interface LayoutMetrics {
   rightPlantX: number;
   maxWalkX: number;
   minWalkX: number;
+  npcSpots: { x: number; y: number; facing: "left" | "right" }[];
 }
 
 function computeLayout(worldW: number): LayoutMetrics {
@@ -125,13 +141,21 @@ function computeLayout(worldW: number): LayoutMetrics {
   );
   const blueCardX = Math.round(blueRackX + (rackW - 236) / 2);
 
+  // 5 spacious NPC spots so every non-selected avatar has a natural hangout spot!
+  const npcSpots: { x: number; y: number; facing: "left" | "right" }[] = [
+    { x: Math.round(leftPosterX + 46), y: 582, facing: "right" },
+    { x: Math.round(Math.max(leftPosterX + 135, redRackX - 10)), y: 656, facing: "right" },
+    { x: Math.round(tableCenterX - 142), y: 598, facing: "right" },
+    { x: Math.round(tableCenterX + 148), y: 602, facing: "left" },
+    { x: Math.round(Math.min(cashierX - 42, blueRackX + rackW + 30)), y: 658, facing: "right" },
+  ];
+
   return {
     worldW,
     wallInset,
     leftPosterX,
     leftPlantX: Math.round(Math.max(8, wallInset - 30)),
     leftFrontPlantX: Math.round(Math.max(6, wallInset * 0.12)),
-    customerX: Math.round(Math.max(86, leftPosterX + 18)),
     redRackX,
     redRackW: rackW,
     redCardX,
@@ -143,10 +167,80 @@ function computeLayout(worldW: number): LayoutMetrics {
     rightPlantX: Math.round(worldW - 68),
     minWalkX: Math.round(wallInset * 0.45 + 32),
     maxWalkX: Math.round(cashierX - 24),
+    npcSpots,
   };
 }
 
-/** Packed dense boutique clothes rack with grounded shadow and double rails */
+/** Authentic hanging wall frame with top nail, angled wire cords, and wall shadow */
+function WallHangingFrame({
+  left,
+  top,
+  width,
+  height,
+  borderColor = "#c49a52",
+  title,
+  onClick,
+  children,
+}: {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  borderColor?: string;
+  title: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className="absolute z-[11] flex flex-col items-center group"
+      style={{ left, top: top - 20, width }}
+    >
+      {/* Brass wall nail + angled hanging wire cord */}
+      <div className="relative w-full h-[20px] pointer-events-none">
+        <span className="absolute left-1/2 -translate-x-1/2 top-0 w-2.5 h-2.5 rounded-full bg-[#92400e] border-2 border-[#451a03] shadow-[0_1px_2px_rgba(0,0,0,0.45)] z-10" />
+        <svg
+          viewBox={`0 0 ${width} 20`}
+          className="absolute inset-0 w-full h-full overflow-visible"
+          aria-hidden="true"
+        >
+          <line
+            x1={width / 2}
+            y1="5"
+            x2="14"
+            y2="20"
+            stroke="#475569"
+            strokeWidth="2"
+          />
+          <line
+            x1={width / 2}
+            y1="5"
+            x2={width - 14}
+            y2="20"
+            stroke="#475569"
+            strokeWidth="2"
+          />
+        </svg>
+      </div>
+
+      {/* Hanging framed poster/screen casting subtle drop shadow on wall */}
+      <button
+        type="button"
+        onClick={onClick}
+        title={title}
+        style={{ width, height, borderColor }}
+        className="relative rounded-md bg-[#0f172a] border-[4px] p-0.5 shadow-[0_9px_14px_rgba(15,23,42,0.34),0_2px_0_rgba(15,23,42,0.5)] transition-transform duration-200 origin-top group-hover:rotate-[1.2deg] group-hover:scale-[1.03] cursor-pointer overflow-hidden"
+      >
+        {/* Top eyelet studs */}
+        <span className="absolute top-0.5 left-3 w-1.5 h-1.5 rounded-full bg-[#fde047] z-10 pointer-events-none" />
+        <span className="absolute top-0.5 right-3 w-1.5 h-1.5 rounded-full bg-[#fde047] z-10 pointer-events-none" />
+        {children}
+      </button>
+    </div>
+  );
+}
+
+/** Packed dense boutique clothes rack with accurately hooked hangers & hanging tees */
 function StockedClothesRack({
   color,
   left,
@@ -180,6 +274,7 @@ function StockedClothesRack({
       tabIndex={0}
       aria-label={ariaLabel}
     >
+      {/* Floor contact shadow */}
       <div
         className="absolute inset-x-3 bottom-[-2px] h-[22px] rounded-full blur-[6px] pointer-events-none"
         style={{ background: "rgba(38, 28, 16, 0.24)" }}
@@ -189,17 +284,19 @@ function StockedClothesRack({
         style={{ background: color === "red" ? "#dc2626" : "#2563eb" }}
       />
 
-      {/* Rear double rail strictly clipped inside frame */}
+      {/* ---- REAR DOUBLE RAIL (Packed strictly inside frame, hooked over rail!) ---- */}
       <div
         className="absolute top-0 w-[332px] h-[176px] pointer-events-none"
         style={{ left: isLeft ? 16 : 4 }}
       >
-        <div className="absolute inset-x-0 top-[8px] h-[8px] bg-gradient-to-b from-[#f1f5f9] via-[#94a3b8] to-[#475569] border-2 border-[#1e293b] rounded-full shadow-sm" />
         <div className="absolute left-[6px] top-[10px] bottom-0 w-[6px] bg-gradient-to-r from-[#cbd5e1] to-[#64748b] border border-[#1e293b]" />
         <div className="absolute right-[6px] top-[10px] bottom-0 w-[6px] bg-gradient-to-r from-[#cbd5e1] to-[#64748b] border border-[#1e293b]" />
-        <div className="absolute left-[10px] right-[10px] top-[10px] h-[126px] overflow-hidden">
+        {/* Rear horizontal chrome rail */}
+        <div className="absolute inset-x-0 top-[8px] h-[8px] bg-gradient-to-b from-[#f1f5f9] via-[#94a3b8] to-[#475569] border-2 border-[#1e293b] rounded-full shadow-sm z-[2]" />
+
+        <div className="absolute left-[10px] right-[10px] top-[4px] h-[132px] overflow-hidden z-[3]">
           <div
-            className="absolute inset-x-[4px] top-[14px] h-[104px] rounded-sm border border-[#1e293b]/50"
+            className="absolute inset-x-[4px] top-[24px] h-[98px] rounded-sm border border-[#1e293b]/45"
             style={{
               background: `repeating-linear-gradient(90deg, ${deepBg} 0px, ${deepBg} 12px, ${midBg} 12px, ${midBg} 28px)`,
             }}
@@ -208,14 +305,16 @@ function StockedClothesRack({
             {Array.from({ length: 10 }).map((_, idx) => (
               <div
                 key={`${color}-rear-${idx}`}
-                className="relative w-[78px] shrink-0 -mr-[52px]"
+                className="relative w-[78px] shrink-0 -mr-[52px] flex flex-col items-center"
                 style={{ zIndex: idx }}
               >
-                <div className="w-5 h-2 mx-auto bg-[#9a5b25] border border-[#2c1f16] rounded-t-sm -mb-1.5" />
+                {/* Small chrome hook wrapping directly over rear rail */}
+                <div className="w-[4px] h-[11px] bg-[#cbd5e1] border border-[#1e293b] rounded-t-full z-10" />
+                <div className="w-[26px] h-[5px] bg-[#9a5b25] border border-[#2c1f16] rounded-t-sm -mt-[2px] -mb-[5px] z-10" />
                 <img
                   src={idx % 2 === 0 ? backSrc : frontSrc}
                   alt=""
-                  className="w-[78px] h-[80px] object-contain"
+                  className="w-[78px] h-[78px] object-contain"
                   style={{
                     filter: `brightness(${0.75 + (idx % 3) * 0.08})`,
                   }}
@@ -227,7 +326,7 @@ function StockedClothesRack({
         </div>
       </div>
 
-      {/* Front chrome rolling rack */}
+      {/* ---- FRONT CHROME ROLLING RACK (Hanger hooks wrap RIGHT OVER the bar!) ---- */}
       <div
         className="absolute top-[52px] w-[328px] h-[206px]"
         style={{ left: isLeft ? 4 : 20 }}
@@ -241,11 +340,14 @@ function StockedClothesRack({
         <span className="absolute right-[2px] bottom-0 w-3.5 h-3.5 rounded-full bg-[#334155] border-2 border-[#0f172a]" />
         <span className="absolute right-[32px] bottom-[3px] w-3.5 h-3.5 rounded-full bg-[#334155] border-2 border-[#0f172a]" />
         <div className="absolute inset-x-[10px] bottom-[22px] h-[6px] bg-gradient-to-b from-[#e2e8f0] to-[#94a3b8] border border-[#1e293b]" />
-        <div className="absolute inset-x-[4px] top-0 h-[10px] bg-gradient-to-b from-[#ffffff] via-[#94a3b8] to-[#475569] border-2 border-[#0f172a] rounded-full shadow-sm" />
 
-        <div className="absolute left-[16px] right-[16px] top-[2px] h-[142px] overflow-hidden pointer-events-none">
+        {/* Front Top Horizontal Chrome Rail (z-[5] so hanger hooks loop right OVER it!) */}
+        <div className="absolute inset-x-[4px] top-0 h-[10px] bg-gradient-to-b from-[#ffffff] via-[#94a3b8] to-[#475569] border-2 border-[#0f172a] rounded-full shadow-sm z-[5]" />
+
+        {/* Dense middle row hanging cleanly inside frame */}
+        <div className="absolute left-[16px] right-[16px] top-[-2px] h-[146px] overflow-hidden pointer-events-none z-[6]">
           <div
-            className="absolute inset-x-0 top-[12px] h-[120px] rounded-sm opacity-95"
+            className="absolute inset-x-0 top-[26px] h-[108px] rounded-sm opacity-95"
             style={{
               background: `repeating-linear-gradient(90deg, ${deepBg} 0px, ${deepBg} 9px, ${midBg} 9px, ${midBg} 21px)`,
             }}
@@ -254,10 +356,11 @@ function StockedClothesRack({
             {Array.from({ length: 10 }).map((_, idx) => (
               <div
                 key={`${color}-mid-${idx}`}
-                className="relative w-[92px] shrink-0 -mr-[68px]"
+                className="relative w-[92px] shrink-0 -mr-[68px] flex flex-col items-center"
                 style={{ zIndex: idx + 1 }}
               >
-                <div className="w-4 h-2 mx-auto bg-[#8c5220] border border-[#2c1f16] -mb-2" />
+                <div className="w-[4px] h-[12px] bg-[#cbd5e1] border border-[#1e293b] rounded-t-full z-10" />
+                <div className="w-[26px] h-[5px] bg-[#8c5220] border border-[#2c1f16] -mt-[2px] -mb-[7px] z-10" />
                 <img
                   src={idx % 2 === 0 ? frontSrc : backSrc}
                   alt=""
@@ -272,24 +375,24 @@ function StockedClothesRack({
           </div>
         </div>
 
-        {/* Front hero shirt */}
-        <div className="absolute left-[12px] top-[-6px] w-[148px] z-20 transition-transform duration-200 group-hover:scale-[1.04]">
+        {/* Left Hero Hanging Tee: hook sits RIGHT OVER chrome rail (top: -3px), wooden shoulders tuck INSIDE collar! */}
+        <div className="absolute left-[12px] top-[-3px] w-[148px] z-20 transition-transform duration-200 origin-top group-hover:scale-[1.035] flex flex-col items-center">
           <WoodenHanger />
           <img
             src={frontSrc}
             alt={`D3 Fest ${color} Tee Front`}
-            className="w-[148px] h-[144px] object-contain drop-shadow-[0_8px_8px_rgba(15,23,42,0.34)]"
+            className="w-[148px] h-[144px] object-contain -mt-[14px] relative z-10 drop-shadow-[0_8px_8px_rgba(15,23,42,0.34)]"
             draggable={false}
           />
         </div>
 
-        {/* Back hero shirt */}
-        <div className="absolute right-[12px] top-[-6px] w-[148px] z-20 transition-transform duration-200 group-hover:scale-[1.04]">
+        {/* Right Hero Hanging Tee: hook sits RIGHT OVER chrome rail */}
+        <div className="absolute right-[12px] top-[-3px] w-[148px] z-20 transition-transform duration-200 origin-top group-hover:scale-[1.035] flex flex-col items-center">
           <WoodenHanger />
           <img
             src={backSrc}
             alt={`D3 Fest ${color} Tee Back`}
-            className="w-[148px] h-[144px] object-contain drop-shadow-[0_8px_8px_rgba(15,23,42,0.34)]"
+            className="w-[148px] h-[144px] object-contain -mt-[14px] relative z-10 drop-shadow-[0_8px_8px_rgba(15,23,42,0.34)]"
             draggable={false}
           />
         </div>
@@ -333,16 +436,34 @@ export function MerchSection() {
 
   const L = useMemo(() => computeLayout(worldW), [worldW]);
 
+  // ALL other avatars except the currently selected avatar appear as NPCs!
+  const npcList = useMemo(() => {
+    const others = AVATARS.filter((a) => a.id !== playerState.selectedAvatar);
+    return others.map((avatar, idx) => ({
+      id: `npc-${avatar.id}`,
+      avatarId: avatar.id as AvatarId,
+      name: avatar.name.split(" ")[0],
+      ...L.npcSpots[idx % L.npcSpots.length],
+    }));
+  }, [playerState.selectedAvatar, L.npcSpots]);
+
   const hotspots = useMemo<HotspotDef[]>(
     () => [
-      { id: "customer", x: L.customerX + 36, y: 585, radius: 112, label: "TALK" },
-      { id: "poster", x: L.leftPosterX + 62, y: 525, radius: 80, label: "POSTER" },
-      { id: "red", x: L.redRackX + L.redRackW / 2, y: 576, radius: 132, label: "RED TEE" },
-      { id: "table", x: L.tableCenterX, y: 586, radius: 118, label: "DEALS" },
-      { id: "blue", x: L.blueRackX + L.blueRackW / 2, y: 576, radius: 132, label: "BLUE TEE" },
-      { id: "cashier", x: L.cashierX - 28, y: 578, radius: 108, label: "INFO" },
+      ...npcList.map((n) => ({
+        id: n.id,
+        kind: "npc" as const,
+        x: n.x,
+        y: n.y,
+        radius: 82,
+        label: "TALK",
+      })),
+      { id: "poster", kind: "poster", x: L.leftPosterX + 62, y: 515, radius: 72, label: "POSTER" },
+      { id: "red", kind: "red", x: L.redRackX + L.redRackW / 2, y: 576, radius: 132, label: "RED TEE" },
+      { id: "table", kind: "table", x: L.tableCenterX, y: 586, radius: 112, label: "PRICING" },
+      { id: "blue", kind: "blue", x: L.blueRackX + L.blueRackW / 2, y: 576, radius: 132, label: "BLUE TEE" },
+      { id: "cashier", kind: "cashier", x: L.cashierX - 28, y: 578, radius: 108, label: "CASHIER" },
     ],
-    [L]
+    [L, npcList]
   );
 
   const shopCoins = useMemo(
@@ -363,8 +484,8 @@ export function MerchSection() {
     coinsRef.current = shopCoins;
   }, [L, hotspots, shopCoins]);
 
-  const initialSpawnX = Math.round(L.tableCenterX - 188);
-  const [playerPos, setPlayerPos] = useState({ x: initialSpawnX, y: 622 });
+  const initialSpawnX = Math.round(L.tableCenterX - 72);
+  const [playerPos, setPlayerPos] = useState({ x: initialSpawnX, y: 646 });
   const [facing, setFacing] = useState<"left" | "right">("right");
   const [isMoving, setIsMoving] = useState(false);
   const [dustPuffs, setDustPuffs] = useState<DustPuff[]>([]);
@@ -372,14 +493,14 @@ export function MerchSection() {
     { id: number; x: number; y: number; text: string }[]
   >([]);
 
-  const playerPosRef = useRef({ x: initialSpawnX, y: 622 });
+  const playerPosRef = useRef({ x: initialSpawnX, y: 646 });
   const hasSpawnedRef = useRef(false);
   useEffect(() => {
     if (!hasSpawnedRef.current) {
       hasSpawnedRef.current = true;
-      const sx = Math.round(L.tableCenterX - 188);
-      playerPosRef.current = { x: sx, y: 622 };
-      setPlayerPos({ x: sx, y: 622 });
+      const sx = Math.round(L.tableCenterX - 72);
+      playerPosRef.current = { x: sx, y: 646 };
+      setPlayerPos({ x: sx, y: 646 });
     }
   }, [L.tableCenterX]);
 
@@ -397,12 +518,15 @@ export function MerchSection() {
   const [nearHotspot, setNearHotspot] = useState<HotspotDef | null>(null);
   const [countdownText, setCountdownText] = useState("");
   const [isOfferActive, setIsOfferActive] = useState(true);
-  const [customerLineIdx, setCustomerLineIdx] = useState(0);
-  const [customerForceOpen, setCustomerForceOpen] = useState(false);
+  const [activeNpcSpeech, setActiveNpcSpeech] = useState<{
+    npcId: string;
+    msgIdx: number;
+  } | null>(null);
   const [cashierFlash, setCashierFlash] = useState<string | null>(null);
   const [bulbPhase, setBulbPhase] = useState(0);
 
   const activeModalRef = useRef<ActiveModalType>(null);
+  const lastNearIdRef = useRef<string | null>(null);
   useEffect(() => {
     activeModalRef.current = activeModal;
   }, [activeModal]);
@@ -425,36 +549,59 @@ export function MerchSection() {
     return () => window.clearInterval(t);
   }, []);
 
-  const cycleCustomerDialogue = useCallback(() => {
-    playSfx("blip");
-    setCustomerForceOpen(true);
-    setCustomerLineIdx((i) => (i + 1) % CUSTOMER_DIALOGUES.length);
-  }, [playSfx]);
+  const talkToNpc = useCallback(
+    (npcId: string) => {
+      playSfx("blip");
+      setActiveNpcSpeech((prev) => ({
+        npcId,
+        msgIdx: pickRandomIndex(
+          NPC_DIALOGUES.length,
+          prev?.npcId === npcId ? prev.msgIdx : undefined
+        ),
+      }));
+    },
+    [playSfx]
+  );
+
+  // When player walks into range of a different NPC, pick a random message automatically!
+  useEffect(() => {
+    const curId = nearHotspot?.id ?? null;
+    if (curId !== lastNearIdRef.current) {
+      lastNearIdRef.current = curId;
+      if (nearHotspot?.kind === "npc") {
+        setActiveNpcSpeech((prev) => ({
+          npcId: nearHotspot.id,
+          msgIdx: pickRandomIndex(NPC_DIALOGUES.length, prev?.msgIdx),
+        }));
+      } else {
+        setActiveNpcSpeech(null);
+      }
+    }
+  }, [nearHotspot]);
 
   const triggerInteraction = useCallback(
-    (id: HotspotId) => {
-      if (id === "customer") {
-        cycleCustomerDialogue();
+    (hs: HotspotDef) => {
+      if (hs.kind === "npc") {
+        talkToNpc(hs.id);
         return;
       }
       playSfx("blip");
-      if (id === "red") {
+      if (hs.kind === "red") {
         setSelectedColor("red");
         setActiveModal("info");
-      } else if (id === "blue") {
+      } else if (hs.kind === "blue") {
         setSelectedColor("blue");
         setActiveModal("info");
-      } else if (id === "table" || id === "cashier") {
+      } else if (hs.kind === "table" || hs.kind === "cashier") {
         setActiveModal("pricing");
-      } else if (id === "poster") {
+      } else if (hs.kind === "poster") {
         setPosterItem("group");
         setActiveModal("poster");
       }
     },
-    [playSfx, cycleCustomerDialogue]
+    [playSfx, talkToNpc]
   );
 
-  // Keyboard movement + [E] interact
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -487,7 +634,7 @@ export function MerchSection() {
       } else if (k === "e" || k === "enter" || k === " ") {
         if (nearHotspot) {
           e.preventDefault();
-          triggerInteraction(nearHotspot.id);
+          triggerInteraction(nearHotspot);
         }
       }
     };
@@ -624,9 +771,6 @@ export function MerchSection() {
         }
       }
       setNearHotspot((prev) => (prev?.id === best?.id ? prev : best));
-      if (best?.id !== "customer") {
-        setCustomerForceOpen(false);
-      }
 
       setDustPuffs((prev) =>
         prev.length === 0 ? prev : prev.filter((p) => now - p.born < 450)
@@ -660,18 +804,16 @@ export function MerchSection() {
   const offsetY = Math.max(0, (viewSize.h - scaledH) / 2);
 
   const activePrices = isOfferActive ? SALE_PRICES : NORMAL_PRICES;
-  const showCustomerBubble =
-    nearHotspot?.id === "customer" || customerForceOpen;
 
   const speechText = useMemo(() => {
     if (cashierFlash) return cashierFlash;
-    if (nearHotspot?.id === "cashier")
+    if (nearHotspot?.kind === "cashier")
       return "Tap me for full pricing, size chart & campus pickup info!";
-    if (nearHotspot?.id === "red")
-      return "Love the Red one? Press E or tap the rack to inspect it!";
-    if (nearHotspot?.id === "blue")
+    if (nearHotspot?.kind === "red")
+      return "Red tee looks clean! Press E or tap the rack to inspect it.";
+    if (nearHotspot?.kind === "blue")
       return "That Blue hits different! Check out the back artwork!";
-    if (nearHotspot?.id === "table")
+    if (nearHotspot?.kind === "table")
       return isOfferActive
         ? `Grab both colours together for ₹${SALE_PRICES.bothNoName}!`
         : `Grab both colours together for ₹${NORMAL_PRICES.bothNoName}!`;
@@ -736,7 +878,7 @@ export function MerchSection() {
         }
         @keyframes promptBounce {
           0%, 100% { transform: translate(-50%, 0px); }
-          50% { transform: translate(-50%, -4px); }
+          50% { transform: translate(-50%, -3px); }
         }
         @keyframes dustFade {
           0% { transform: scale(0.7); opacity: 0.9; }
@@ -748,7 +890,7 @@ export function MerchSection() {
         .dust-puff { animation: dustFade 0.45s ease-out forwards; }
       `}</style>
 
-      {/* FULL-SCREEN 2D BOUTIQUE GAME VIEWPORT (No bottom footer!) */}
+      {/* FULL-SCREEN 2D BOUTIQUE GAME VIEWPORT */}
       <div
         ref={viewportRef}
         onTouchStart={handleStageTouchStart}
@@ -811,10 +953,10 @@ export function MerchSection() {
               </linearGradient>
             </defs>
 
-            <rect x="0" y="0" width={worldW} height="122" fill="#b4daf0" />
+            <rect x="0" y="0" width={worldW} height="126" fill="#b4daf0" />
 
             <polygon
-              points={`0,118 ${worldW},118 ${worldW - L.wallInset},184 ${L.wallInset},184`}
+              points={`0,122 ${worldW},122 ${worldW - L.wallInset},186 ${L.wallInset},186`}
               fill="url(#ceilGrad)"
               stroke="#2b3a4a"
               strokeWidth="2.5"
@@ -828,9 +970,9 @@ export function MerchSection() {
                 <line
                   key={`cl-${i}`}
                   x1={topX}
-                  y1="118"
+                  y1="122"
                   x2={botX}
-                  y2="184"
+                  y2="186"
                   stroke="#cbb796"
                   strokeWidth="1.8"
                 />
@@ -838,40 +980,40 @@ export function MerchSection() {
             })}
             <line
               x1={L.wallInset * 0.42}
-              y1="146"
+              y1="148"
               x2={worldW - L.wallInset * 0.42}
-              y2="146"
+              y2="148"
               stroke="#cbb796"
               strokeWidth="1.8"
             />
             <line
               x1={L.wallInset * 0.72}
-              y1="166"
+              y1="168"
               x2={worldW - L.wallInset * 0.72}
-              y2="166"
+              y2="168"
               stroke="#cbb796"
               strokeWidth="1.8"
             />
 
             {lightPositions.map((lx, idx) => (
               <g key={`pot-${idx}`}>
-                <ellipse cx={lx} cy="156" rx="18" ry="6" fill="#334155" />
-                <ellipse cx={lx} cy="156" rx="13" ry="4" fill="#fffbeb" />
+                <ellipse cx={lx} cy="158" rx="18" ry="6" fill="#334155" />
+                <ellipse cx={lx} cy="158" rx="13" ry="4" fill="#fffbeb" />
                 <polygon
-                  points={`${lx - 14},158 ${lx + 14},158 ${lx + 155},540 ${lx - 155},540`}
+                  points={`${lx - 14},160 ${lx + 14},160 ${lx + 155},540 ${lx - 155},540`}
                   fill="url(#lightCone)"
                 />
               </g>
             ))}
 
             <polygon
-              points={`0,118 ${L.wallInset},184 ${L.wallInset},492 0,584`}
+              points={`0,122 ${L.wallInset},186 ${L.wallInset},492 0,584`}
               fill="url(#leftWallGrad)"
               stroke="#2b3a4a"
               strokeWidth="3"
             />
             <polygon
-              points={`${worldW},118 ${worldW - L.wallInset},184 ${worldW - L.wallInset},492 ${worldW},584`}
+              points={`${worldW},122 ${worldW - L.wallInset},186 ${worldW - L.wallInset},492 ${worldW},584`}
               fill="url(#rightWallGrad)"
               stroke="#2b3a4a"
               strokeWidth="3"
@@ -897,9 +1039,9 @@ export function MerchSection() {
 
             <rect
               x={L.wallInset}
-              y="184"
+              y="186"
               width={worldW - 2 * L.wallInset}
-              height="308"
+              height="306"
               fill="url(#backWallGrad)"
               stroke="#2b3a4a"
               strokeWidth="3"
@@ -914,7 +1056,7 @@ export function MerchSection() {
             />
             <rect
               x={L.wallInset}
-              y="184"
+              y="186"
               width={worldW - 2 * L.wallInset}
               height="28"
               fill="url(#aoTopWall)"
@@ -1128,9 +1270,9 @@ export function MerchSection() {
             title="Click anywhere on the floor to walk!"
           />
 
-          {/* ================= 2. TOP ARCADE MARQUEE ================= */}
+          {/* ================= 2. UNCLIPPED TOP ARCADE MARQUEE ================= */}
           <div
-            className="absolute -translate-x-1/2 top-[8px] w-[700px] h-[108px] z-[25] rounded-xl border-[4px] border-[#1e293b] p-[11px]"
+            className="absolute -translate-x-1/2 top-[6px] w-[740px] h-[116px] z-[25] rounded-xl border-[4px] border-[#1e293b] p-[12px]"
             style={{
               left: worldW / 2,
               background: "linear-gradient(180deg, #5d82a0 0%, #3d5d7a 100%)",
@@ -1139,7 +1281,7 @@ export function MerchSection() {
             }}
           >
             <div className="absolute inset-x-3 top-[3px] flex justify-between pointer-events-none">
-              {Array.from({ length: 26 }).map((_, i) => (
+              {Array.from({ length: 28 }).map((_, i) => (
                 <span
                   key={`bt-${i}`}
                   className="w-2.5 h-2.5 rounded-full border border-[#1e293b]"
@@ -1153,7 +1295,7 @@ export function MerchSection() {
               ))}
             </div>
             <div className="absolute inset-x-3 bottom-[3px] flex justify-between pointer-events-none">
-              {Array.from({ length: 26 }).map((_, i) => (
+              {Array.from({ length: 28 }).map((_, i) => (
                 <span
                   key={`bb-${i}`}
                   className="w-2.5 h-2.5 rounded-full border border-[#1e293b]"
@@ -1168,24 +1310,24 @@ export function MerchSection() {
                 />
               ))}
             </div>
-            <div className="w-full h-full rounded-md bg-[#fff9e6] border-[3px] border-[#1e293b] flex flex-col items-center justify-center px-4">
-              <div className="flex items-center justify-center gap-2.5 leading-none">
-                <div className="flex items-center gap-1 shrink-0 -my-1">
+            <div className="w-full h-full rounded-md bg-[#fff9e6] border-[3px] border-[#1e293b] flex flex-col items-center justify-center px-5 py-1.5 overflow-visible">
+              <div className="flex items-center justify-center gap-3 leading-none overflow-visible">
+                <div className="flex items-center gap-1.5 shrink-0 overflow-visible">
                   <img
                     src={MERCH_ASSETS.logoD3}
                     alt="D3"
-                    className="h-[46px] w-auto object-contain drop-shadow-[0_2px_0_rgba(15,23,42,0.28)]"
+                    className="h-[46px] w-auto max-w-none object-contain drop-shadow-[0_2px_0_rgba(15,23,42,0.28)]"
                     draggable={false}
                   />
                   <img
                     src={MERCH_ASSETS.logoFest}
                     alt="FEST"
-                    className="h-[46px] w-auto object-contain drop-shadow-[0_2px_0_rgba(15,23,42,0.28)]"
+                    className="h-[44px] w-auto max-w-none object-contain drop-shadow-[0_2px_0_rgba(15,23,42,0.28)]"
                     draggable={false}
                   />
                 </div>
                 <span
-                  className="font-sans font-black text-[28px] tracking-wider text-[#f59e0b]"
+                  className="font-sans font-black text-[28px] tracking-wider text-[#f59e0b] whitespace-nowrap"
                   style={{
                     textShadow:
                       "-2px -2px 0 #0f172a, 2px -2px 0 #0f172a, -2px 2px 0 #0f172a, 2px 2px 0 #0f172a, 0 3px 0 #0f172a",
@@ -1207,17 +1349,18 @@ export function MerchSection() {
             </div>
           </div>
 
-          {/* ================= 3. REAL POSTERS + LOOPING PROMO VIDEO ================= */}
-          <button
-            type="button"
+          {/* ================= 3. REAL WALL-HANGING POSTERS & LOOPING VIDEO ================= */}
+          <WallHangingFrame
+            left={L.leftPosterX}
+            top={214}
+            width={124}
+            height={152}
+            title="View Official Poster"
             onClick={() => {
               playSfx("blip");
               setPosterItem("group");
               setActiveModal("poster");
             }}
-            style={{ left: L.leftPosterX }}
-            className="absolute top-[202px] w-[124px] h-[155px] z-[11] rounded-md bg-[#0f172a] border-[4px] border-[#c49a52] p-0.5 shadow-[5px_8px_10px_rgba(15,23,42,0.28)] hover:-translate-y-1.5 hover:scale-[1.03] transition-all cursor-pointer overflow-hidden"
-            title="View Official Poster"
           >
             <img
               src={MERCH_ASSETS.posterGroup}
@@ -1225,18 +1368,19 @@ export function MerchSection() {
               className="w-full h-full object-cover rounded-[2px]"
               draggable={false}
             />
-          </button>
+          </WallHangingFrame>
 
-          <button
-            type="button"
+          <WallHangingFrame
+            left={L.tableCenterX - 134}
+            top={186}
+            width={124}
+            height={150}
+            title="View Red & Blue Tee Poster"
             onClick={() => {
               playSfx("blip");
               setPosterItem("grid");
               setActiveModal("poster");
             }}
-            style={{ left: L.tableCenterX - 134 }}
-            className="absolute top-[174px] w-[124px] h-[154px] z-[11] rounded-md bg-[#0f172a] border-[4px] border-[#c49a52] p-0.5 shadow-[5px_8px_10px_rgba(15,23,42,0.28)] hover:-translate-y-1.5 hover:scale-[1.03] transition-all cursor-pointer overflow-hidden"
-            title="View Red & Blue Tee Poster"
           >
             <img
               src={MERCH_ASSETS.posterGrid}
@@ -1244,18 +1388,20 @@ export function MerchSection() {
               className="w-full h-full object-cover rounded-[2px]"
               draggable={false}
             />
-          </button>
+          </WallHangingFrame>
 
-          <button
-            type="button"
+          <WallHangingFrame
+            left={L.tableCenterX + 10}
+            top={186}
+            width={124}
+            height={150}
+            borderColor="#334155"
+            title="Watch Promo Showcase"
             onClick={() => {
               playSfx("blip");
               setPosterItem("reel");
               setActiveModal("poster");
             }}
-            style={{ left: L.tableCenterX + 10 }}
-            className="absolute top-[174px] w-[124px] h-[154px] z-[11] rounded-md bg-[#0f172a] border-[4px] border-[#1e293b] p-0.5 shadow-[5px_8px_10px_rgba(15,23,42,0.3)] hover:-translate-y-1.5 hover:scale-[1.03] transition-all cursor-pointer overflow-hidden"
-            title="Watch Promo Showcase"
           >
             <video
               src={MERCH_ASSETS.promoCoupleVideo}
@@ -1265,7 +1411,7 @@ export function MerchSection() {
               playsInline
               className="w-full h-full object-cover rounded-[2px]"
             />
-          </button>
+          </WallHangingFrame>
 
           {/* ================= 4. CORNER POTTED PLANTS ================= */}
           <div
@@ -1290,39 +1436,58 @@ export function MerchSection() {
             <PottedPlantSmall />
           </div>
 
-          {/* ================= 5. NPC CUSTOMER IN LEFT CORNER WITH DIALOGUES ================= */}
-          <div
-            onClick={cycleCustomerDialogue}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") cycleCustomerDialogue();
-            }}
-            style={{ left: L.customerX }}
-            className="absolute top-[492px] z-[21] cursor-pointer group"
-            role="button"
-            tabIndex={0}
-            aria-label="Talk to merch shop customer"
-          >
-            {/* Ground shadow */}
-            <div className="absolute bottom-[-3px] left-2 right-2 h-3 rounded-full bg-[#261a0e]/28 blur-[2px]" />
+          {/* ================= 5. MULTIPLE NPCs (ALL OTHER AVATARS!) ================= */}
+          {npcList.map((npc) => {
+            const isSpeaking = activeNpcSpeech?.npcId === npc.id;
+            const bubbleMsg = isSpeaking
+              ? NPC_DIALOGUES[activeNpcSpeech.msgIdx]
+              : "";
+            return (
+              <div
+                key={npc.id}
+                onClick={() => talkToNpc(npc.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") talkToNpc(npc.id);
+                }}
+                style={{
+                  left: npc.x,
+                  top: npc.y,
+                  transform: "translate(-50%, -95%)",
+                  zIndex: Math.round(npc.y / 10),
+                }}
+                className="absolute cursor-pointer group"
+                role="button"
+                tabIndex={0}
+                aria-label={`Talk to ${npc.name}`}
+              >
+                {/* Ground shadow */}
+                <div className="w-[46px] h-[10px] rounded-full bg-[#1e293b]/25 mx-auto absolute bottom-[-3px] left-1/2 -translate-x-1/2 blur-[1px]" />
 
-            {/* Dialogue bubble (shown when player approaches or clicks!) */}
-            {showCustomerBubble && (
-              <div className="absolute left-0 bottom-[106px] w-[204px] rounded-2xl bg-[#fffef8] border-[3px] border-[#0f172a] px-3 py-2.5 shadow-[4px_5px_0_rgba(15,23,42,0.22)] z-30">
-                <p className="font-sans font-bold text-[12px] leading-snug text-[#0f172a] text-center">
-                  {CUSTOMER_DIALOGUES[customerLineIdx]}
-                </p>
-                <div className="mt-1 text-center font-sans font-extrabold text-[9.5px] text-[#0d9488] tracking-wider">
-                  TAP / E FOR MORE ({customerLineIdx + 1}/
-                  {CUSTOMER_DIALOGUES.length})
+                {/* Random dialogue bubble */}
+                {isSpeaking && (
+                  <div className="absolute left-1/2 -translate-x-1/2 bottom-[82px] w-[204px] rounded-2xl bg-[#fffef8] border-[3px] border-[#0f172a] px-3 py-2 shadow-[4px_5px_0_rgba(15,23,42,0.22)] z-40">
+                    <p className="font-sans font-bold text-[12px] leading-snug text-[#0f172a] text-center">
+                      {bubbleMsg}
+                    </p>
+                    <div className="mt-1 text-center font-sans font-extrabold text-[9.5px] text-[#0d9488] tracking-wider">
+                      {npc.name}
+                    </div>
+                    <div className="absolute -bottom-[9px] left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-[#fffef8] border-r-[3px] border-b-[3px] border-[#0f172a] rotate-45" />
+                  </div>
+                )}
+
+                <div className="group-hover:-translate-y-0.5 transition-transform">
+                  <PixelAvatar
+                    avatarId={npc.avatarId}
+                    state="idle"
+                    size={72}
+                    facing={npc.facing}
+                    reducedMotion={playerState.reducedMotion}
+                  />
                 </div>
-                <div className="absolute -bottom-[10px] left-[28px] w-4 h-4 bg-[#fffef8] border-r-[3px] border-b-[3px] border-[#0f172a] rotate-45" />
               </div>
-            )}
-
-            <div className="group-hover:-translate-y-0.5 transition-transform">
-              <CustomerNpcSprite talking={showCustomerBubble} />
-            </div>
-          </div>
+            );
+          })}
 
           {/* ================= 6. RED & BLUE SIGN CARDS (DIRECT BUY -> GOOGLE FORM) ================= */}
           <div
@@ -1409,7 +1574,11 @@ export function MerchSection() {
               setActiveModal("info");
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") triggerInteraction("red");
+              if (e.key === "Enter" || e.key === " ") {
+                playSfx("blip");
+                setSelectedColor("red");
+                setActiveModal("info");
+              }
             }}
           />
           <StockedClothesRack
@@ -1423,7 +1592,11 @@ export function MerchSection() {
               setActiveModal("info");
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") triggerInteraction("blue");
+              if (e.key === "Enter" || e.key === " ") {
+                playSfx("blip");
+                setSelectedColor("blue");
+                setActiveModal("info");
+              }
             }}
           />
 
@@ -1439,7 +1612,10 @@ export function MerchSection() {
             tabIndex={0}
             aria-label="Inspect Pricing, Size Chart and Pickup Info"
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") triggerInteraction("table");
+              if (e.key === "Enter" || e.key === " ") {
+                playSfx("blip");
+                setActiveModal("pricing");
+              }
             }}
           >
             <div
@@ -1522,8 +1698,10 @@ export function MerchSection() {
             tabIndex={0}
             aria-label="Merch Cashier Info and Pricing"
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ")
-                triggerInteraction("cashier");
+              if (e.key === "Enter" || e.key === " ") {
+                playSfx("blip");
+                setActiveModal("pricing");
+              }
             }}
           >
             <div
@@ -1548,7 +1726,7 @@ export function MerchSection() {
             </div>
 
             <div className="absolute right-[14px] top-[128px] group-hover:-translate-y-1 transition-transform">
-              <CashierNpcSprite happy={nearHotspot?.id === "cashier"} />
+              <CashierNpcSprite happy={nearHotspot?.kind === "cashier"} />
             </div>
 
             <div className="absolute left-[40px] top-[178px] z-20 pointer-events-none">
@@ -1616,14 +1794,14 @@ export function MerchSection() {
             />
           ))}
 
-          {/* ================= 11. PLAYER'S OWN ARCADEVERSE AVATAR ================= */}
+          {/* ================= 11. PLAYER'S OWN AVATAR + [E] PROMPT AT BOTTOM NEAR LEGS ================= */}
           <div
             className="absolute pointer-events-none"
             style={{
               left: playerPos.x,
               top: playerPos.y,
               transform: "translate(-50%, -95%)",
-              zIndex: Math.round(playerPos.y / 10),
+              zIndex: Math.round(playerPos.y / 10) + 1,
             }}
           >
             <div className="flex flex-col items-center mb-0.5">
@@ -1650,20 +1828,15 @@ export function MerchSection() {
             />
           </div>
 
-          {/* ================= 12. COMPACT [E] INTERACT KEYCAP NEAR SHELVES / NPC ================= */}
-          {nearHotspot && !activeModal && nearHotspot.id !== "customer" && (
+          {/* [E] + Function Badge anchored cleanly right under the player's legs! */}
+          {nearHotspot && !activeModal && (
             <button
               type="button"
-              onClick={() => triggerInteraction(nearHotspot.id)}
-              className="absolute z-[38] prompt-bounce inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0f172a] text-white border-2 border-white shadow-[0_4px_0_rgba(0,0,0,0.4)] font-sans font-black text-[11px] tracking-wider whitespace-nowrap cursor-pointer"
+              onClick={() => triggerInteraction(nearHotspot)}
+              className="absolute z-[95] prompt-bounce inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0f172a] text-white border-2 border-white shadow-[0_4px_0_rgba(0,0,0,0.4)] font-sans font-black text-[11px] tracking-wider whitespace-nowrap cursor-pointer"
               style={{
-                left: nearHotspot.x,
-                top:
-                  nearHotspot.id === "table"
-                    ? nearHotspot.y - 266
-                    : nearHotspot.id === "poster"
-                    ? nearHotspot.y - 170
-                    : nearHotspot.y - 126,
+                left: playerPos.x,
+                top: Math.min(WORLD_H - 36, playerPos.y + 8),
               }}
             >
               <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-[#fde047] text-[#0f172a] font-black text-[11px] leading-none">
@@ -1674,7 +1847,7 @@ export function MerchSection() {
           )}
         </div>
 
-        {/* Mobile Touch D-Pad (swipe left/right also works anywhere on stage!) */}
+        {/* Mobile Touch D-Pad (swipe left/right also works!) */}
         <div className="md:hidden fixed left-3 bottom-4 z-30 grid grid-cols-3 gap-1 opacity-90">
           <span />
           <button
@@ -1724,7 +1897,7 @@ export function MerchSection() {
         {nearHotspot && !activeModal && (
           <button
             type="button"
-            onClick={() => triggerInteraction(nearHotspot.id)}
+            onClick={() => triggerInteraction(nearHotspot)}
             className="md:hidden fixed right-3 bottom-4 z-30 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#0f172a] text-white border-2 border-white shadow-[3px_3px_0_rgba(0,0,0,0.4)] font-sans font-black text-xs tracking-wider"
           >
             <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-[#fde047] text-[#0f172a] font-black text-[11px]">

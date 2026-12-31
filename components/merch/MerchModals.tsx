@@ -52,6 +52,7 @@ export function MerchModals({
   posterItem,
 }: MerchModalsProps) {
   const [viewSide, setViewSide] = useState<"front" | "back">("front");
+  const [previewName, setPreviewName] = useState("");
   const [showSizeChart, setShowSizeChart] = useState(false);
 
   useEffect(() => {
@@ -202,6 +203,38 @@ export function MerchModals({
                     className="relative w-[86%] h-[86%] object-contain drop-shadow-[0_12px_18px_rgba(15,23,42,0.28)]"
                     draggable={false}
                   />
+                  {/* Informational Custom Name Preview Overlay (Back View) */}
+                  {viewSide === "back" && previewName.trim().length > 0 && (
+                    <div
+                      className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center pointer-events-none"
+                      style={{
+                        top: "79.5%",
+                        width: "49%",
+                        height: "11.5%",
+                        backgroundColor:
+                          selectedColor === "red" ? "#981920" : "#183d8a",
+                        backgroundImage:
+                          "linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(255,255,255,0.04) 55%, rgba(0,0,0,0.12) 100%)",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      <span
+                        className="font-sans font-black text-white uppercase tracking-wider text-center leading-none truncate px-1"
+                        style={{
+                          fontSize:
+                            previewName.trim().length > 10
+                              ? "clamp(10px, 2.5vw, 14px)"
+                              : previewName.trim().length > 7
+                              ? "clamp(11px, 3vw, 16px)"
+                              : "clamp(13px, 3.4vw, 19px)",
+                          textShadow:
+                            "-1.5px -1.5px 0 #111, 1.5px -1.5px 0 #111, -1.5px 1.5px 0 #111, 1.5px 1.5px 0 #111, 0 2.5px 0 #111",
+                        }}
+                      >
+                        {previewName.trim().toUpperCase()}
+                      </span>
+                    </div>
+                  )}
                   <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#0f172a] text-[#fde047] font-sans font-black text-[11px] tracking-widest border-2 border-white">
                     {viewSide.toUpperCase()}
                   </span>
@@ -243,6 +276,44 @@ export function MerchModals({
                   >
                     SEE {selectedColor === "red" ? "BLUE" : "RED"} TEE
                   </button>
+                </div>
+
+                {/* Informational Name Print Preview Input */}
+                <div className="w-full max-w-[330px] p-2.5 rounded-xl bg-white border-2 border-[#0f172a]">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <label
+                      htmlFor="tee-name-preview"
+                      className="font-sans font-black text-[10.5px] tracking-wider text-slate-700 uppercase"
+                    >
+                      Preview Your Name on Back
+                    </label>
+                    <span className="font-sans font-bold text-[10px] text-[#b45309]">
+                      +₹{NAME_PRINT_EXTRA_FEE} optional
+                    </span>
+                  </div>
+                  <div className="flex gap-1.5">
+                    <input
+                      id="tee-name-preview"
+                      type="text"
+                      maxLength={14}
+                      value={previewName}
+                      onChange={(e) => {
+                        setPreviewName(e.target.value);
+                        if (e.target.value.trim()) setViewSide("back");
+                      }}
+                      placeholder="Type name to preview..."
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#fffdf5] border-2 border-slate-300 focus:border-[#2563eb] font-sans font-black text-xs text-[#0f172a] uppercase tracking-wider focus:outline-none"
+                    />
+                    {previewName && (
+                      <button
+                        type="button"
+                        onClick={() => setPreviewName("")}
+                        className="px-2 rounded-lg bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 font-sans font-bold text-[10px] text-slate-600 cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -327,26 +398,40 @@ export function MerchModals({
                       )}
                     </span>
                   </div>
-                  <div className="flex justify-between gap-2 border-t border-dashed border-slate-200 pt-1.5">
-                    <span className="font-bold text-slate-600">Sizes</span>
-                    <span className="font-black text-[#0f172a]">
-                      S – XXL (XXL +₹{XXL_EXTRA_FEE})
-                    </span>
+                  <div className="border-t border-dashed border-slate-200 pt-2">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="font-bold text-slate-600">
+                        Available Sizes
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playSfx("blip");
+                          setShowSizeChart((v) => !v);
+                        }}
+                        className="inline-flex items-center gap-1 font-sans font-extrabold text-[11px] text-[#2563eb] hover:underline cursor-pointer"
+                      >
+                        <Ruler className="w-3 h-3" />
+                        {showSizeChart ? "Hide Chart" : "Size Chart"}
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {OVERSIZED_SIZE_CHART.map((spec) => (
+                        <span
+                          key={spec.size}
+                          className="px-2 py-1 rounded-md bg-[#f8fafc] border border-slate-300 font-sans font-black text-[11px] text-[#0f172a]"
+                        >
+                          {spec.size} ({spec.chest}&quot;)
+                          {spec.extraFee > 0 ? (
+                            <span className="ml-1 text-[#b45309]">
+                              +₹{spec.extraFee}
+                            </span>
+                          ) : null}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
-
-                {/* Toggleable Size Chart */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    playSfx("blip");
-                    setShowSizeChart((v) => !v);
-                  }}
-                  className="inline-flex items-center gap-1.5 font-sans font-extrabold text-xs text-[#2563eb] hover:underline cursor-pointer"
-                >
-                  <Ruler className="w-3.5 h-3.5" />
-                  {showSizeChart ? "Hide Size Chart" : "View Oversized Size Chart"}
-                </button>
 
                 {showSizeChart && (
                   <div className="rounded-lg overflow-hidden border-2 border-[#0f172a] bg-white">

@@ -246,21 +246,46 @@ export function CashRegisterSprite() {
   );
 }
 
-/** Wooden shirt hanger used above real shirt cutouts */
+/** Wooden shirt hanger designed so the chrome hook literally wraps OVER the rack rail */
 export function WoodenHanger() {
   return (
     <svg
-      viewBox="0 0 56 20"
-      className="w-12 h-4 block mx-auto -mb-3.5 relative z-10 pointer-events-none"
-      shapeRendering="crispEdges"
+      viewBox="0 0 80 30"
+      className="w-[74px] h-[28px] block mx-auto relative z-20 pointer-events-none"
       aria-hidden="true"
     >
-      {/* Chrome hook */}
-      <rect x="26" y="0" width="4" height="2" fill="#475569" />
-      <rect x="29" y="2" width="2" height="3" fill="#475569" />
-      <rect x="27" y="4" width="2" height="4" fill="#64748b" />
-      {/* Wooden shoulders */}
-      <polygon points="28,7 54,17 50,19 28,11 6,19 2,17" fill="#9a5b25" stroke="#3b2312" strokeWidth="1.5" />
+      {/* Curved brushed chrome hook wrapping over top bar */}
+      <path
+        d="M 40 16 L 40 11 C 40 7 46 6 46 2.5 C 46 0.8 43.5 0.5 40 0.5 C 36.2 0.5 34.5 2.4 34.5 4.8"
+        fill="none"
+        stroke="#1e293b"
+        strokeWidth="4.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 40 16 L 40 11 C 40 7 46 6 46 2.5 C 46 0.8 43.5 0.5 40 0.5 C 36.2 0.5 34.5 2.4 34.5 4.8"
+        fill="none"
+        stroke="#cbd5e1"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      {/* Brass collar mount */}
+      <rect x="37.5" y="13" width="5" height="3.5" rx="1" fill="#b45309" stroke="#2c1f16" strokeWidth="1.2" />
+      {/* Sculpted wooden shoulders sloping into tee collar */}
+      <path
+        d="M 40 15.5 L 74 26.5 C 76 27.2 75 29.5 72 29.2 L 40 21.5 L 8 29.2 C 5 29.5 4 27.2 6 26.5 Z"
+        fill="#b26a2c"
+        stroke="#2c1f16"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      {/* Warm wood top highlight */}
+      <path
+        d="M 40 17.5 L 66 25.5"
+        stroke="#e6a96b"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

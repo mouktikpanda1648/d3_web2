@@ -56,9 +56,21 @@ export const MERCH_ASSETS = {
   promoCoupleVideo: "/assets/Merch/Sale couple T-shirt promo.mp4",
 } as const;
 
-export const CUSTOMER_DIALOGUES = [
+export const NPC_DIALOGUES = [
+  // Developer humor (requested by senior!)
   "I heard the developer works here for free.",
   "Apparently, the project was supposed to be small.",
   "Bro deserves a salary, not another task.",
   "Don't report bugs. He's already suffering.",
+  // Fun merch comments
+  "That 240 GSM oversized cotton feels insanely heavy and clean!",
+  "Getting my name printed on the back for ₹20 extra — no brainer.",
+  "Red or Blue? Honestly the combo deal is the easiest W here.",
+  "The back Rainbow Road artwork is actually crazy good up close.",
+  "Check the oversized size chart — chest runs nice and roomy!",
+  "External buyers pick up at IIIT BBSR during 5–7 Feb. Don't forget!",
+  "Lowkey wearing this straight to Craft N Code.",
+  "Wait till you see how soft the collar ribbing is on these tees.",
+  "Both colours match literally any cargo or denim.",
+  "Pro tip: flip the tee in the preview to test how your name looks!",
 ] as const;
