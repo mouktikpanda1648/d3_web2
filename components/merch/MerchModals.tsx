@@ -154,8 +154,8 @@ export function MerchModals({
 
   // Exact sampled fabric hex & bounds strictly below checkered finish line (0% overlap with Pac-Man/ghosts!)
   const patchBg = selectedColor === "red" ? "#942029" : "#1A3A74";
-  const patchTop = selectedColor === "red" ? "84.4%" : "82.4%";
-  const patchHeight = selectedColor === "red" ? "7.8%" : "7.2%";
+  const patchTop = selectedColor === "red" ? "84.0%" : "82.0%";
+  const patchHeight = selectedColor === "red" ? "8.6%" : "8.0%";
   const cleanPreviewText = previewName.trim().toUpperCase();
   const posterMeta = getPosterMeta(posterItem, isOfferActive);
 
@@ -260,43 +260,45 @@ export function MerchModals({
                       }}
                     />
                   </div>
-                  <div className="relative w-[86%] h-[86%] flex items-center justify-center">
-                    <img
-                      src={imgSrc}
-                      alt={`D3 Fest ${selectedColor.toUpperCase()} Tee ${viewSide}`}
-                      className="w-full h-full object-contain drop-shadow-[0_12px_18px_rgba(15,23,42,0.28)]"
-                      draggable={false}
-                    />
-                    {/* Exact cover over baked-in "YOUR NAME" only (checkered line, Pac-Man & ghosts 100% untouched!) */}
-                    {viewSide === "back" && cleanPreviewText.length > 0 && (
-                      <div
-                        className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center pointer-events-none"
-                        style={{
-                          top: patchTop,
-                          width: "44%",
-                          height: patchHeight,
-                          backgroundColor: patchBg,
-                          boxShadow: `0 0 3px 1.5px ${patchBg}`,
-                          borderRadius: "4px",
-                        }}
-                      >
-                        <span
-                          className="font-sans font-black text-white uppercase tracking-wider text-center leading-none truncate px-1"
+                  <div className="relative flex items-center justify-center w-[86%] h-[86%]">
+                    <div className="relative inline-block max-w-full max-h-full">
+                      <img
+                        src={imgSrc}
+                        alt={`D3 Fest ${selectedColor.toUpperCase()} Tee ${viewSide}`}
+                        className="block w-full h-auto max-h-full object-contain drop-shadow-[0_12px_18px_rgba(15,23,42,0.28)]"
+                        draggable={false}
+                      />
+                      {/* Exact 1:1 cover over baked-in "YOUR NAME" only (checkered line, Pac-Man & ghosts 100% untouched!) */}
+                      {viewSide === "back" && cleanPreviewText.length > 0 && (
+                        <div
+                          className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center pointer-events-none"
                           style={{
-                            fontSize:
-                              cleanPreviewText.length > 10
-                                ? "clamp(10px, 2.5vw, 13.5px)"
-                                : cleanPreviewText.length > 7
-                                ? "clamp(11px, 3vw, 16px)"
-                                : "clamp(13px, 3.4vw, 19px)",
-                            textShadow:
-                              "-1.5px -1.5px 0 #111, 1.5px -1.5px 0 #111, -1.5px 1.5px 0 #111, 1.5px 1.5px 0 #111, 0 2.5px 0 #111",
+                            top: patchTop,
+                            width: "44%",
+                            height: patchHeight,
+                            backgroundColor: patchBg,
+                            boxShadow: `0 0 3px 1.5px ${patchBg}`,
+                            borderRadius: "4px",
                           }}
                         >
-                          {cleanPreviewText}
-                        </span>
-                      </div>
-                    )}
+                          <span
+                            className="font-sans font-black text-white uppercase tracking-wider text-center leading-none truncate px-1"
+                            style={{
+                              fontSize:
+                                cleanPreviewText.length > 10
+                                  ? "clamp(10px, 2.5vw, 13.5px)"
+                                  : cleanPreviewText.length > 7
+                                  ? "clamp(11px, 3vw, 16px)"
+                                  : "clamp(13px, 3.4vw, 19px)",
+                              textShadow:
+                                "-1.5px -1.5px 0 #111, 1.5px -1.5px 0 #111, -1.5px 1.5px 0 #111, 1.5px 1.5px 0 #111, 0 2.5px 0 #111",
+                            }}
+                          >
+                            {cleanPreviewText}
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md bg-[#0f172a] text-[#fde047] font-sans font-black text-[10.5px] tracking-widest border-2 border-white">
                     {viewSide.toUpperCase()}
