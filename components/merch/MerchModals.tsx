@@ -152,8 +152,10 @@ export function MerchModals({
     },
   ];
 
-  // Fabric patch masking 100% of baked-in "YOUR NAME" (measured: red top=73.9% h=16.2%, blue top=74.1% h=13.2%)
-  const patchBg = selectedColor === "red" ? "#991b22" : "#183e8c";
+  // Exact sampled fabric hex & bounds strictly below checkered finish line (0% overlap with Pac-Man/ghosts!)
+  const patchBg = selectedColor === "red" ? "#942029" : "#1A3A74";
+  const patchTop = selectedColor === "red" ? "84.4%" : "82.4%";
+  const patchHeight = selectedColor === "red" ? "7.8%" : "7.2%";
   const cleanPreviewText = previewName.trim().toUpperCase();
   const posterMeta = getPosterMeta(posterItem, isOfferActive);
 
@@ -265,19 +267,17 @@ export function MerchModals({
                       className="w-full h-full object-contain drop-shadow-[0_12px_18px_rgba(15,23,42,0.28)]"
                       draggable={false}
                     />
-                    {/* Covers baked-in "YOUR NAME" cleanly only while typing a preview name */}
+                    {/* Exact cover over baked-in "YOUR NAME" only (checkered line, Pac-Man & ghosts 100% untouched!) */}
                     {viewSide === "back" && cleanPreviewText.length > 0 && (
                       <div
                         className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center pointer-events-none"
                         style={{
-                          top: "71.8%",
-                          width: "52%",
-                          height: "19.5%",
+                          top: patchTop,
+                          width: "44%",
+                          height: patchHeight,
                           backgroundColor: patchBg,
-                          backgroundImage:
-                            "linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(255,255,255,0.05) 45%, rgba(0,0,0,0.12) 100%)",
-                          boxShadow: `0 0 8px 3px ${patchBg}`,
-                          borderRadius: "6px",
+                          boxShadow: `0 0 3px 1.5px ${patchBg}`,
+                          borderRadius: "4px",
                         }}
                       >
                         <span

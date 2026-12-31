@@ -276,8 +276,8 @@ function StockedClothesRack({
         {/* Rear chrome rail */}
         <div className="absolute inset-x-0 top-[10px] h-[8px] bg-gradient-to-b from-[#f1f5f9] via-[#94a3b8] to-[#475569] border-2 border-[#1e293b] rounded-full shadow-sm z-[2]" />
 
-        {/* Real overlapping back tees with miniature hangers tucked BEHIND each collar */}
-        <div className="absolute left-[10px] right-[10px] top-[2px] h-[126px] overflow-hidden z-[3]">
+        {/* Real overlapping back tees with hooks seated squarely ON the rear chrome rail */}
+        <div className="absolute left-[10px] right-[10px] top-[10px] h-[126px] overflow-hidden z-[3]">
           <div className="relative flex items-start justify-between px-1">
             {Array.from({ length: 8 }).map((_, idx) => (
               <div
@@ -316,8 +316,8 @@ function StockedClothesRack({
         {/* Front top horizontal rail */}
         <div className="absolute inset-x-[4px] top-[6px] h-[9px] bg-gradient-to-b from-[#ffffff] via-[#94a3b8] to-[#475569] border-2 border-[#0f172a] rounded-full shadow-sm z-[5]" />
 
-        {/* Real overlapping middle shirts on the front bar (NO flat striped wall!) */}
-        <div className="absolute left-[14px] right-[14px] top-[-4px] h-[142px] overflow-hidden pointer-events-none z-[6]">
+        {/* Real overlapping middle shirts seated squarely ON the front chrome rail */}
+        <div className="absolute left-[14px] right-[14px] top-[5px] h-[142px] overflow-hidden pointer-events-none z-[6]">
           <div className="relative flex items-start justify-between px-1">
             {Array.from({ length: 7 }).map((_, idx) => (
               <div
@@ -340,28 +340,28 @@ function StockedClothesRack({
           </div>
         </div>
 
-        {/* Left Hero Hanging Tee: hook clasps the chrome rail, wooden shoulders sit BEHIND collar! */}
-        <div className="absolute left-[10px] top-[-4px] w-[132px] z-20 flex flex-col items-center transition-transform duration-200 origin-top group-hover:scale-[1.04]">
+        {/* Left Hero Hanging Tee: lowered slightly so hook clasps squarely ON the chrome rail! */}
+        <div className="absolute left-[10px] top-[5px] w-[132px] z-20 flex flex-col items-center transition-transform duration-200 origin-top group-hover:scale-[1.04]">
           <div className="relative z-0">
             <WoodenHanger />
           </div>
           <img
             src={frontSrc}
             alt={`D3 Fest ${color} Tee Front`}
-            className="w-[132px] h-[128px] object-contain -mt-[19px] relative z-10 drop-shadow-[0_10px_10px_rgba(15,23,42,0.4)]"
+            className="w-[132px] h-[128px] object-contain -mt-[16px] relative z-10 drop-shadow-[0_10px_10px_rgba(15,23,42,0.4)]"
             draggable={false}
           />
         </div>
 
-        {/* Right Hero Hanging Tee: hook clasps the chrome rail, wooden shoulders sit BEHIND collar! */}
-        <div className="absolute right-[10px] top-[-4px] w-[132px] z-20 flex flex-col items-center transition-transform duration-200 origin-top group-hover:scale-[1.04]">
+        {/* Right Hero Hanging Tee: lowered slightly so hook clasps squarely ON the chrome rail! */}
+        <div className="absolute right-[10px] top-[5px] w-[132px] z-20 flex flex-col items-center transition-transform duration-200 origin-top group-hover:scale-[1.04]">
           <div className="relative z-0">
             <WoodenHanger />
           </div>
           <img
             src={backSrc}
             alt={`D3 Fest ${color} Tee Back`}
-            className="w-[132px] h-[128px] object-contain -mt-[19px] relative z-10 drop-shadow-[0_10px_10px_rgba(15,23,42,0.4)]"
+            className="w-[132px] h-[128px] object-contain -mt-[16px] relative z-10 drop-shadow-[0_10px_10px_rgba(15,23,42,0.4)]"
             draggable={false}
           />
         </div>
