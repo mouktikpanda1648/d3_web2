@@ -34,6 +34,8 @@ export const MERCH_PRICES = {
 
 export const MERCH_ASSETS = {
   logo: "/assets/d3fest-logo.png",
+  logoD3: "/assets/Merch/sprites/d3-mark.png",
+  logoFest: "/assets/Merch/sprites/fest-mark.png",
   redFront: "/assets/Merch/sprites/red-front.png",
   redBack: "/assets/Merch/sprites/red-back.png",
   blueFront: "/assets/Merch/sprites/blue-front.png",

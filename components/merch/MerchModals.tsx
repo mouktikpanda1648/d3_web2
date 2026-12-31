@@ -152,6 +152,7 @@ interface MerchModalsProps {
   onRemoveFromBag: (uid: string) => void;
   onOpenModal: (m: ActiveModalType) => void;
   countdownText: string;
+  isOfferActive: boolean;
   playSfx: (
     t: "blip" | "coin" | "powerup" | "start" | "jump" | "laser" | "gameover"
   ) => void;
@@ -168,6 +169,7 @@ export function MerchModals({
   onRemoveFromBag,
   onOpenModal,
   countdownText,
+  isOfferActive,
   playSfx,
   posterItem,
 }: MerchModalsProps) {
@@ -294,7 +296,7 @@ export function MerchModals({
             </span>
             <h2 className="font-sans font-black text-sm sm:text-base tracking-wider text-white truncate drop-shadow-[0_2px_0_rgba(0,0,0,0.35)]">
               {activeModal === "inspector" && "CUSTOMIZE YOUR 240 GSM TEE"}
-              {activeModal === "deals" && "NEW YEAR DROP • DEALS & SIZE CHART"}
+              {activeModal === "deals" && "MERCH PRICING & SIZE CHART"}
               {activeModal === "poster" &&
                 (posterItem === "reel"
                   ? "D³ FEST PROMO SHOWCASE"
@@ -550,7 +552,7 @@ export function MerchModals({
                 <div className="p-3.5 rounded-xl bg-gradient-to-r from-[#fef9c3] via-[#fffbeb] to-[#fef9c3] border-[3px] border-[#0f172a] shadow-[4px_4px_0_rgba(15,23,42,0.18)] flex items-center justify-between gap-2">
                   <div>
                     <div className="font-sans font-extrabold text-[11px] tracking-wider text-slate-600 uppercase">
-                      New Year Offer Price
+                      {isOfferActive ? "New Year Offer Price" : "Official Price"}
                     </div>
                     <div className="flex items-center gap-1.5 mt-0.5">
                       <PixelCoinIcon className="w-6 h-6" />
@@ -564,17 +566,19 @@ export function MerchModals({
                       </div>
                     )}
                   </div>
-                  <div className="px-2.5 py-1.5 rounded-lg bg-[#0f172a] text-right">
-                    <div className="font-sans font-bold text-[10px] text-slate-300 uppercase">
-                      Offer Valid Till
+                  {isOfferActive && (
+                    <div className="px-2.5 py-1.5 rounded-lg bg-[#0f172a] text-right">
+                      <div className="font-sans font-bold text-[10px] text-slate-300 uppercase">
+                        Offer Valid Till
+                      </div>
+                      <div className="font-sans font-black text-xs text-[#fde047]">
+                        1 Jan 2027
+                      </div>
+                      <div className="font-sans text-[10px] text-white">
+                        11:59 PM IST
+                      </div>
                     </div>
-                    <div className="font-sans font-black text-xs text-[#fde047]">
-                      1 Jan 2027
-                    </div>
-                    <div className="font-sans text-[10px] text-white">
-                      11:59 PM IST
-                    </div>
-                  </div>
+                  )}
                 </div>
 
                 {/* Action Buttons */}
@@ -645,16 +649,18 @@ export function MerchModals({
           {/* ================= DEALS, SIZE CHART & PICKUP ================= */}
           {activeModal === "deals" && (
             <div className="space-y-4">
-              {/* Countdown Strip */}
-              <div className="p-3.5 rounded-xl bg-[#fef3c7] border-[3px] border-[#d97706] flex flex-wrap items-center justify-between gap-2 shadow-[4px_4px_0_rgba(217,119,6,0.2)]">
-                <div className="flex items-center gap-2 font-sans font-black text-xs sm:text-sm text-[#92400e]">
-                  <Clock className="w-4 h-4 shrink-0" />
-                  <span>New Year Offer valid till 1 Jan 2027, 11:59 PM IST</span>
+              {/* Countdown Strip (automatically hidden after 1 Jan 2027) */}
+              {isOfferActive && (
+                <div className="p-3.5 rounded-xl bg-[#fef3c7] border-[3px] border-[#d97706] flex flex-wrap items-center justify-between gap-2 shadow-[4px_4px_0_rgba(217,119,6,0.2)]">
+                  <div className="flex items-center gap-2 font-sans font-black text-xs sm:text-sm text-[#92400e]">
+                    <Clock className="w-4 h-4 shrink-0" />
+                    <span>New Year Offer valid till 1 Jan 2027, 11:59 PM IST</span>
+                  </div>
+                  <span className="px-3 py-1 rounded-lg bg-[#0f172a] text-[#fde047] font-sans font-black text-xs tracking-wider">
+                    {countdownText}
+                  </span>
                 </div>
-                <span className="px-3 py-1 rounded-lg bg-[#0f172a] text-[#fde047] font-sans font-black text-xs tracking-wider">
-                  {countdownText}
-                </span>
-              </div>
+              )}
 
               {/* Exact Price Table (NO original price / NO discount %) */}
               <div>
@@ -833,9 +839,9 @@ export function MerchModals({
                 )}
               </div>
               <div className="w-full flex flex-wrap items-center justify-between gap-2">
-                <span className="font-sans text-xs font-bold text-slate-600">
-                  240 GSM oversized cotton • Red &amp; Blue editions
-                </span>
+                  <p className="font-sans text-xs font-bold text-slate-600">
+                    Oversized cotton tees • Red &amp; Blue editions
+                  </p>
                 <button
                   type="button"
                   onClick={() => {

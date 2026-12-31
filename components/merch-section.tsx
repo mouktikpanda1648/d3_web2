@@ -202,7 +202,7 @@ function StockedClothesRack({
         style={{ background: color === "red" ? "#dc2626" : "#2563eb" }}
       />
 
-      {/* ---- REAR WIDE DOUBLE RACK (Packed tightly with 10 tees!) ---- */}
+      {/* ---- REAR WIDE DOUBLE RACK (Packed strictly inside chrome rail — zero overflow!) ---- */}
       <div
         className="absolute top-0 w-[332px] h-[176px] pointer-events-none"
         style={{ left: isLeft ? 16 : 4 }}
@@ -210,35 +210,37 @@ function StockedClothesRack({
         <div className="absolute inset-x-0 top-[8px] h-[8px] bg-gradient-to-b from-[#f1f5f9] via-[#94a3b8] to-[#475569] border-2 border-[#1e293b] rounded-full shadow-sm" />
         <div className="absolute left-[6px] top-[10px] bottom-0 w-[6px] bg-gradient-to-r from-[#cbd5e1] to-[#64748b] border border-[#1e293b]" />
         <div className="absolute right-[6px] top-[10px] bottom-0 w-[6px] bg-gradient-to-r from-[#cbd5e1] to-[#64748b] border border-[#1e293b]" />
-        <div
-          className="absolute left-[18px] right-[18px] top-[24px] h-[106px] rounded-sm border border-[#1e293b]/50"
-          style={{
-            background: `repeating-linear-gradient(90deg, ${deepBg} 0px, ${deepBg} 12px, ${midBg} 12px, ${midBg} 28px)`,
-          }}
-        />
-        <div className="absolute inset-x-[4px] top-[10px] flex items-start justify-between">
-          {Array.from({ length: 10 }).map((_, idx) => (
-            <div
-              key={`${color}-rear-${idx}`}
-              className="relative w-[84px] shrink-0 -mr-[54px]"
-              style={{ zIndex: idx }}
-            >
-              <div className="w-5 h-2 mx-auto bg-[#9a5b25] border border-[#2c1f16] rounded-t-sm -mb-1.5" />
-              <img
-                src={idx % 2 === 0 ? backSrc : frontSrc}
-                alt=""
-                className="w-[84px] h-[84px] object-contain"
-                style={{
-                  filter: `brightness(${0.75 + (idx % 3) * 0.08})`,
-                }}
-                draggable={false}
-              />
-            </div>
-          ))}
+        <div className="absolute left-[10px] right-[10px] top-[10px] h-[126px] overflow-hidden">
+          <div
+            className="absolute inset-x-[4px] top-[14px] h-[104px] rounded-sm border border-[#1e293b]/50"
+            style={{
+              background: `repeating-linear-gradient(90deg, ${deepBg} 0px, ${deepBg} 12px, ${midBg} 12px, ${midBg} 28px)`,
+            }}
+          />
+          <div className="relative flex items-start justify-between px-0.5">
+            {Array.from({ length: 10 }).map((_, idx) => (
+              <div
+                key={`${color}-rear-${idx}`}
+                className="relative w-[78px] shrink-0 -mr-[52px]"
+                style={{ zIndex: idx }}
+              >
+                <div className="w-5 h-2 mx-auto bg-[#9a5b25] border border-[#2c1f16] rounded-t-sm -mb-1.5" />
+                <img
+                  src={idx % 2 === 0 ? backSrc : frontSrc}
+                  alt=""
+                  className="w-[78px] h-[80px] object-contain"
+                  style={{
+                    filter: `brightness(${0.75 + (idx % 3) * 0.08})`,
+                  }}
+                  draggable={false}
+                />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* ---- FRONT CHROME ROLLING RACK ---- */}
+      {/* ---- FRONT CHROME ROLLING RACK (All hanging shirts strictly contained inside frame!) ---- */}
       <div
         className="absolute top-[52px] w-[328px] h-[206px]"
         style={{ left: isLeft ? 4 : 20 }}
@@ -254,54 +256,54 @@ function StockedClothesRack({
         <div className="absolute inset-x-[10px] bottom-[22px] h-[6px] bg-gradient-to-b from-[#e2e8f0] to-[#94a3b8] border border-[#1e293b]" />
         <div className="absolute inset-x-[4px] top-0 h-[10px] bg-gradient-to-b from-[#ffffff] via-[#94a3b8] to-[#475569] border-2 border-[#0f172a] rounded-full shadow-sm" />
 
-        {/* Dense depth stack behind hero shirts */}
-        <div
-          className="absolute left-[24px] right-[24px] top-[14px] h-[124px] rounded-sm pointer-events-none opacity-95"
-          style={{
-            background: `repeating-linear-gradient(90deg, ${deepBg} 0px, ${deepBg} 9px, ${midBg} 9px, ${midBg} 21px)`,
-            borderLeft: "2px solid rgba(15,23,42,0.38)",
-            borderRight: "2px solid rgba(15,23,42,0.38)",
-          }}
-        />
-        <div className="absolute inset-x-[24px] top-[2px] flex items-start pointer-events-none">
-          {Array.from({ length: 9 }).map((_, idx) => (
-            <div
-              key={`${color}-mid-${idx}`}
-              className="relative w-[108px] shrink-0 -mr-[82px]"
-              style={{ zIndex: idx + 1 }}
-            >
-              <div className="w-4 h-2 mx-auto bg-[#8c5220] border border-[#2c1f16] -mb-2" />
-              <img
-                src={idx % 2 === 0 ? frontSrc : backSrc}
-                alt=""
-                className="w-[108px] h-[104px] object-contain"
-                style={{
-                  filter: `brightness(${0.74 + (idx % 2) * 0.14})`,
-                }}
-                draggable={false}
-              />
-            </div>
-          ))}
+        {/* Dense depth stack clipped cleanly inside the rack legs */}
+        <div className="absolute left-[16px] right-[16px] top-[2px] h-[142px] overflow-hidden pointer-events-none">
+          <div
+            className="absolute inset-x-0 top-[12px] h-[120px] rounded-sm opacity-95"
+            style={{
+              background: `repeating-linear-gradient(90deg, ${deepBg} 0px, ${deepBg} 9px, ${midBg} 9px, ${midBg} 21px)`,
+            }}
+          />
+          <div className="relative flex items-start">
+            {Array.from({ length: 10 }).map((_, idx) => (
+              <div
+                key={`${color}-mid-${idx}`}
+                className="relative w-[92px] shrink-0 -mr-[68px]"
+                style={{ zIndex: idx + 1 }}
+              >
+                <div className="w-4 h-2 mx-auto bg-[#8c5220] border border-[#2c1f16] -mb-2" />
+                <img
+                  src={idx % 2 === 0 ? frontSrc : backSrc}
+                  alt=""
+                  className="w-[92px] h-[94px] object-contain"
+                  style={{
+                    filter: `brightness(${0.74 + (idx % 2) * 0.14})`,
+                  }}
+                  draggable={false}
+                />
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Left Hero Hanging Tee: FRONT */}
-        <div className="absolute left-[-6px] top-[-6px] w-[156px] z-20 transition-transform duration-200 group-hover:scale-[1.04]">
+        <div className="absolute left-[12px] top-[-6px] w-[148px] z-20 transition-transform duration-200 group-hover:scale-[1.04]">
           <WoodenHanger />
           <img
             src={frontSrc}
             alt={`D3 Fest ${color} Tee Front`}
-            className="w-[156px] h-[150px] object-contain drop-shadow-[0_8px_8px_rgba(15,23,42,0.34)]"
+            className="w-[148px] h-[144px] object-contain drop-shadow-[0_8px_8px_rgba(15,23,42,0.34)]"
             draggable={false}
           />
         </div>
 
         {/* Right Hero Hanging Tee: BACK */}
-        <div className="absolute right-[-6px] top-[-6px] w-[156px] z-20 transition-transform duration-200 group-hover:scale-[1.04]">
+        <div className="absolute right-[12px] top-[-6px] w-[148px] z-20 transition-transform duration-200 group-hover:scale-[1.04]">
           <WoodenHanger />
           <img
             src={backSrc}
             alt={`D3 Fest ${color} Tee Back`}
-            className="w-[156px] h-[150px] object-contain drop-shadow-[0_8px_8px_rgba(15,23,42,0.34)]"
+            className="w-[148px] h-[144px] object-contain drop-shadow-[0_8px_8px_rgba(15,23,42,0.34)]"
             draggable={false}
           />
         </div>
@@ -333,11 +335,15 @@ export function MerchSection() {
     };
   }, []);
 
-  const isCompactPan = viewSize.w < 960;
+  const isCompactPan =
+    viewSize.w < 1080 || (viewSize.w / Math.max(1, viewSize.h)) < 1.38;
   const stageScale = isCompactPan
     ? Math.max(
-        Math.min(viewSize.w / MIN_WORLD_W, viewSize.h / WORLD_H),
-        Math.min(viewSize.h / WORLD_H, 0.78)
+        0.54,
+        Math.min(
+          viewSize.h / WORLD_H,
+          viewSize.w < 540 ? 0.72 : 0.88
+        )
       )
     : viewSize.h / WORLD_H;
 
@@ -402,6 +408,7 @@ export function MerchSection() {
   const targetPosRef = useRef<{ x: number; y: number } | null>(null);
   const keysRef = useRef<Record<string, boolean>>({});
   const touchDirRef = useRef({ dx: 0, dy: 0 });
+  const swipeOriginRef = useRef<{ x: number; y: number } | null>(null);
   const dustIdRef = useRef(1);
   const popupIdRef = useRef(1);
   const stepAccumRef = useRef(0);
@@ -412,7 +419,8 @@ export function MerchSection() {
   const [posterItem, setPosterItem] = useState<PosterModalItem>("group");
   const [bag, setBag] = useState<TeeBagItem[]>([]);
   const [nearHotspot, setNearHotspot] = useState<HotspotDef | null>(null);
-  const [countdownText, setCountdownText] = useState("...");
+  const [countdownText, setCountdownText] = useState("");
+  const [isOfferActive, setIsOfferActive] = useState(true);
   const [cashierFlash, setCashierFlash] = useState<string | null>(null);
   const [bulbPhase, setBulbPhase] = useState(0);
 
@@ -451,7 +459,11 @@ export function MerchSection() {
 
   useEffect(() => {
     const targetMs = new Date(OFFER_DEADLINE_ISO).getTime();
-    const tick = () => setCountdownText(formatCountdown(targetMs - Date.now()));
+    const tick = () => {
+      const remaining = targetMs - Date.now();
+      setIsOfferActive(remaining > 0);
+      setCountdownText(remaining > 0 ? formatCountdown(remaining) : "");
+    };
     tick();
     const t = window.setInterval(tick, 1000);
     return () => window.clearInterval(t);
@@ -686,9 +698,9 @@ export function MerchSection() {
     const uid = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     setBag((prev) => [...prev, { ...item, uid }]);
     setCashierFlash(
-      `Added ${
-        item.color === "both" ? "Both Tees" : `${item.color.toUpperCase()} Tee`
-      } (${item.size}) to your bag!`
+      `Awesome pick! ${
+        item.color === "both" ? "Both tees" : `${item.color.toUpperCase()} tee`
+      } (${item.size}) is waiting in your bag.`
     );
     window.setTimeout(() => setCashierFlash(null), 3200);
   };
@@ -712,25 +724,51 @@ export function MerchSection() {
       return bagSummary.totalTees > 0
         ? `${bagSummary.totalTees} tee${
             bagSummary.totalTees > 1 ? "s" : ""
-          } ready (₹${bagSummary.subtotal}). Tap me to checkout!`
-        : "Tap me for your bag & checkout info!";
+          } in your bag (₹${bagSummary.subtotal}). Ready when you are!`
+        : "Need sizing help or pickup info? I've got you covered!";
     }
     if (nearHotspot?.id === "red")
-      return "240 GSM Red Tee! Tap to flip & preview your name!";
+      return "Love the Red one? Tap to flip it & try your name on the back!";
     if (nearHotspot?.id === "blue")
-      return "240 GSM Blue Tee! Tap to flip & preview your name!";
+      return "That Blue hits different! Tap to check out the back artwork!";
     if (nearHotspot?.id === "table")
-      return "Grab both tees for ₹769! Tap for Size Chart.";
+      return "Grab both colours together for ₹769 — super easy!";
     if (bagSummary.totalTees > 0)
-      return `Got ${bagSummary.totalTees} tee${
-        bagSummary.totalTees > 1 ? "s" : ""
-      } in your bag! Visit me to checkout!`;
-    return "Welcome! Grab our New Year Drop 240 GSM tees!";
+      return `Looks great! Head over to my counter whenever you're ready to checkout.`;
+    return "Welcome in! Pick a colour, preview your name & find your fit!";
   }, [cashierFlash, nearHotspot, bagSummary]);
 
   const setTouchDir = (dx: number, dy: number) => {
     if (dx !== 0 || dy !== 0) targetPosRef.current = null;
     touchDirRef.current = { dx, dy };
+  };
+
+  // Mobile swipe left/right/up/down directly on the shop stage to walk!
+  const handleStageTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (activeModal || e.touches.length !== 1) return;
+    swipeOriginRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  };
+
+  const handleStageTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (activeModal || !swipeOriginRef.current || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - swipeOriginRef.current.x;
+    const dy = e.touches[0].clientY - swipeOriginRef.current.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 12) {
+      targetPosRef.current = null;
+      touchDirRef.current = {
+        dx: Math.abs(dx) > 10 ? Math.sign(dx) * Math.min(1, Math.abs(dx) / 48) : 0,
+        dy: Math.abs(dy) > 14 ? Math.sign(dy) * Math.min(1, Math.abs(dy) / 56) : 0,
+      };
+    }
+  };
+
+  const handleStageTouchEnd = () => {
+    swipeOriginRef.current = null;
+    touchDirRef.current = { dx: 0, dy: 0 };
   };
 
   const leftBuntEnd = L.tableCenterX - 186;
@@ -771,8 +809,15 @@ export function MerchSection() {
         .dust-puff { animation: dustFade 0.45s ease-out forwards; }
       `}</style>
 
-      {/* FULL-SCREEN 2D BOUTIQUE GAME VIEWPORT */}
-      <div ref={viewportRef} className="relative flex-1 w-full overflow-hidden">
+      {/* FULL-SCREEN 2D BOUTIQUE GAME VIEWPORT (Swipe left/right on mobile to walk!) */}
+      <div
+        ref={viewportRef}
+        onTouchStart={handleStageTouchStart}
+        onTouchMove={handleStageTouchMove}
+        onTouchEnd={handleStageTouchEnd}
+        onTouchCancel={handleStageTouchEnd}
+        className="relative flex-1 w-full overflow-hidden touch-none"
+      >
         <div
           className="absolute origin-top-left"
           style={{
@@ -1198,15 +1243,23 @@ export function MerchSection() {
               ))}
             </div>
             <div className="w-full h-full rounded-md bg-[#fff9e6] border-[3px] border-[#1e293b] flex flex-col items-center justify-center px-4">
-              <div className="flex items-center justify-center gap-3 leading-none">
-                <img
-                  src={MERCH_ASSETS.logo}
-                  alt="D3 Fest"
-                  className="h-[52px] w-auto object-contain -my-2 drop-shadow-[0_2px_0_rgba(15,23,42,0.28)]"
-                  draggable={false}
-                />
+              <div className="flex items-center justify-center gap-2.5 leading-none">
+                <div className="flex items-center gap-1 shrink-0 -my-1">
+                  <img
+                    src={MERCH_ASSETS.logoD3}
+                    alt="D3"
+                    className="h-[46px] w-auto object-contain drop-shadow-[0_2px_0_rgba(15,23,42,0.28)]"
+                    draggable={false}
+                  />
+                  <img
+                    src={MERCH_ASSETS.logoFest}
+                    alt="FEST"
+                    className="h-[46px] w-auto object-contain drop-shadow-[0_2px_0_rgba(15,23,42,0.28)]"
+                    draggable={false}
+                  />
+                </div>
                 <span
-                  className="font-sans font-black text-[30px] tracking-wider text-[#f59e0b]"
+                  className="font-sans font-black text-[28px] tracking-wider text-[#f59e0b]"
                   style={{
                     textShadow:
                       "-2px -2px 0 #0f172a, 2px -2px 0 #0f172a, -2px 2px 0 #0f172a, 2px 2px 0 #0f172a, 0 3px 0 #0f172a",
@@ -1216,23 +1269,11 @@ export function MerchSection() {
                   <span className="text-[#ef4444]">MERCHANDISE</span>
                 </span>
               </div>
-              <div className="mt-1 flex items-center gap-2 font-sans font-black text-[12px] tracking-[0.16em] text-[#1e293b]">
+              <div className="mt-1.5 flex items-center gap-2 font-sans font-black text-[11.5px] tracking-[0.16em] text-[#1e293b]">
                 <span className="text-[#d97706]">★</span>
-                <span>NEW YEAR DROP • SPECIAL SALE</span>
+                <span>LIMITED EDITION • CUSTOM NAME TEES</span>
                 <span className="text-[#d97706]">★</span>
               </div>
-            </div>
-          </div>
-
-          {/* Center Ribbon Banner */}
-          <div
-            className="absolute -translate-x-1/2 top-[128px] w-[364px] z-[20] pointer-events-none"
-            style={{ left: L.tableCenterX }}
-          >
-            <div className="bg-[#fff7e0] border-[3px] border-[#78512d] rounded-md py-1.5 px-4 text-center shadow-[0_4px_0_rgba(15,23,42,0.18)]">
-              <span className="font-sans font-black text-[12.5px] text-[#0f172a] tracking-[0.12em]">
-                ★ NEW YEAR DROP • 240 GSM COTTON ★
-              </span>
             </div>
           </div>
 
@@ -1328,7 +1369,7 @@ export function MerchSection() {
             style={{ left: L.redCardX }}
           >
             <div className="bg-gradient-to-r from-[#b91c1c] to-[#dc2626] text-white text-center py-1.5 px-2 font-sans font-black text-[12px] tracking-wider whitespace-nowrap border-b-[3px] border-[#0f172a]">
-              RED TEE • 240 GSM
+              RED EDITION • 240 GSM
             </div>
             <div className="py-2.5 px-3 flex flex-col items-center gap-2">
               <div className="flex items-center justify-center gap-1.5 font-sans font-black text-[22px] leading-none">
@@ -1355,7 +1396,7 @@ export function MerchSection() {
             style={{ left: L.blueCardX }}
           >
             <div className="bg-gradient-to-r from-[#1d4ed8] to-[#2563eb] text-white text-center py-1.5 px-2 font-sans font-black text-[12px] tracking-wider whitespace-nowrap border-b-[3px] border-[#0f172a]">
-              BLUE TEE • 240 GSM
+              BLUE EDITION • 240 GSM
             </div>
             <div className="py-2.5 px-3 flex flex-col items-center gap-2">
               <div className="flex items-center justify-center gap-1.5 font-sans font-black text-[22px] leading-none">
@@ -1431,18 +1472,18 @@ export function MerchSection() {
             {/* Tabletop Offer Sign */}
             <div className="absolute left-1/2 -translate-x-1/2 top-0 w-[206px] rounded-xl bg-[#fffdf5] border-[3px] border-[#78512d] px-3 py-2 text-center shadow-[4px_5px_0_rgba(15,23,42,0.22)] group-hover:-translate-y-0.5 transition-transform z-20">
               <div className="font-sans font-black text-[11px] tracking-wider text-[#9a3412] uppercase">
-                New Year Drop • Special
+                Combo Deal • Size Chart
               </div>
               <div className="mt-0.5 flex items-center justify-center gap-1.5 font-sans font-black text-[19px] text-[#b91c1c] leading-none">
                 <PixelCoinIcon className="w-4 h-4" />
                 <span>₹409</span>
                 <span className="text-[11px] font-bold text-slate-600">
-                  / tee
+                  each
                 </span>
               </div>
               <div className="mt-1 pt-1 border-t border-[#e2cfab] font-sans font-bold text-[10.5px] leading-snug text-[#3b2312]">
-                <div>Both Tees: ₹769 • 240 GSM</div>
-                <div>Valid till 1 Jan 2027</div>
+                <div>Both Tees: ₹769 • Name +₹20</div>
+                {isOfferActive && <div>Offer ends 1 Jan 2027</div>}
               </div>
             </div>
 
@@ -1478,9 +1519,11 @@ export function MerchSection() {
                 }}
               >
                 <div className="absolute inset-2 border-2 border-[#754f27]/40 rounded-[2px]" />
-                <span className="relative px-3.5 py-1 rounded-md bg-[#0f172a] text-[#fde047] font-sans font-black text-[11px] tracking-wider border border-[#fde047]/65 shadow">
-                  {countdownText}
-                </span>
+                {isOfferActive && countdownText && (
+                  <span className="relative px-3.5 py-1 rounded-md bg-[#0f172a] text-[#fde047] font-sans font-black text-[11px] tracking-wider border border-[#fde047]/65 shadow">
+                    {countdownText}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -1638,26 +1681,10 @@ export function MerchSection() {
             )}
           </div>
 
-          {/* ================= 11. PROXIMITY INTERACTION PILL ================= */}
-          {nearHotspot && !activeModal && (
-            <button
-              type="button"
-              onClick={() => triggerInteraction(nearHotspot.id)}
-              className="absolute z-[38] prompt-bounce px-3.5 py-1.5 rounded-full bg-[#0f172a] text-[#fde047] border-2 border-white shadow-[0_4px_0_rgba(0,0,0,0.35)] font-sans font-black text-[11px] tracking-wider whitespace-nowrap cursor-pointer"
-              style={{
-                left: nearHotspot.x,
-                top:
-                  nearHotspot.id === "table"
-                    ? nearHotspot.y - 266
-                    : nearHotspot.y - 122,
-              }}
-            >
-              {nearHotspot.prompt}
-            </button>
-          )}
+          {/* ================= 11. PROXIMITY INTERACTION PILL REMOVED ================= */}
         </div>
 
-        {/* Mobile Touch D-Pad */}
+        {/* Mobile Touch D-Pad (swipe left/right also works anywhere on stage!) */}
         <div className="md:hidden fixed left-3 bottom-[66px] z-30 grid grid-cols-3 gap-1 opacity-90">
           <span />
           <button
@@ -1702,17 +1729,6 @@ export function MerchSection() {
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>
-
-        {/* Mobile contextual button */}
-        {nearHotspot && !activeModal && (
-          <button
-            type="button"
-            onClick={() => triggerInteraction(nearHotspot.id)}
-            className="md:hidden fixed right-3 bottom-[70px] z-30 px-3.5 py-2.5 rounded-xl bg-[#16a34a] text-white border-2 border-[#0f172a] shadow-[3px_3px_0_#0f172a] font-sans font-black text-xs tracking-wider"
-          >
-            {nearHotspot.prompt}
-          </button>
-        )}
       </div>
 
       {/* ================= BOTTOM COMPACT SHOP BAR ================= */}
@@ -1821,6 +1837,7 @@ export function MerchSection() {
         onRemoveFromBag={handleRemoveFromBag}
         onOpenModal={(m) => setActiveModal(m)}
         countdownText={countdownText}
+        isOfferActive={isOfferActive}
         playSfx={playSfx}
         posterItem={posterItem}
       />
