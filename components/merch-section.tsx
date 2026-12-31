@@ -7,40 +7,28 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
-import Link from "next/link";
-import {
-  ShoppingBag,
-  Sparkles,
-  ExternalLink,
-  Ruler,
-  ArrowRight,
-  Shirt,
-  UserCheck,
-  ChevronUp,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { usePlayer } from "@/lib/player-context";
 import { useRetroAudio } from "@/components/retro-audio";
 import { PixelAvatar } from "@/components/arcade/PixelAvatar";
 import {
   CashRegisterSprite,
   CashierNpcSprite,
+  CustomerNpcSprite,
   FoldedShirtStack,
   PixelCoinIcon,
   PottedPlantSmall,
   PottedPlantTall,
-  ShopBackpackerSprite,
   WoodenHanger,
 } from "./merch/MerchSprites";
 import {
+  CUSTOMER_DIALOGUES,
   MERCH_ASSETS,
   MERCH_FORM_URL,
+  NORMAL_PRICES,
   OFFER_DEADLINE_ISO,
-  calculateBagTotal,
-  type OrderColorChoice,
-  type TeeBagItem,
+  SALE_PRICES,
+  type TeeColor,
 } from "./merch/merch-data";
 import {
   MerchModals,
@@ -51,20 +39,20 @@ import {
 const MIN_WORLD_W = 1360;
 const WORLD_H = 720;
 
-type HotspotId = "poster" | "red" | "table" | "blue" | "cashier";
+type HotspotId = "customer" | "poster" | "red" | "table" | "blue" | "cashier";
 
 interface HotspotDef {
   id: HotspotId;
   x: number;
   y: number;
   radius: number;
-  prompt: string;
+  label: string;
 }
 
 const FLAG_COLORS = ["#ef4444", "#facc15", "#14b8a6", "#38bdf8", "#fb923c"];
 
 function formatCountdown(msLeft: number): string {
-  if (msLeft <= 0) return "CHECK FORM";
+  if (msLeft <= 0) return "";
   const totalSec = Math.floor(msLeft / 1000);
   const d = Math.floor(totalSec / 86400);
   const h = Math.floor((totalSec % 86400) / 3600);
@@ -89,6 +77,7 @@ interface LayoutMetrics {
   leftPosterX: number;
   leftPlantX: number;
   leftFrontPlantX: number;
+  customerX: number;
   redRackX: number;
   redRackW: number;
   redCardX: number;
@@ -114,7 +103,6 @@ function computeLayout(worldW: number): LayoutMetrics {
   const cashierW = 248;
   const cashierX = Math.round(worldW - cashierW - Math.max(12, wallInset * 0.14));
 
-  // Generously distribute Red Rack between left poster and center table
   const leftPosterX = Math.round(innerLeft + Math.max(4, innerW * 0.008));
   const leftPosterRight = leftPosterX + 126;
   const redSpaceLeft = leftPosterRight + 14;
@@ -125,9 +113,8 @@ function computeLayout(worldW: number): LayoutMetrics {
       redSpaceLeft + (redSpaceRight - redSpaceLeft - rackW) * 0.48
     )
   );
-  const redCardX = Math.round(redRackX + (rackW - 228) / 2);
+  const redCardX = Math.round(redRackX + (rackW - 236) / 2);
 
-  // Generously distribute Blue Rack between center table and checkout counter
   const blueSpaceLeft = tableCenterX + 152;
   const blueSpaceRight = cashierX - 18;
   const blueRackX = Math.round(
@@ -136,14 +123,15 @@ function computeLayout(worldW: number): LayoutMetrics {
       blueSpaceLeft + (blueSpaceRight - blueSpaceLeft - rackW) * 0.5
     )
   );
-  const blueCardX = Math.round(blueRackX + (rackW - 228) / 2);
+  const blueCardX = Math.round(blueRackX + (rackW - 236) / 2);
 
   return {
     worldW,
     wallInset,
     leftPosterX,
-    leftPlantX: Math.round(Math.max(8, wallInset - 26)),
-    leftFrontPlantX: Math.round(Math.max(8, wallInset * 0.16)),
+    leftPlantX: Math.round(Math.max(8, wallInset - 30)),
+    leftFrontPlantX: Math.round(Math.max(6, wallInset * 0.12)),
+    customerX: Math.round(Math.max(86, leftPosterX + 18)),
     redRackX,
     redRackW: rackW,
     redCardX,
@@ -192,7 +180,6 @@ function StockedClothesRack({
       tabIndex={0}
       aria-label={ariaLabel}
     >
-      {/* Realistic soft floor ambient shadow + subtle colored floor bounce */}
       <div
         className="absolute inset-x-3 bottom-[-2px] h-[22px] rounded-full blur-[6px] pointer-events-none"
         style={{ background: "rgba(38, 28, 16, 0.24)" }}
@@ -202,7 +189,7 @@ function StockedClothesRack({
         style={{ background: color === "red" ? "#dc2626" : "#2563eb" }}
       />
 
-      {/* ---- REAR WIDE DOUBLE RACK (Packed strictly inside chrome rail — zero overflow!) ---- */}
+      {/* Rear double rail strictly clipped inside frame */}
       <div
         className="absolute top-0 w-[332px] h-[176px] pointer-events-none"
         style={{ left: isLeft ? 16 : 4 }}
@@ -240,7 +227,7 @@ function StockedClothesRack({
         </div>
       </div>
 
-      {/* ---- FRONT CHROME ROLLING RACK (All hanging shirts strictly contained inside frame!) ---- */}
+      {/* Front chrome rolling rack */}
       <div
         className="absolute top-[52px] w-[328px] h-[206px]"
         style={{ left: isLeft ? 4 : 20 }}
@@ -256,7 +243,6 @@ function StockedClothesRack({
         <div className="absolute inset-x-[10px] bottom-[22px] h-[6px] bg-gradient-to-b from-[#e2e8f0] to-[#94a3b8] border border-[#1e293b]" />
         <div className="absolute inset-x-[4px] top-0 h-[10px] bg-gradient-to-b from-[#ffffff] via-[#94a3b8] to-[#475569] border-2 border-[#0f172a] rounded-full shadow-sm" />
 
-        {/* Dense depth stack clipped cleanly inside the rack legs */}
         <div className="absolute left-[16px] right-[16px] top-[2px] h-[142px] overflow-hidden pointer-events-none">
           <div
             className="absolute inset-x-0 top-[12px] h-[120px] rounded-sm opacity-95"
@@ -286,7 +272,7 @@ function StockedClothesRack({
           </div>
         </div>
 
-        {/* Left Hero Hanging Tee: FRONT */}
+        {/* Front hero shirt */}
         <div className="absolute left-[12px] top-[-6px] w-[148px] z-20 transition-transform duration-200 group-hover:scale-[1.04]">
           <WoodenHanger />
           <img
@@ -297,7 +283,7 @@ function StockedClothesRack({
           />
         </div>
 
-        {/* Right Hero Hanging Tee: BACK */}
+        {/* Back hero shirt */}
         <div className="absolute right-[12px] top-[-6px] w-[148px] z-20 transition-transform duration-200 group-hover:scale-[1.04]">
           <WoodenHanger />
           <img
@@ -317,13 +303,13 @@ export function MerchSection() {
   const { playSfx } = useRetroAudio();
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
-  const [viewSize, setViewSize] = useState({ w: 1440, h: 650 });
+  const [viewSize, setViewSize] = useState({ w: 1440, h: 700 });
 
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
     const update = () => {
-      setViewSize({ w: el.clientWidth || 1440, h: el.clientHeight || 650 });
+      setViewSize({ w: el.clientWidth || 1440, h: el.clientHeight || 700 });
     };
     update();
     const ro = new ResizeObserver(update);
@@ -336,15 +322,9 @@ export function MerchSection() {
   }, []);
 
   const isCompactPan =
-    viewSize.w < 1080 || (viewSize.w / Math.max(1, viewSize.h)) < 1.38;
+    viewSize.w < 1080 || viewSize.w / Math.max(1, viewSize.h) < 1.38;
   const stageScale = isCompactPan
-    ? Math.max(
-        0.54,
-        Math.min(
-          viewSize.h / WORLD_H,
-          viewSize.w < 540 ? 0.72 : 0.88
-        )
-      )
+    ? Math.max(0.54, Math.min(viewSize.h / WORLD_H, viewSize.w < 540 ? 0.72 : 0.88))
     : viewSize.h / WORLD_H;
 
   const worldW = isCompactPan
@@ -355,20 +335,21 @@ export function MerchSection() {
 
   const hotspots = useMemo<HotspotDef[]>(
     () => [
-      { id: "poster", x: L.leftPosterX + 60, y: 556, radius: 92, prompt: "VIEW POSTER" },
-      { id: "red", x: L.redRackX + L.redRackW / 2, y: 576, radius: 132, prompt: "RED TEE" },
-      { id: "table", x: L.tableCenterX, y: 586, radius: 118, prompt: "DEALS & SIZE" },
-      { id: "blue", x: L.blueRackX + L.blueRackW / 2, y: 576, radius: 132, prompt: "BLUE TEE" },
-      { id: "cashier", x: L.cashierX - 28, y: 578, radius: 108, prompt: "CHECKOUT" },
+      { id: "customer", x: L.customerX + 36, y: 585, radius: 112, label: "TALK" },
+      { id: "poster", x: L.leftPosterX + 62, y: 525, radius: 80, label: "POSTER" },
+      { id: "red", x: L.redRackX + L.redRackW / 2, y: 576, radius: 132, label: "RED TEE" },
+      { id: "table", x: L.tableCenterX, y: 586, radius: 118, label: "DEALS" },
+      { id: "blue", x: L.blueRackX + L.blueRackW / 2, y: 576, radius: 132, label: "BLUE TEE" },
+      { id: "cashier", x: L.cashierX - 28, y: 578, radius: 108, label: "INFO" },
     ],
     [L]
   );
 
   const shopCoins = useMemo(
     () => [
-      { id: "merch-coin-1", x: L.leftPosterX + 34, y: 590, label: "+15" },
-      { id: "merch-coin-2", x: L.tableCenterX, y: 658, label: "+10" },
-      { id: "merch-coin-3", x: L.cashierX - 38, y: 638, label: "+10" },
+      { id: "merch-coin-1", x: L.leftPosterX + 34, y: 650, label: "+15" },
+      { id: "merch-coin-2", x: L.tableCenterX, y: 662, label: "+10" },
+      { id: "merch-coin-3", x: L.cashierX - 38, y: 642, label: "+10" },
     ],
     [L]
   );
@@ -382,17 +363,14 @@ export function MerchSection() {
     coinsRef.current = shopCoins;
   }, [L, hotspots, shopCoins]);
 
-  // Spawn P1 cleanly in the open aisle between the Red Rack and Center Table
   const initialSpawnX = Math.round(L.tableCenterX - 188);
   const [playerPos, setPlayerPos] = useState({ x: initialSpawnX, y: 622 });
   const [facing, setFacing] = useState<"left" | "right">("right");
   const [isMoving, setIsMoving] = useState(false);
-  const [stepFrame, setStepFrame] = useState(0);
   const [dustPuffs, setDustPuffs] = useState<DustPuff[]>([]);
   const [coinPopups, setCoinPopups] = useState<
     { id: number; x: number; y: number; text: string }[]
   >([]);
-  const [useClassicBackpacker, setUseClassicBackpacker] = useState(true);
 
   const playerPosRef = useRef({ x: initialSpawnX, y: 622 });
   const hasSpawnedRef = useRef(false);
@@ -411,16 +389,16 @@ export function MerchSection() {
   const swipeOriginRef = useRef<{ x: number; y: number } | null>(null);
   const dustIdRef = useRef(1);
   const popupIdRef = useRef(1);
-  const stepAccumRef = useRef(0);
   const lastDustRef = useRef(0);
 
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
-  const [selectedColor, setSelectedColor] = useState<OrderColorChoice>("red");
+  const [selectedColor, setSelectedColor] = useState<TeeColor>("red");
   const [posterItem, setPosterItem] = useState<PosterModalItem>("group");
-  const [bag, setBag] = useState<TeeBagItem[]>([]);
   const [nearHotspot, setNearHotspot] = useState<HotspotDef | null>(null);
   const [countdownText, setCountdownText] = useState("");
   const [isOfferActive, setIsOfferActive] = useState(true);
+  const [customerLineIdx, setCustomerLineIdx] = useState(0);
+  const [customerForceOpen, setCustomerForceOpen] = useState(false);
   const [cashierFlash, setCashierFlash] = useState<string | null>(null);
   const [bulbPhase, setBulbPhase] = useState(0);
 
@@ -428,28 +406,6 @@ export function MerchSection() {
   useEffect(() => {
     activeModalRef.current = activeModal;
   }, [activeModal]);
-
-  const bagSummary = useMemo(() => calculateBagTotal(bag), [bag]);
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem("d3_merch_bag_v1");
-      if (raw) {
-        const parsed = JSON.parse(raw) as TeeBagItem[];
-        if (Array.isArray(parsed)) setBag(parsed);
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem("d3_merch_bag_v1", JSON.stringify(bag));
-    } catch {
-      // ignore
-    }
-  }, [bag]);
 
   useEffect(() => {
     if (playerState.reducedMotion) return;
@@ -469,27 +425,36 @@ export function MerchSection() {
     return () => window.clearInterval(t);
   }, []);
 
+  const cycleCustomerDialogue = useCallback(() => {
+    playSfx("blip");
+    setCustomerForceOpen(true);
+    setCustomerLineIdx((i) => (i + 1) % CUSTOMER_DIALOGUES.length);
+  }, [playSfx]);
+
   const triggerInteraction = useCallback(
     (id: HotspotId) => {
+      if (id === "customer") {
+        cycleCustomerDialogue();
+        return;
+      }
       playSfx("blip");
       if (id === "red") {
         setSelectedColor("red");
-        setActiveModal("inspector");
+        setActiveModal("info");
       } else if (id === "blue") {
         setSelectedColor("blue");
-        setActiveModal("inspector");
-      } else if (id === "table") {
-        setActiveModal("deals");
+        setActiveModal("info");
+      } else if (id === "table" || id === "cashier") {
+        setActiveModal("pricing");
       } else if (id === "poster") {
         setPosterItem("group");
         setActiveModal("poster");
-      } else if (id === "cashier") {
-        setActiveModal("bag");
       }
     },
-    [playSfx]
+    [playSfx, cycleCustomerDialogue]
   );
 
+  // Keyboard movement + [E] interact
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -606,12 +571,6 @@ export function MerchSection() {
         if (nx < -0.1) setFacing("left");
         else if (nx > 0.1) setFacing("right");
 
-        stepAccumRef.current += dt;
-        if (stepAccumRef.current >= 0.14) {
-          stepAccumRef.current = 0;
-          setStepFrame((f) => (f === 0 ? 1 : 0));
-        }
-
         if (now - lastDustRef.current > 180) {
           lastDustRef.current = now;
           const id = dustIdRef.current++;
@@ -665,6 +624,9 @@ export function MerchSection() {
         }
       }
       setNearHotspot((prev) => (prev?.id === best?.id ? prev : best));
+      if (best?.id !== "customer") {
+        setCustomerForceOpen(false);
+      }
 
       setDustPuffs((prev) =>
         prev.length === 0 ? prev : prev.filter((p) => now - p.born < 450)
@@ -688,27 +650,6 @@ export function MerchSection() {
     };
   };
 
-  const walkToStation = (hsId: HotspotId) => {
-    const hs = hotspots.find((h) => h.id === hsId);
-    if (!hs) return;
-    targetPosRef.current = { x: hs.x, y: Math.min(672, hs.y + 22) };
-  };
-
-  const handleAddToBag = (item: Omit<TeeBagItem, "uid">) => {
-    const uid = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setBag((prev) => [...prev, { ...item, uid }]);
-    setCashierFlash(
-      `Awesome pick! ${
-        item.color === "both" ? "Both tees" : `${item.color.toUpperCase()} tee`
-      } (${item.size}) is waiting in your bag.`
-    );
-    window.setTimeout(() => setCashierFlash(null), 3200);
-  };
-
-  const handleRemoveFromBag = (uid: string) => {
-    setBag((prev) => prev.filter((it) => it.uid !== uid));
-  };
-
   const scaledW = worldW * stageScale;
   const scaledH = WORLD_H * stageScale;
   let offsetX = 0;
@@ -718,32 +659,30 @@ export function MerchSection() {
   }
   const offsetY = Math.max(0, (viewSize.h - scaledH) / 2);
 
+  const activePrices = isOfferActive ? SALE_PRICES : NORMAL_PRICES;
+  const showCustomerBubble =
+    nearHotspot?.id === "customer" || customerForceOpen;
+
   const speechText = useMemo(() => {
     if (cashierFlash) return cashierFlash;
-    if (nearHotspot?.id === "cashier") {
-      return bagSummary.totalTees > 0
-        ? `${bagSummary.totalTees} tee${
-            bagSummary.totalTees > 1 ? "s" : ""
-          } in your bag (₹${bagSummary.subtotal}). Ready when you are!`
-        : "Need sizing help or pickup info? I've got you covered!";
-    }
+    if (nearHotspot?.id === "cashier")
+      return "Tap me for full pricing, size chart & campus pickup info!";
     if (nearHotspot?.id === "red")
-      return "Love the Red one? Tap to flip it & try your name on the back!";
+      return "Love the Red one? Press E or tap the rack to inspect it!";
     if (nearHotspot?.id === "blue")
-      return "That Blue hits different! Tap to check out the back artwork!";
+      return "That Blue hits different! Check out the back artwork!";
     if (nearHotspot?.id === "table")
-      return "Grab both colours together for ₹769 — super easy!";
-    if (bagSummary.totalTees > 0)
-      return `Looks great! Head over to my counter whenever you're ready to checkout.`;
-    return "Welcome in! Pick a colour, preview your name & find your fit!";
-  }, [cashierFlash, nearHotspot, bagSummary]);
+      return isOfferActive
+        ? `Grab both colours together for ₹${SALE_PRICES.bothNoName}!`
+        : `Grab both colours together for ₹${NORMAL_PRICES.bothNoName}!`;
+    return "Welcome in! Walk up to any rack or click BUY NOW to order.";
+  }, [cashierFlash, nearHotspot, isOfferActive]);
 
   const setTouchDir = (dx: number, dy: number) => {
     if (dx !== 0 || dy !== 0) targetPosRef.current = null;
     touchDirRef.current = { dx, dy };
   };
 
-  // Mobile swipe left/right/up/down directly on the shop stage to walk!
   const handleStageTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     if (activeModal || e.touches.length !== 1) return;
     swipeOriginRef.current = {
@@ -784,7 +723,7 @@ export function MerchSection() {
   return (
     <section
       id="merch"
-      className="fixed inset-0 pt-14 sm:pt-16 pb-[56px] overflow-hidden select-none flex flex-col bg-[#b4daf0]"
+      className="fixed inset-0 pt-14 sm:pt-16 pb-0 overflow-hidden select-none flex flex-col bg-[#b4daf0]"
     >
       <style jsx>{`
         @keyframes merchCoinSpin {
@@ -797,7 +736,7 @@ export function MerchSection() {
         }
         @keyframes promptBounce {
           0%, 100% { transform: translate(-50%, 0px); }
-          50% { transform: translate(-50%, -5px); }
+          50% { transform: translate(-50%, -4px); }
         }
         @keyframes dustFade {
           0% { transform: scale(0.7); opacity: 0.9; }
@@ -809,7 +748,7 @@ export function MerchSection() {
         .dust-puff { animation: dustFade 0.45s ease-out forwards; }
       `}</style>
 
-      {/* FULL-SCREEN 2D BOUTIQUE GAME VIEWPORT (Swipe left/right on mobile to walk!) */}
+      {/* FULL-SCREEN 2D BOUTIQUE GAME VIEWPORT (No bottom footer!) */}
       <div
         ref={viewportRef}
         onTouchStart={handleStageTouchStart}
@@ -833,7 +772,6 @@ export function MerchSection() {
             aria-hidden="true"
           >
             <defs>
-              {/* Soft wall daylight gradients */}
               <linearGradient id="backWallGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#bfe4f5" />
                 <stop offset="55%" stopColor="#d8eff9" />
@@ -873,10 +811,8 @@ export function MerchSection() {
               </linearGradient>
             </defs>
 
-            {/* Upper Header Wall */}
             <rect x="0" y="0" width={worldW} height="122" fill="#b4daf0" />
 
-            {/* Recessed Cream Acoustic Ceiling */}
             <polygon
               points={`0,118 ${worldW},118 ${worldW - L.wallInset},184 ${L.wallInset},184`}
               fill="url(#ceilGrad)"
@@ -917,12 +853,10 @@ export function MerchSection() {
               strokeWidth="1.8"
             />
 
-            {/* Ceiling Recessed LED Pot Lights */}
             {lightPositions.map((lx, idx) => (
               <g key={`pot-${idx}`}>
                 <ellipse cx={lx} cy="156" rx="18" ry="6" fill="#334155" />
                 <ellipse cx={lx} cy="156" rx="13" ry="4" fill="#fffbeb" />
-                {/* Soft golden volumetric downlight cone */}
                 <polygon
                   points={`${lx - 14},158 ${lx + 14},158 ${lx + 155},540 ${lx - 155},540`}
                   fill="url(#lightCone)"
@@ -930,7 +864,6 @@ export function MerchSection() {
               </g>
             ))}
 
-            {/* Angled Side Walls with depth gradients */}
             <polygon
               points={`0,118 ${L.wallInset},184 ${L.wallInset},492 0,584`}
               fill="url(#leftWallGrad)"
@@ -943,7 +876,6 @@ export function MerchSection() {
               stroke="#2b3a4a"
               strokeWidth="3"
             />
-            {/* Decorative wainscoting panel lines on side walls */}
             <line
               x1="0"
               y1="440"
@@ -963,7 +895,6 @@ export function MerchSection() {
               opacity="0.55"
             />
 
-            {/* Full-Span Back Wall with Soft Shading */}
             <rect
               x={L.wallInset}
               y="184"
@@ -973,7 +904,6 @@ export function MerchSection() {
               stroke="#2b3a4a"
               strokeWidth="3"
             />
-            {/* Subtle wall molding rail */}
             <rect
               x={L.wallInset}
               y="388"
@@ -982,7 +912,6 @@ export function MerchSection() {
               fill="#e4f2f8"
               opacity="0.7"
             />
-            {/* Ambient Occlusion shadow below ceiling */}
             <rect
               x={L.wallInset}
               y="184"
@@ -991,7 +920,6 @@ export function MerchSection() {
               fill="url(#aoTopWall)"
             />
 
-            {/* Cream Wood Baseboard / Wainscoting */}
             <rect
               x={L.wallInset}
               y="464"
@@ -1022,7 +950,6 @@ export function MerchSection() {
               strokeWidth="2"
             />
 
-            {/* Polished Ceramic Checkered Floor */}
             <polygon
               points={`0,584 ${L.wallInset},492 ${worldW - L.wallInset},492 ${worldW},584 ${worldW},${WORLD_H} 0,${WORLD_H}`}
               fill="url(#floorGrad)"
@@ -1077,10 +1004,8 @@ export function MerchSection() {
                 />
               );
             })}
-            {/* Soft contact shadow band where baseboard meets floor */}
             <rect x="0" y="492" width={worldW} height="22" fill="url(#aoFloorEdge)" />
 
-            {/* Subtle glossy diagonal tile sheen from ceiling lights */}
             {lightPositions.map((lx, idx) => (
               <ellipse
                 key={`sheen-${idx}`}
@@ -1092,7 +1017,7 @@ export function MerchSection() {
               />
             ))}
 
-            {/* Full-Span Pennant Bunting & Fairy Lights */}
+            {/* Pennant Bunting & Fairy Lights */}
             <path
               d={`M 0,152 Q ${leftBuntEnd * 0.48},218 ${leftBuntEnd},160`}
               fill="none"
@@ -1203,13 +1128,14 @@ export function MerchSection() {
             title="Click anywhere on the floor to walk!"
           />
 
-          {/* ================= 2. TOP ARCADE MARQUEE (Centered to table/room) ================= */}
+          {/* ================= 2. TOP ARCADE MARQUEE ================= */}
           <div
             className="absolute -translate-x-1/2 top-[8px] w-[700px] h-[108px] z-[25] rounded-xl border-[4px] border-[#1e293b] p-[11px]"
             style={{
               left: worldW / 2,
               background: "linear-gradient(180deg, #5d82a0 0%, #3d5d7a 100%)",
-              boxShadow: "0 8px 0 rgba(15,23,42,0.28), 0 14px 26px rgba(15,23,42,0.2)",
+              boxShadow:
+                "0 8px 0 rgba(15,23,42,0.28), 0 14px 26px rgba(15,23,42,0.2)",
             }}
           >
             <div className="absolute inset-x-3 top-[3px] flex justify-between pointer-events-none">
@@ -1271,14 +1197,17 @@ export function MerchSection() {
               </div>
               <div className="mt-1.5 flex items-center gap-2 font-sans font-black text-[11.5px] tracking-[0.16em] text-[#1e293b]">
                 <span className="text-[#d97706]">★</span>
-                <span>LIMITED EDITION • CUSTOM NAME TEES</span>
+                <span>
+                  {isOfferActive
+                    ? "LIMITED EDITION • SPECIAL SALE"
+                    : "LIMITED EDITION • CUSTOM NAME TEES"}
+                </span>
                 <span className="text-[#d97706]">★</span>
               </div>
             </div>
           </div>
 
-          {/* ================= 3. REAL UPLOADED POSTERS + CLEAN LOOPING VIDEO ================= */}
-          {/* Left Wall Poster: Group 44955.png */}
+          {/* ================= 3. REAL POSTERS + LOOPING PROMO VIDEO ================= */}
           <button
             type="button"
             onClick={() => {
@@ -1288,17 +1217,16 @@ export function MerchSection() {
             }}
             style={{ left: L.leftPosterX }}
             className="absolute top-[202px] w-[124px] h-[155px] z-[11] rounded-md bg-[#0f172a] border-[4px] border-[#c49a52] p-0.5 shadow-[5px_8px_10px_rgba(15,23,42,0.28)] hover:-translate-y-1.5 hover:scale-[1.03] transition-all cursor-pointer overflow-hidden"
-            title="View Official Drop Poster"
+            title="View Official Poster"
           >
             <img
               src={MERCH_ASSETS.posterGroup}
-              alt="D3 Fest Official Merch Drop Poster"
+              alt="D3 Fest Official Merch Poster"
               className="w-full h-full object-cover rounded-[2px]"
               draggable={false}
             />
           </button>
 
-          {/* Center-Left Poster: Gemini_Generated_Image_4686fa43adc41074.png */}
           <button
             type="button"
             onClick={() => {
@@ -1318,7 +1246,6 @@ export function MerchSection() {
             />
           </button>
 
-          {/* Center-Right Looping Promo Video (NO "LOOP" badge!) */}
           <button
             type="button"
             onClick={() => {
@@ -1340,7 +1267,7 @@ export function MerchSection() {
             />
           </button>
 
-          {/* ================= 4. CORNER POTTED PLANTS WITH GROUNDED SHADOWS ================= */}
+          {/* ================= 4. CORNER POTTED PLANTS ================= */}
           <div
             className="absolute top-[390px] z-[10] pointer-events-none"
             style={{ left: L.leftPlantX }}
@@ -1363,71 +1290,123 @@ export function MerchSection() {
             <PottedPlantSmall />
           </div>
 
-          {/* ================= 5. SPREAD-OUT RED & BLUE SIGN CARDS ================= */}
+          {/* ================= 5. NPC CUSTOMER IN LEFT CORNER WITH DIALOGUES ================= */}
           <div
-            className="absolute top-[178px] w-[228px] z-[22] rounded-xl bg-[#fffef8] border-[3.5px] border-[#0f172a] shadow-[5px_7px_0_rgba(15,23,42,0.24)] overflow-hidden"
+            onClick={cycleCustomerDialogue}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") cycleCustomerDialogue();
+            }}
+            style={{ left: L.customerX }}
+            className="absolute top-[492px] z-[21] cursor-pointer group"
+            role="button"
+            tabIndex={0}
+            aria-label="Talk to merch shop customer"
+          >
+            {/* Ground shadow */}
+            <div className="absolute bottom-[-3px] left-2 right-2 h-3 rounded-full bg-[#261a0e]/28 blur-[2px]" />
+
+            {/* Dialogue bubble (shown when player approaches or clicks!) */}
+            {showCustomerBubble && (
+              <div className="absolute left-0 bottom-[106px] w-[204px] rounded-2xl bg-[#fffef8] border-[3px] border-[#0f172a] px-3 py-2.5 shadow-[4px_5px_0_rgba(15,23,42,0.22)] z-30">
+                <p className="font-sans font-bold text-[12px] leading-snug text-[#0f172a] text-center">
+                  {CUSTOMER_DIALOGUES[customerLineIdx]}
+                </p>
+                <div className="mt-1 text-center font-sans font-extrabold text-[9.5px] text-[#0d9488] tracking-wider">
+                  TAP / E FOR MORE ({customerLineIdx + 1}/
+                  {CUSTOMER_DIALOGUES.length})
+                </div>
+                <div className="absolute -bottom-[10px] left-[28px] w-4 h-4 bg-[#fffef8] border-r-[3px] border-b-[3px] border-[#0f172a] rotate-45" />
+              </div>
+            )}
+
+            <div className="group-hover:-translate-y-0.5 transition-transform">
+              <CustomerNpcSprite talking={showCustomerBubble} />
+            </div>
+          </div>
+
+          {/* ================= 6. RED & BLUE SIGN CARDS (DIRECT BUY -> GOOGLE FORM) ================= */}
+          <div
+            className="absolute top-[178px] w-[236px] z-[22] rounded-xl bg-[#fffef8] border-[3.5px] border-[#0f172a] shadow-[5px_7px_0_rgba(15,23,42,0.24)] overflow-hidden"
             style={{ left: L.redCardX }}
           >
             <div className="bg-gradient-to-r from-[#b91c1c] to-[#dc2626] text-white text-center py-1.5 px-2 font-sans font-black text-[12px] tracking-wider whitespace-nowrap border-b-[3px] border-[#0f172a]">
               RED EDITION • 240 GSM
             </div>
             <div className="py-2.5 px-3 flex flex-col items-center gap-2">
-              <div className="flex items-center justify-center gap-1.5 font-sans font-black text-[22px] leading-none">
-                <span className="text-[#dc2626] tracking-wide">SALE!</span>
+              <div className="flex items-center justify-center gap-1.5 font-sans font-black text-[21px] leading-none">
+                {isOfferActive && (
+                  <span className="text-[#dc2626] tracking-wide text-[16px]">
+                    SALE!
+                  </span>
+                )}
                 <PixelCoinIcon className="w-5 h-5" />
-                <span className="text-[#0f172a]">₹409</span>
+                <span className="text-[#0f172a]">
+                  ₹{activePrices.singleNoName}
+                </span>
+                {isOfferActive && (
+                  <span className="text-[14px] font-bold text-slate-400 line-through">
+                    ₹{NORMAL_PRICES.singleNoName}
+                  </span>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  playSfx("blip");
-                  setSelectedColor("red");
-                  setActiveModal("inspector");
-                }}
-                className="w-[132px] py-1.5 rounded-lg bg-[#22c55e] hover:bg-[#16a34a] text-white font-sans font-black text-[13px] tracking-wider border-[2.5px] border-[#0f172a] shadow-[0_3px_0_#0f172a] cursor-pointer active:translate-y-0.5 active:shadow-none transition-all"
+              <a
+                href={MERCH_FORM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => playSfx("powerup")}
+                className="w-[136px] py-1.5 rounded-lg bg-[#22c55e] hover:bg-[#16a34a] text-white text-center font-sans font-black text-[13px] tracking-wider border-[2.5px] border-[#0f172a] shadow-[0_3px_0_#0f172a] active:translate-y-0.5 active:shadow-none transition-all"
               >
                 BUY NOW
-              </button>
+              </a>
             </div>
           </div>
 
           <div
-            className="absolute top-[178px] w-[228px] z-[22] rounded-xl bg-[#fffef8] border-[3.5px] border-[#0f172a] shadow-[5px_7px_0_rgba(15,23,42,0.24)] overflow-hidden"
+            className="absolute top-[178px] w-[236px] z-[22] rounded-xl bg-[#fffef8] border-[3.5px] border-[#0f172a] shadow-[5px_7px_0_rgba(15,23,42,0.24)] overflow-hidden"
             style={{ left: L.blueCardX }}
           >
             <div className="bg-gradient-to-r from-[#1d4ed8] to-[#2563eb] text-white text-center py-1.5 px-2 font-sans font-black text-[12px] tracking-wider whitespace-nowrap border-b-[3px] border-[#0f172a]">
               BLUE EDITION • 240 GSM
             </div>
             <div className="py-2.5 px-3 flex flex-col items-center gap-2">
-              <div className="flex items-center justify-center gap-1.5 font-sans font-black text-[22px] leading-none">
-                <span className="text-[#dc2626] tracking-wide">SALE!</span>
+              <div className="flex items-center justify-center gap-1.5 font-sans font-black text-[21px] leading-none">
+                {isOfferActive && (
+                  <span className="text-[#dc2626] tracking-wide text-[16px]">
+                    SALE!
+                  </span>
+                )}
                 <PixelCoinIcon className="w-5 h-5" />
-                <span className="text-[#0f172a]">₹409</span>
+                <span className="text-[#0f172a]">
+                  ₹{activePrices.singleNoName}
+                </span>
+                {isOfferActive && (
+                  <span className="text-[14px] font-bold text-slate-400 line-through">
+                    ₹{NORMAL_PRICES.singleNoName}
+                  </span>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  playSfx("blip");
-                  setSelectedColor("blue");
-                  setActiveModal("inspector");
-                }}
-                className="w-[132px] py-1.5 rounded-lg bg-[#22c55e] hover:bg-[#16a34a] text-white font-sans font-black text-[13px] tracking-wider border-[2.5px] border-[#0f172a] shadow-[0_3px_0_#0f172a] cursor-pointer active:translate-y-0.5 active:shadow-none transition-all"
+              <a
+                href={MERCH_FORM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => playSfx("powerup")}
+                className="w-[136px] py-1.5 rounded-lg bg-[#22c55e] hover:bg-[#16a34a] text-white text-center font-sans font-black text-[13px] tracking-wider border-[2.5px] border-[#0f172a] shadow-[0_3px_0_#0f172a] active:translate-y-0.5 active:shadow-none transition-all"
               >
                 BUY NOW
-              </button>
+              </a>
             </div>
           </div>
 
-          {/* ================= 6. SPREAD-OUT PACKED CLOTHES RACKS ================= */}
+          {/* ================= 7. PACKED CLOTHES RACKS ================= */}
           <StockedClothesRack
             color="red"
             left={L.redRackX}
             width={L.redRackW}
-            ariaLabel="Inspect Red Tee Rack"
+            ariaLabel="Inspect Red Tee Details"
             onClick={() => {
               playSfx("blip");
               setSelectedColor("red");
-              setActiveModal("inspector");
+              setActiveModal("info");
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") triggerInteraction("red");
@@ -1437,61 +1416,67 @@ export function MerchSection() {
             color="blue"
             left={L.blueRackX}
             width={L.blueRackW}
-            ariaLabel="Inspect Blue Tee Rack"
+            ariaLabel="Inspect Blue Tee Details"
             onClick={() => {
               playSfx("blip");
               setSelectedColor("blue");
-              setActiveModal("inspector");
+              setActiveModal("info");
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") triggerInteraction("blue");
             }}
           />
 
-          {/* ================= 7. CENTER WOODEN DISPLAY TABLE & REALISTIC FOLDED TEES ================= */}
+          {/* ================= 8. CENTER WOODEN DISPLAY TABLE ================= */}
           <div
             onClick={() => {
               playSfx("blip");
-              setActiveModal("deals");
+              setActiveModal("pricing");
             }}
             className="absolute top-[338px] w-[288px] h-[256px] z-[13] cursor-pointer group -translate-x-1/2"
             style={{ left: L.tableCenterX }}
             role="button"
             tabIndex={0}
-            aria-label="Inspect New Year Drop Deals and Size Chart"
+            aria-label="Inspect Pricing, Size Chart and Pickup Info"
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") triggerInteraction("table");
             }}
           >
-            {/* Floor contact shadow under display table */}
             <div
               className="absolute inset-x-[-6px] bottom-[-4px] h-[20px] rounded-full blur-[6px] pointer-events-none"
               style={{ background: "rgba(38, 22, 10, 0.34)" }}
             />
 
-            {/* Tabletop Offer Sign */}
-            <div className="absolute left-1/2 -translate-x-1/2 top-0 w-[206px] rounded-xl bg-[#fffdf5] border-[3px] border-[#78512d] px-3 py-2 text-center shadow-[4px_5px_0_rgba(15,23,42,0.22)] group-hover:-translate-y-0.5 transition-transform z-20">
+            <div className="absolute left-1/2 -translate-x-1/2 top-0 w-[212px] rounded-xl bg-[#fffdf5] border-[3px] border-[#78512d] px-3 py-2 text-center shadow-[4px_5px_0_rgba(15,23,42,0.22)] group-hover:-translate-y-0.5 transition-transform z-20">
               <div className="font-sans font-black text-[11px] tracking-wider text-[#9a3412] uppercase">
-                Combo Deal • Size Chart
+                Pricing • Size Chart
               </div>
-              <div className="mt-0.5 flex items-center justify-center gap-1.5 font-sans font-black text-[19px] text-[#b91c1c] leading-none">
+              <div className="mt-0.5 flex items-center justify-center gap-1.5 font-sans font-black text-[18px] text-[#b91c1c] leading-none">
                 <PixelCoinIcon className="w-4 h-4" />
-                <span>₹409</span>
-                <span className="text-[11px] font-bold text-slate-600">
-                  each
-                </span>
+                <span>₹{activePrices.singleNoName}</span>
+                {isOfferActive && (
+                  <span className="text-[12px] font-bold text-slate-400 line-through">
+                    ₹{NORMAL_PRICES.singleNoName}
+                  </span>
+                )}
               </div>
               <div className="mt-1 pt-1 border-t border-[#e2cfab] font-sans font-bold text-[10.5px] leading-snug text-[#3b2312]">
-                <div>Both Tees: ₹769 • Name +₹20</div>
-                {isOfferActive && <div>Offer ends 1 Jan 2027</div>}
+                <div>
+                  Both: ₹{activePrices.bothNoName}
+                  {isOfferActive && (
+                    <span className="ml-1 text-slate-400 line-through">
+                      ₹{NORMAL_PRICES.bothNoName}
+                    </span>
+                  )}{" "}
+                  • Name +₹20
+                </div>
+                {isOfferActive && <div>Ends 1 Jan 2027</div>}
               </div>
             </div>
 
-            {/* Stand legs */}
             <div className="absolute left-[126px] top-[98px] w-[6px] h-[24px] bg-[#78512d] border border-[#2c1f16]" />
             <div className="absolute right-[126px] top-[98px] w-[6px] h-[24px] bg-[#78512d] border border-[#2c1f16]" />
 
-            {/* Realistic folded tee stacks resting solidly on wood table */}
             <div className="absolute inset-x-0 top-[108px] flex items-end justify-center gap-2 z-10 pointer-events-none">
               <FoldedShirtStack color="red" count={5} />
               <FoldedShirtStack color="red" count={6} />
@@ -1499,9 +1484,7 @@ export function MerchSection() {
               <FoldedShirtStack color="blue" count={5} />
             </div>
 
-            {/* Realistic Wood-Grained Display Table */}
             <div className="absolute inset-x-0 top-[170px] h-[84px] pointer-events-none">
-              {/* Top slab with warm bevel highlight */}
               <div
                 className="h-[19px] rounded-t-sm border-[3px] border-[#3b2312]"
                 style={{
@@ -1510,7 +1493,6 @@ export function MerchSection() {
                   boxShadow: "inset 0 2px 0 rgba(255,245,220,0.45)",
                 }}
               />
-              {/* Front wooden apron with recessed panel & subtle wood grain */}
               <div
                 className="h-[62px] mx-2 border-x-[3px] border-b-[3px] border-[#3b2312] relative flex items-center justify-center shadow-[0_6px_12px_rgba(15,23,42,0.22)]"
                 style={{
@@ -1528,51 +1510,51 @@ export function MerchSection() {
             </div>
           </div>
 
-          {/* ================= 8. CHECKOUT COUNTER & MERCH CASHIER (Right-Anchored!) ================= */}
+          {/* ================= 9. CHECKOUT COUNTER & MERCH CASHIER ================= */}
           <div
             onClick={() => {
               playSfx("blip");
-              setActiveModal("bag");
+              setActiveModal("pricing");
             }}
             className="absolute top-[266px] w-[248px] h-[416px] z-[20] cursor-pointer group"
             style={{ left: L.cashierX }}
             role="button"
             tabIndex={0}
-            aria-label="Open Merch Cashier and Shopping Bag"
+            aria-label="Merch Cashier Info and Pricing"
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ")
                 triggerInteraction("cashier");
             }}
           >
-            {/* Floor shadow beneath counter */}
             <div
               className="absolute inset-x-0 bottom-[2px] h-[22px] rounded-full blur-[6px] pointer-events-none"
               style={{ background: "rgba(38, 22, 10, 0.36)" }}
             />
 
-            {/* Speech Bubble */}
             <div className="absolute left-[-26px] top-0 w-[212px] rounded-2xl bg-[#fffef8] border-[3px] border-[#0f172a] px-3 py-2.5 shadow-[4px_6px_0_rgba(15,23,42,0.22)]">
               <p className="font-sans font-bold text-[12.5px] leading-snug text-[#0f172a] text-center">
                 {speechText}
               </p>
-              <div className="mt-1 flex items-center justify-center gap-1 font-sans font-black text-[12px] text-[#b45309]">
+              <div className="mt-1 flex items-center justify-center gap-1.5 font-sans font-black text-[12px] text-[#b45309]">
                 <PixelCoinIcon className="w-3.5 h-3.5" />
-                <span>₹409</span>
+                <span>₹{activePrices.singleNoName}</span>
+                {isOfferActive && (
+                  <span className="text-[11px] font-bold text-slate-400 line-through">
+                    ₹{NORMAL_PRICES.singleNoName}
+                  </span>
+                )}
               </div>
               <div className="absolute -bottom-[11px] right-[48px] w-4 h-4 bg-[#fffef8] border-r-[3px] border-b-[3px] border-[#0f172a] rotate-45" />
             </div>
 
-            {/* Cashier NPC */}
             <div className="absolute right-[14px] top-[128px] group-hover:-translate-y-1 transition-transform">
-              <CashierNpcSprite happy={bagSummary.totalTees > 0} />
+              <CashierNpcSprite happy={nearHotspot?.id === "cashier"} />
             </div>
 
-            {/* Cash Register */}
             <div className="absolute left-[40px] top-[178px] z-20 pointer-events-none">
               <CashRegisterSprite />
             </div>
 
-            {/* Realistic Wood-Grained Checkout Desk */}
             <div className="absolute inset-x-0 top-[228px] h-[182px] pointer-events-none">
               <div
                 className="h-[22px] rounded-t-sm border-[3px] border-[#3b2312]"
@@ -1596,17 +1578,12 @@ export function MerchSection() {
                     <br />
                     CASHIER
                   </div>
-                  {bagSummary.totalTees > 0 && (
-                    <div className="mt-1 px-2 py-0.5 rounded bg-[#16a34a] text-white font-sans font-black text-[10px]">
-                      BAG: {bagSummary.totalTees}
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* ================= 9. HIDDEN COLLECTIBLE COINS ================= */}
+          {/* ================= 10. HIDDEN COLLECTIBLE COINS ================= */}
           {shopCoins.map((coin) => {
             if (hasCollectedCoin(coin.id)) return null;
             return (
@@ -1639,7 +1616,7 @@ export function MerchSection() {
             />
           ))}
 
-          {/* ================= 10. MOVABLE 2D PLAYER CHARACTER (P1 ▼) ================= */}
+          {/* ================= 11. PLAYER'S OWN ARCADEVERSE AVATAR ================= */}
           <div
             className="absolute pointer-events-none"
             style={{
@@ -1651,41 +1628,54 @@ export function MerchSection() {
           >
             <div className="flex flex-col items-center mb-0.5">
               <span
-                className="font-sans font-black text-[14px] leading-none text-[#0f172a]"
+                className="font-sans font-black text-[13px] leading-none text-[#0f172a]"
                 style={{
                   textShadow:
                     "-1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px 1.5px 0 #fff, 1.5px 1.5px 0 #fff",
                 }}
               >
-                P1
+                YOU
               </span>
               <span className="w-0 h-0 border-l-[5px] border-r-[5px] border-t-[6px] border-l-transparent border-r-transparent border-t-[#0f172a] -mt-0.5" />
             </div>
 
-            <div className="w-[48px] h-[11px] rounded-full bg-[#1e293b]/28 mx-auto absolute bottom-[-3px] left-1/2 -translate-x-1/2 blur-[1px]" />
+            <div className="w-[50px] h-[11px] rounded-full bg-[#1e293b]/28 mx-auto absolute bottom-[-3px] left-1/2 -translate-x-1/2 blur-[1px]" />
 
-            {useClassicBackpacker ? (
-              <ShopBackpackerSprite
-                facing={facing}
-                moving={isMoving}
-                stepFrame={stepFrame}
-              />
-            ) : (
-              <PixelAvatar
-                avatarId={playerState.selectedAvatar}
-                state={isMoving ? "run" : "idle"}
-                size={76}
-                facing={facing}
-                reducedMotion={playerState.reducedMotion}
-              />
-            )}
+            <PixelAvatar
+              avatarId={playerState.selectedAvatar}
+              state={isMoving ? "run" : "idle"}
+              size={80}
+              facing={facing}
+              reducedMotion={playerState.reducedMotion}
+            />
           </div>
 
-          {/* ================= 11. PROXIMITY INTERACTION PILL REMOVED ================= */}
+          {/* ================= 12. COMPACT [E] INTERACT KEYCAP NEAR SHELVES / NPC ================= */}
+          {nearHotspot && !activeModal && nearHotspot.id !== "customer" && (
+            <button
+              type="button"
+              onClick={() => triggerInteraction(nearHotspot.id)}
+              className="absolute z-[38] prompt-bounce inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0f172a] text-white border-2 border-white shadow-[0_4px_0_rgba(0,0,0,0.4)] font-sans font-black text-[11px] tracking-wider whitespace-nowrap cursor-pointer"
+              style={{
+                left: nearHotspot.x,
+                top:
+                  nearHotspot.id === "table"
+                    ? nearHotspot.y - 266
+                    : nearHotspot.id === "poster"
+                    ? nearHotspot.y - 170
+                    : nearHotspot.y - 126,
+              }}
+            >
+              <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-[#fde047] text-[#0f172a] font-black text-[11px] leading-none">
+                E
+              </span>
+              <span>{nearHotspot.label}</span>
+            </button>
+          )}
         </div>
 
         {/* Mobile Touch D-Pad (swipe left/right also works anywhere on stage!) */}
-        <div className="md:hidden fixed left-3 bottom-[66px] z-30 grid grid-cols-3 gap-1 opacity-90">
+        <div className="md:hidden fixed left-3 bottom-4 z-30 grid grid-cols-3 gap-1 opacity-90">
           <span />
           <button
             type="button"
@@ -1729,101 +1719,20 @@ export function MerchSection() {
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>
-      </div>
 
-      {/* ================= BOTTOM COMPACT SHOP BAR ================= */}
-      <div className="fixed bottom-0 inset-x-0 z-40 h-[56px] bg-[#fffef5]/95 border-t-[3px] border-[#0f172a] px-3 sm:px-5 flex items-center justify-between gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-          <span className="font-sans font-extrabold text-xs tracking-wider text-slate-600 whitespace-nowrap">
-            WASD / ARROWS / CLICK TO WALK
-          </span>
+        {/* Mobile [E] Action Button when near a shelf/NPC */}
+        {nearHotspot && !activeModal && (
           <button
             type="button"
-            onClick={() => {
-              playSfx("blip");
-              setUseClassicBackpacker((v) => !v);
-            }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border-2 border-[#0f172a] shadow-[2px_2px_0_#0f172a] font-sans font-black text-[11px] text-[#0f172a] hover:bg-[#fef3c7] cursor-pointer whitespace-nowrap"
+            onClick={() => triggerInteraction(nearHotspot.id)}
+            className="md:hidden fixed right-3 bottom-4 z-30 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#0f172a] text-white border-2 border-white shadow-[3px_3px_0_rgba(0,0,0,0.4)] font-sans font-black text-xs tracking-wider"
           >
-            <UserCheck className="w-3.5 h-3.5 text-[#2563eb]" />
-            {useClassicBackpacker ? "MY AVATAR" : "P1 EXPLORER"}
+            <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-[#fde047] text-[#0f172a] font-black text-[11px]">
+              E
+            </span>
+            <span>{nearHotspot.label}</span>
           </button>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0 mx-auto lg:mx-0">
-          <button
-            type="button"
-            onClick={() => {
-              walkToStation("red");
-              setSelectedColor("red");
-              setActiveModal("inspector");
-              playSfx("blip");
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#dc2626] hover:bg-[#b91c1c] text-white border-2 border-[#0f172a] shadow-[0_3px_0_#0f172a] font-sans font-black text-xs tracking-wider cursor-pointer active:translate-y-0.5 active:shadow-none whitespace-nowrap"
-          >
-            <Shirt className="w-3.5 h-3.5" />
-            RED
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              walkToStation("blue");
-              setSelectedColor("blue");
-              setActiveModal("inspector");
-              playSfx("blip");
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white border-2 border-[#0f172a] shadow-[0_3px_0_#0f172a] font-sans font-black text-xs tracking-wider cursor-pointer active:translate-y-0.5 active:shadow-none whitespace-nowrap"
-          >
-            <Shirt className="w-3.5 h-3.5" />
-            BLUE
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              walkToStation("table");
-              setActiveModal("deals");
-              playSfx("blip");
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#facc15] hover:bg-[#fde047] text-[#0f172a] border-2 border-[#0f172a] shadow-[0_3px_0_#0f172a] font-sans font-black text-xs tracking-wider cursor-pointer active:translate-y-0.5 active:shadow-none whitespace-nowrap"
-          >
-            <Ruler className="w-3.5 h-3.5" />
-            DEALS &amp; SIZE
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              walkToStation("cashier");
-              setActiveModal("bag");
-              playSfx("blip");
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1e293b] hover:bg-[#0f172a] text-[#fde047] border-2 border-[#0f172a] shadow-[0_3px_0_#0f172a] font-sans font-black text-xs tracking-wider cursor-pointer active:translate-y-0.5 active:shadow-none whitespace-nowrap"
-          >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            BAG ({bagSummary.totalTees})
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <a
-            href={MERCH_FORM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => playSfx("powerup")}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white border-2 border-[#0f172a] shadow-[0_3px_0_#0f172a] font-sans font-black text-xs tracking-wider active:translate-y-0.5 active:shadow-none whitespace-nowrap"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            BUY NOW
-            <ExternalLink className="w-3 h-3 hidden sm:inline" />
-          </a>
-          <Link
-            href="/sponsors"
-            onClick={() => playSfx("blip")}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0f172a] hover:bg-[#1e293b] text-[#fde047] border-2 border-[#0f172a] font-sans font-black text-xs tracking-wider whitespace-nowrap"
-          >
-            <span>SPONSORS</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
+        )}
       </div>
 
       {/* Interactive Modals */}
@@ -1832,9 +1741,6 @@ export function MerchSection() {
         onClose={() => setActiveModal(null)}
         selectedColor={selectedColor}
         onChangeColor={setSelectedColor}
-        bag={bag}
-        onAddToBag={handleAddToBag}
-        onRemoveFromBag={handleRemoveFromBag}
         onOpenModal={(m) => setActiveModal(m)}
         countdownText={countdownText}
         isOfferActive={isOfferActive}

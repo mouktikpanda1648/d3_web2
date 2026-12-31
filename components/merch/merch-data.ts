@@ -4,7 +4,6 @@ export const MERCH_FORM_URL =
 export const OFFER_DEADLINE_ISO = "2027-01-01T23:59:59+05:30";
 
 export type TeeColor = "red" | "blue";
-export type OrderColorChoice = "red" | "blue" | "both";
 export type TeeSize = "S" | "M" | "L" | "XL" | "XXL";
 
 export interface SizeSpec {
@@ -23,14 +22,22 @@ export const OVERSIZED_SIZE_CHART: SizeSpec[] = [
   { size: "XXL", chest: "46", length: "32", sleeve: "10.5", extraFee: 20 },
 ];
 
-export const MERCH_PRICES = {
+export const SALE_PRICES = {
   singleNoName: 409,
   singleWithName: 429,
   bothNoName: 769,
   bothWithName: 799,
-  namePrintFee: 20,
-  xxlExtraFee: 20,
 } as const;
+
+export const NORMAL_PRICES = {
+  singleNoName: 449,
+  singleWithName: 469,
+  bothNoName: 849,
+  bothWithName: 879,
+} as const;
+
+export const XXL_EXTRA_FEE = 20;
+export const NAME_PRINT_EXTRA_FEE = 20;
 
 export const MERCH_ASSETS = {
   logo: "/assets/d3fest-logo.png",
@@ -49,86 +56,9 @@ export const MERCH_ASSETS = {
   promoCoupleVideo: "/assets/Merch/Sale couple T-shirt promo.mp4",
 } as const;
 
-export interface TeeBagItem {
-  uid: string;
-  color: OrderColorChoice;
-  size: TeeSize;
-  withName: boolean;
-  customName: string;
-}
-
-export function calculateOrderPrice(
-  color: OrderColorChoice,
-  withName: boolean,
-  size: TeeSize
-): { base: number; xxlExtra: number; total: number } {
-  const base =
-    color === "both"
-      ? withName
-        ? MERCH_PRICES.bothWithName
-        : MERCH_PRICES.bothNoName
-      : withName
-      ? MERCH_PRICES.singleWithName
-      : MERCH_PRICES.singleNoName;
-  // Form states: "XXL - 46 ( Extra 20 Rs will be charged for this )"
-  const xxlExtra = size === "XXL" ? MERCH_PRICES.xxlExtraFee : 0;
-  return { base, xxlExtra, total: base + xxlExtra };
-}
-
-export function calculateBagTotal(items: TeeBagItem[]): {
-  subtotal: number;
-  comboNote: string | null;
-  totalTees: number;
-} {
-  let subtotal = 0;
-  let totalTees = 0;
-
-  // Pair up standalone 1x Red + 1x Blue items with matching size & name option for the combo price
-  const redPool = items.filter((it) => it.color === "red");
-  const bluePool = items.filter((it) => it.color === "blue");
-  const bothPool = items.filter((it) => it.color === "both");
-
-  const usedRed = new Set<string>();
-  const usedBlue = new Set<string>();
-  let pairedCount = 0;
-
-  for (const r of redPool) {
-    const match = bluePool.find(
-      (b) =>
-        !usedBlue.has(b.uid) &&
-        b.size === r.size &&
-        b.withName === r.withName
-    );
-    if (match) {
-      usedRed.add(r.uid);
-      usedBlue.add(match.uid);
-      subtotal += calculateOrderPrice("both", r.withName, r.size).total;
-      totalTees += 2;
-      pairedCount++;
-    }
-  }
-
-  for (const it of bothPool) {
-    subtotal += calculateOrderPrice("both", it.withName, it.size).total;
-    totalTees += 2;
-  }
-  for (const r of redPool) {
-    if (!usedRed.has(r.uid)) {
-      subtotal += calculateOrderPrice("red", r.withName, r.size).total;
-      totalTees += 1;
-    }
-  }
-  for (const b of bluePool) {
-    if (!usedBlue.has(b.uid)) {
-      subtotal += calculateOrderPrice("blue", b.withName, b.size).total;
-      totalTees += 1;
-    }
-  }
-
-  const comboNote =
-    pairedCount > 0
-      ? `Both-colour combo rate applied (${pairedCount} pair${pairedCount > 1 ? "s" : ""})!`
-      : null;
-
-  return { subtotal, comboNote, totalTees };
-}
+export const CUSTOMER_DIALOGUES = [
+  "I heard the developer works here for free.",
+  "Apparently, the project was supposed to be small.",
+  "Bro deserves a salary, not another task.",
+  "Don't report bugs. He's already suffering.",
+] as const;

@@ -409,3 +409,76 @@ export function PottedPlantSmall() {
     </svg>
   );
 }
+
+/** Friendly NPC Customer standing in the left corner with shopping bag & hoodie */
+export function CustomerNpcSprite({ talking }: { talking?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 32 42"
+      width="74"
+      height="96"
+      shapeRendering="crispEdges"
+      className="block drop-shadow-[0_3px_0_rgba(30,41,59,0.22)]"
+      aria-label="Shop customer NPC"
+    >
+      {/* Headphones / Hair */}
+      <rect x="9" y="3" width="12" height="6" fill="#1e293b" />
+      <rect x="10" y="4" width="10" height="4" fill="#334155" />
+      {/* Beanie cuff */}
+      <rect x="8" y="6" width="14" height="3" fill="#0f172a" />
+      <rect x="9" y="7" width="12" height="1.5" fill="#f59e0b" />
+
+      {/* Face */}
+      <rect x="9" y="9" width="12" height="9" fill="#0f172a" />
+      <rect x="10" y="10" width="10" height="7" fill="#f1c29b" />
+      {/* Eyes looking right toward the racks */}
+      <rect x="14" y="12" width="1.6" height="2.2" fill="#0f172a" />
+      <rect x="18" y="12" width="1.6" height="2.2" fill="#0f172a" />
+      {/* Smile / talking mouth */}
+      {talking ? (
+        <rect x="15" y="15" width="3" height="1.6" fill="#991b1b" />
+      ) : (
+        <rect x="15" y="15" width="3" height="1" fill="#0f172a" />
+      )}
+
+      {/* Oversized teal merch hoodie */}
+      <rect x="6" y="18" width="18" height="13" fill="#0f172a" />
+      <rect x="7" y="19" width="16" height="11" fill="#0d9488" />
+      <rect x="8" y="19" width="14" height="2" fill="#14b8a6" />
+      {/* Hoodie strings */}
+      <rect x="13" y="20" width="1" height="4" fill="#f8fafc" />
+      <rect x="16" y="20" width="1" height="4" fill="#f8fafc" />
+      {/* Mini chest graphic */}
+      <rect x="12" y="24" width="6" height="3" fill="#facc15" />
+
+      {/* Left arm resting */}
+      <rect x="4" y="20" width="3" height="9" fill="#0f172a" />
+      <rect x="5" y="21" width="1.5" height="6" fill="#0f766e" />
+      <rect x="4.5" y="27" width="2" height="2" fill="#f1c29b" />
+
+      {/* Right arm holding a D3 merch shopping bag */}
+      <rect x="23" y="21" width="3" height="8" fill="#0f172a" />
+      <rect x="23.5" y="22" width="2" height="5" fill="#0f766e" />
+      <rect x="23.5" y="27" width="2.5" height="2" fill="#f1c29b" />
+      {/* Bag handles */}
+      <rect x="23" y="29" width="1" height="2" fill="#0f172a" />
+      <rect x="27" y="29" width="1" height="2" fill="#0f172a" />
+      {/* Cream paper shopping bag */}
+      <rect x="21" y="30" width="9" height="9" fill="#0f172a" />
+      <rect x="22" y="31" width="7" height="7" fill="#fef3c7" />
+      <rect x="24" y="33" width="3" height="3" fill="#ef4444" />
+
+      {/* Dark cargo pants */}
+      <rect x="8" y="31" width="14" height="7" fill="#0f172a" />
+      <rect x="9" y="31" width="5" height="6" fill="#1e293b" />
+      <rect x="16" y="31" width="5" height="6" fill="#1e293b" />
+
+      {/* Sneakers */}
+      <rect x="8" y="38" width="6" height="3" fill="#0f172a" />
+      <rect x="9" y="39" width="4" height="1" fill="#f8fafc" />
+      <rect x="16" y="38" width="6" height="3" fill="#0f172a" />
+      <rect x="17" y="39" width="4" height="1" fill="#f8fafc" />
+    </svg>
+  );
+}
+
